@@ -1,0 +1,308 @@
+"""
+Dịch vụ tích hợp Google Gemini API cho Audiobook Reels Studio.
+Hỗ trợ sinh bản tóm tắt ý tưởng kịch bản (Phase 1) và sinh prompt chi tiết cho Muse AI (Phase 2).
+"""
+
+import json
+import logging
+import time
+import re
+from typing import Dict, Any, List, Optional
+import httpx
+
+from backend.app.config import GEMINI_API_KEY, GEMINI_MODEL
+
+logger = logging.getLogger(__name__)
+
+# Model ưu tiên được cấu hình trong .env (mặc định gemini-3.8-flash) kèm danh sách dự phòng
+DEFAULT_FALLBACKS = [
+    "gemini-3.8-flash",
+    "gemini-flash-latest",
+    "gemini-flash-lite-latest",
+    "gemini-3.5-flash",
+]
+CANDIDATE_MODELS = [GEMINI_MODEL] + [m for m in DEFAULT_FALLBACKS if m != GEMINI_MODEL]
+
+
+class GeminiClient:
+    """Client giao tiếp với Google Gemini REST API v1beta."""
+
+    def __init__(self, api_key: Optional[str] = None):
+        self.api_key = api_key or GEMINI_API_KEY
+        self.base_url = "https://generativelanguage.googleapis.com/v1beta/models"
+
+    async def test_connection(self) -> Dict[str, Any]:
+        """Kiểm tra kết nối và đo độ trễ tới Gemini API."""
+        if not self.api_key:
+            raise ValueError("Chưa cấu hình GEMINI_API_KEY trong hệ thống hoặc file .env")
+
+        last_error = None
+        for model in CANDIDATE_MODELS:
+            url = f"{self.base_url}/{model}:generateContent?key={self.api_key}"
+            payload = {
+                "contents": [{"parts": [{"text": "Ping"}]}],
+                "generationConfig": {"maxOutputTokens": 10},
+            }
+            t0 = time.time()
+            try:
+                async with httpx.AsyncClient(timeout=15.0) as client:
+                    resp = await client.post(url, json=payload)
+                    dt_ms = int((time.time() - t0) * 1000)
+                    if resp.status_code == 200:
+                        return {
+                            "status": "ok",
+                            "model": model,
+                            "latency_ms": dt_ms,
+                            "message": f"Kết nối Gemini API thành công! Phản hồi trong {dt_ms}ms (Model: {model}).",
+                        }
+                    else:
+                        last_error = f"{model} returned {resp.status_code}: {resp.text[:150]}"
+            except Exception as e:
+                last_error = f"{model} exception: {str(e)}"
+
+        raise RuntimeError(f"Không thể kết nối tới Gemini API: {last_error}")
+
+    async def generate_idea_summary(
+        self,
+        profile: Dict[str, Any],
+        used_topics: Optional[List[str]] = None,
+        keywords: Optional[List[str]] = None,
+        reject_reason: Optional[str] = None,
+        max_retries: int = 3,
+    ) -> Dict[str, Any]:
+        """
+        Gemini lần 1: Sinh bản tóm tắt kịch bản video sách nói ngắn 9:16 theo Profile.
+        Trả về JSON: chu_de, the_loai, thong_diep, dien_bien (4 cảnh), cau_chot (8-15 từ), sach_tham_khao.
+        """
+        if not self.api_key:
+            raise ValueError("Chưa cấu hình GEMINI_API_KEY")
+
+        used_topics = used_topics or []
+        keywords = keywords or []
+        profile_name = profile.get("name", "Kênh Sách Nói")
+        chu_de_co_dinh = profile.get("chu_de_co_dinh", "Sách kinh điển, phát triển bản thân")
+        boi_canh = profile.get("boi_canh", "Không gian đọc sách ấm cúng, thư viện tối giản")
+        giong_van = profile.get("giong_van", "Chiêm nghiệm, truyền cảm hứng, điềm tĩnh")
+
+        # Xây dựng danh sách chủ đề cần né tránh
+        avoid_clause = ""
+        if used_topics:
+            avoid_list_str = ", ".join(f'"{t}"' for t in used_topics[:15])
+            avoid_clause = f"\n- BẮT BUỘC KHÔNG TRÙNG LẶP hoặc tương tự với các chủ đề đã làm gần đây: {avoid_list_str}"
+
+        # Xây dựng từ khóa định hướng
+        kw_clause = ""
+        if keywords:
+            kw_clause = f"\n- Ưu tiên lồng ghép hoặc xoay quanh các từ khóa: {', '.join(keywords)}"
+
+        # Ghi chú từ chối nếu có
+        reject_clause = ""
+        if reject_reason:
+            reject_clause = f"\n- LƯU Ý KỊCH BẢN TRƯỚC BỊ TỪ CHỐI VÌ: \"{reject_reason}\". Hãy khắc phục triệt để nhược điểm này."
+
+        system_instruction = f"""
+Bạn là biên kịch video ngắn chuyên nghiệp hàng đầu cho kênh "{profile_name}".
+Hãy sáng tạo 1 kịch bản video ngắn (Reels/TikTok/Shorts, tỉ lệ 9:16) đúc kết 1 bài học cuộc sống hoặc triết lý sâu sắc từ một cuốn sách kinh điển.
+
+Thông tin định hướng kênh:
+- Chủ đề cố định: {chu_de_co_dinh}
+- Bối cảnh visual: {boi_canh}
+- Giọng văn kịch bản: {giong_van}
+{avoid_clause}
+{kw_clause}
+{reject_clause}
+
+Yêu cầu cấu trúc kịch bản (BẮT BUỘC):
+1. chu_de: Tên chủ đề / tiêu đề video ngắn gọn, gợi tò mò (dưới 15 từ).
+2. the_loai: Thể loại sách / nội dung (ví dụ: Phát triển bản thân, Tư duy tài chính, Tâm lý học ứng dụng).
+3. thong_diep: Thông điệp cốt lõi truyền tải cho người xem (1-2 câu sâu sắc).
+4. dien_bien: Mảng ĐÚNG 4 phân cảnh trực quan dẫn dắt câu chuyện (từ nêu nghịch lý đời sống -> phân tích nguyên nhân -> giải pháp thực tiễn -> chuyển hóa tư duy).
+5. cau_chot: Câu kết thúc video thật đắt giá, truyền cảm hứng mạnh mẽ, độ dài BẮT BUỘC từ 8 đến 15 từ tiếng Việt.
+6. sach_tham_khao: Tên cuốn sách và tác giả gốc truyền cảm hứng (ví dụ: Atomic Habits - James Clear).
+
+Trả về DUY NHẤT một chuỗi JSON thuần túy theo định dạng sau:
+{{
+  "chu_de": "Tên chủ đề",
+  "the_loai": "Thể loại",
+  "thong_diep": "Thông điệp cốt lõi",
+  "dien_bien": [
+    "Cảnh 1 (0-5s): ...",
+    "Cảnh 2 (5-15s): ...",
+    "Cảnh 3 (15-25s): ...",
+    "Cảnh 4 (25-35s): ..."
+  ],
+  "cau_chot": "Câu kết thúc đắt giá từ 8 đến 15 từ",
+  "sach_tham_khao": "Tên sách - Tác giả"
+}}
+"""
+
+        last_err = None
+        for attempt in range(max_retries):
+            for model in CANDIDATE_MODELS:
+                url = f"{self.base_url}/{model}:generateContent?key={self.api_key}"
+                payload = {
+                    "contents": [{"parts": [{"text": system_instruction}]}],
+                    "generationConfig": {
+                        "response_mime_type": "application/json",
+                        "temperature": 0.7 + (attempt * 0.1),
+                    },
+                }
+                try:
+                    async with httpx.AsyncClient(timeout=35.0) as client:
+                        resp = await client.post(url, json=payload)
+                        if resp.status_code != 200:
+                            last_err = f"{model} returned {resp.status_code}: {resp.text[:150]}"
+                            continue
+
+                        resp_json = resp.json()
+                        candidates = resp_json.get("candidates", [])
+                        if not candidates:
+                            last_err = f"{model} returned no candidates"
+                            continue
+
+                        text_content = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+                        data = json.loads(text_content)
+
+                        # Xác thực cấu trúc dữ liệu
+                        validated = self._validate_and_clean_summary(data, used_topics)
+                        logger.info(f"Gemini [{model}] generated idea successfully: {validated.get('chu_de')}")
+                        return validated
+
+                except json.JSONDecodeError as jde:
+                    last_err = f"JSON decode error: {str(jde)}"
+                except ValueError as ve:
+                    last_err = f"Validation error: {str(ve)}"
+                except Exception as ex:
+                    last_err = f"Request error: {str(ex)}"
+
+            # Chờ 1 giây trước khi thử lại
+            time.sleep(1.0)
+
+        raise RuntimeError(f"Không thể sinh kịch bản sau {max_retries} lần thử: {last_err}")
+
+    async def generate_full_prompt(
+        self,
+        summary: Dict[str, Any],
+        profile: Dict[str, Any],
+        reject_note: Optional[str] = None,
+        max_retries: int = 3,
+    ) -> Dict[str, Any]:
+        """
+        Gemini lần 2: Sinh prompt chi tiết 4 phân cảnh (animation + lời thoại) cho Muse AI.
+        Kiểm tra số từ mỗi phân đoạn theo profile (so_tu_min - so_tu_max), và phân đoạn 4 chứa ý câu chốt.
+        """
+        if not self.api_key:
+            raise ValueError("Chưa cấu hình GEMINI_API_KEY")
+
+        so_tu_min = profile.get("so_tu_min", 12)
+        so_tu_max = profile.get("so_tu_max", 15)
+        cau_chot = summary.get("cau_chot", "")
+
+        note_clause = ""
+        if reject_note:
+            note_clause = f"\n- LƯU Ý TẠO LẠI: Video trước bị góp ý \"{reject_note}\". Hãy điều chỉnh cho phù hợp."
+
+        prompt_text = f"""
+Bạn là chuyên gia viết prompt hoạt hình và kịch bản lồng tiếng cho video Reels Sách Nói.
+Dựa trên bản tóm tắt ý tưởng đã duyệt:
+- Chủ đề: {summary.get('chu_de')}
+- Thể loại: {summary.get('the_loai')}
+- Thông điệp: {summary.get('thong_diep')}
+- Câu chốt: {cau_chot}
+- Sách tham khảo: {summary.get('sach_tham_khao')}
+- 4 ý diễn biến:
+  1. {summary.get('dien_bien', [''])[0]}
+  2. {summary.get('dien_bien', ['', ''])[1]}
+  3. {summary.get('dien_bien', ['', '', ''])[2]}
+  4. {summary.get('dien_bien', ['', '', '', ''])[3]}
+{note_clause}
+
+Yêu cầu chi tiết:
+1. Tạo đúng 4 phân đoạn (phan_doan). Mỗi phân đoạn gồm:
+   - animation: Mô tả visual & chuyển động nhân vật chi tiết (2D vector minimal hoặc cinematic ấm cúng).
+   - loi_thoai: Lời dẫn đọc lồng tiếng tiếng Việt, BẮT BUỘC ĐỘ DÀI TỪ {so_tu_min} ĐẾN {so_tu_max} TỪ.
+2. Phân đoạn thứ 4 (Cảnh kết) phải chứa tinh thần và lời đúc kết của câu chốt: "{cau_chot}".
+3. caption: Nội dung mô tả bài đăng Facebook/TikTok (kèm call-to-action đọc sách).
+4. hashtags: Chuỗi hashtag chuẩn SEO (ví dụ: #sachnoi #phattrienbanthan #kynangsong #reels).
+
+Trả về DUY NHẤT một chuỗi JSON thuần:
+{{
+  "phan_doan": [
+    {{"animation": "...", "loi_thoai": "..."}},
+    {{"animation": "...", "loi_thoai": "..."}},
+    {{"animation": "...", "loi_thoai": "..."}},
+    {{"animation": "...", "loi_thoai": "..."}}
+  ],
+  "caption": "...",
+  "hashtags": "..."
+}}
+"""
+
+        last_err = None
+        for attempt in range(max_retries):
+            for model in CANDIDATE_MODELS:
+                url = f"{self.base_url}/{model}:generateContent?key={self.api_key}"
+                payload = {
+                    "contents": [{"parts": [{"text": prompt_text}]}],
+                    "generationConfig": {
+                        "response_mime_type": "application/json",
+                        "temperature": 0.6,
+                    },
+                }
+                try:
+                    async with httpx.AsyncClient(timeout=35.0) as client:
+                        resp = await client.post(url, json=payload)
+                        if resp.status_code != 200:
+                            last_err = f"{model} returned {resp.status_code}: {resp.text[:150]}"
+                            continue
+
+                        data = json.loads(resp.json()["candidates"][0]["content"]["parts"][0]["text"])
+                        phan_doan = data.get("phan_doan", [])
+                        if len(phan_doan) != 4:
+                            raise ValueError(f"Cần đúng 4 phân đoạn, nhận được {len(phan_doan)}")
+
+                        return data
+                except Exception as ex:
+                    last_err = str(ex)
+
+            time.sleep(1.0)
+
+        raise RuntimeError(f"Không thể sinh prompt Muse AI: {last_err}")
+
+    def _validate_and_clean_summary(self, data: Dict[str, Any], used_topics: List[str]) -> Dict[str, Any]:
+        """Kiểm tra và chuẩn hóa dữ liệu kịch bản trả về từ Gemini."""
+        required = ["chu_de", "thong_diep", "dien_bien", "cau_chot"]
+        for r in required:
+            if not data.get(r):
+                raise ValueError(f"Thiếu trường dữ liệu bắt buộc: {r}")
+
+        dien_bien = data.get("dien_bien", [])
+        if not isinstance(dien_bien, list) or len(dien_bien) != 4:
+            raise ValueError(f"dien_bien phải chứa đúng 4 phân cảnh, nhận được {len(dien_bien) if isinstance(dien_bien, list) else 0}")
+
+        # Kiểm tra trùng lặp chủ đề
+        topic = str(data["chu_de"]).strip()
+        norm_topic = re.sub(r"[^\w\s]", "", topic.lower())
+        for u in used_topics:
+            norm_u = re.sub(r"[^\w\s]", "", str(u).lower())
+            if norm_topic == norm_u or (norm_topic and norm_topic in norm_u):
+                raise ValueError(f"Chủ đề '{topic}' đã từng được sử dụng")
+
+        # Kiểm tra câu chốt (8-15 từ)
+        cau_chot = str(data.get("cau_chot", "")).strip()
+        words = cau_chot.split()
+        if len(words) < 5 or len(words) > 25:
+            logger.warning(f"cau_chot có {len(words)} từ (khuyến nghị 8-15 từ): {cau_chot}")
+
+        return {
+            "chu_de": topic,
+            "the_loai": str(data.get("the_loai", "Phát triển bản thân")).strip(),
+            "thong_diep": str(data["thong_diep"]).strip(),
+            "dien_bien": [str(s).strip() for s in dien_bien],
+            "cau_chot": cau_chot,
+            "sach_tham_khao": str(data.get("sach_tham_khao", "")).strip(),
+        }
+
+
+# Singleton instance để tái sử dụng
+gemini_client = GeminiClient()

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"outline":"#777587","on-primary-fixed-variant":"#3323cc","on-primary-fixed":"#0f0069","on-secondary-fixed":"#00201d","tertiary-fixed-dim":"#ffb3b6","inverse-on-surface":"#eaf1ff","surface-container-lowest":"#ffffff","on-error-container":"#93000a","primary":"#3525cd","surface-tint":"#4d44e3","secondary-fixed":"#89f5e7","inverse-primary":"#c3c0ff","on-tertiary-fixed":"#40000c","surface-container":"#e5eeff","tertiary-fixed":"#ffdada","surface-container-low":"#eff4ff","on-secondary-fixed-variant":"#005049","outline-variant":"#c7c4d8","surface-container-high":"#dce9ff","secondary-container":"#86f2e4","error":"#ba1a1a","secondary":"#006a61","primary-container":"#4f46e5","on-error":"#ffffff","on-surface-variant":"#464555","on-tertiary":"#ffffff","secondary-fixed-dim":"#6bd8cb","on-secondary-container":"#006f66","on-secondary":"#ffffff","on-primary":"#ffffff","background":"#f8f9ff","surface":"#f8f9ff","tertiary-container":"#c20038","surface-container-highest":"#d3e4fe","on-tertiary-fixed-variant":"#920028","surface-bright":"#f8f9ff","on-surface":"#0b1c30","on-background":"#0b1c30","error-container":"#ffdad6","on-primary-container":"#dad7ff","tertiary":"#950029","inverse-surface":"#213145","on-tertiary-container":"#ffd0d2","primary-fixed":"#e2dfff","surface-variant":"#d3e4fe","primary-fixed-dim":"#c3c0ff","surface-dim":"#cbdbf5"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-lg":"1.5rem","space-sm":"0.5rem","space-xl":"2rem","gutter":"1.5rem","margin":"2rem","space-xs":"0.25rem","space-md":"1rem"},"fontFamily":{"body-md":["Inter"],"label-md":["Inter"],"headline-xl":["Inter"],"label-lg":["Inter"],"headline-lg":["Inter"],"headline-md":["Inter"],"body-sm":["Inter"],"body-lg":["Inter"],"label-sm":["Inter"]},"fontSize":{"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"500"}],"headline-xl":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"headline-lg":["22px",{"lineHeight":"28px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-md":["18px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0em","fontWeight":"400"}],"body-lg":["15px",{"lineHeight":"22px","letterSpacing":"-0.005em","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"600"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest border-r border-outline-variant/30 z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.02)]"><div class="flex flex-col"><div class="h-16 px-space-md border-b border-outline-variant/20 flex items-center gap-space-sm"><img alt="Audiobook Reels Studio Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1XQnjJ1vviP-hCOcKUYp1UeUXcj_NPKW9Q22eD-oaFFor6m7ohlMfpvjl2SLf-qxtku6NGlKjd_BD021TCp2w8hctBPHc0KdL_JK1ehMR1_y6bzDns1OhJaNlytbA0eU8hjVDnubVk2ApH9qyOM5CH1Fc4mcy845BSvOvKx3Bay9dbDhC932H5qrzqCRPOTp9EA_XMsCxj8BWM56ng1B8VHKvK6y23aLO7guq_QC1m_jk-q7Zp3OJ2n0Q"/><div class="flex flex-col min-w-0"><span class="font-headline-md text-headline-md tracking-tight text-on-surface truncate">Audiobook Reels</span><span class="font-label-sm text-label-sm text-on-surface-variant tracking-normal truncate">Hệ thống duyệt Reels tự động</span></div></div><div class="p-space-md"><div class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider px-space-sm mb-space-xs font-semibold">Menu Điều Hướng</div><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary-container text-on-primary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="tong-quan" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Tổng quan</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="duyet-y-tuong" href="#"><span class="material-symbols-outlined text-[20px]">lightbulb</span><span>Duyệt ý tưởng</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl transition-colors bg-primary-container text-on-primary font-semibold shadow-sm" data-path="duyet-video" href="#"><span class="material-symbols-outlined text-[20px]">slideshow</span><span>Duyệt video</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="hang-doi" href="#"><span class="material-symbols-outlined text-[20px]">queue_music</span><span>Hàng đợi</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="ho-so-kenh" href="#"><span class="material-symbols-outlined text-[20px]">switch_account</span><span>Hồ sơ kênh</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="cai-dat" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span>Cài đặt</span></a></nav></div></div><div class="p-space-md border-t border-outline-variant/20 bg-surface-container-lowest"><div class="bg-surface-container-low rounded-xl p-space-sm flex items-center justify-between"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-primary text-[20px]">smart_toy</span><div class="flex flex-col min-w-0"><span class="font-label-md text-label-md text-on-surface font-medium truncate">AI Pipeline</span><span class="font-label-sm text-label-sm text-secondary truncate">Tự động hóa 24/7</span></div></div><span class="h-2 w-2 rounded-full bg-secondary-container ring-2 ring-secondary animate-pulse"></span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl border-b border-outline-variant/20 z-40 flex items-center justify-between px-space-xl shadow-[0_1px_4px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-space-md"><img alt="Audiobook Reels Studio Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1XQnjJ1vviP-hCOcKUYp1UeUXcj_NPKW9Q22eD-oaFFor6m7ohlMfpvjl2SLf-qxtku6NGlKjd_BD021TCp2w8hctBPHc0KdL_JK1ehMR1_y6bzDns1OhJaNlytbA0eU8hjVDnubVk2ApH9qyOM5CH1Fc4mcy845BSvOvKx3Bay9dbDhC932H5qrzqCRPOTp9EA_XMsCxj8BWM56ng1B8VHKvK6y23aLO7guq_QC1m_jk-q7Zp3OJ2n0Q"/><div class="relative flex items-center bg-surface-container-low border border-outline-variant/40 rounded-xl px-space-sm py-1.5 cursor-pointer hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-primary text-[18px] mr-space-xs">auto_stories</span><span class="font-label-lg text-label-lg text-on-surface font-medium mr-space-sm">Tủ Sách Tri Thức (Kênh chính)</span><span class="material-symbols-outlined text-on-surface-variant text-[18px]">expand_more</span></div><div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857]"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-[#047857]"></span></span><span class="font-label-sm text-label-sm font-semibold">Cookie còn hạn</span></div></div><div class="flex items-center gap-space-sm"><button class="flex items-center gap-1 px-space-sm py-1.5 rounded-xl border border-outline-variant/40 bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-md text-label-md font-medium" type="button"><span class="material-symbols-outlined text-[18px]">refresh</span><span>Làm mới</span></button><button class="relative p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 h-2 w-2 bg-error rounded-full ring-2 ring-surface-container-lowest"></span></button><div class="h-4 w-px bg-outline-variant/30 mx-space-xs"></div><div class="flex items-center gap-space-sm cursor-pointer group"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface"><div class="flex flex-col w-full">
+<div class="px-space-xl py-space-lg flex flex-col gap-space-lg">
+<!-- Top Metadata Bar -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs min-w-0">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">auto_stories</span>
+            Tủ Sách Tri Thức
+          </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
+<span class="h-1.5 w-1.5 rounded-full bg-secondary"></span>
+            Reels 9:16 Shorts
+          </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Mã ID: #RR-89240</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface truncate">
+          Duyệt video Reels #089: Nghệ thuật tối giản trong cuộc sống bận rộn
+        </h1>
+</div>
+<!-- Quick Navigator & Keyboard Hint -->
+<div class="flex items-center gap-space-md self-start lg:self-center shrink-0">
+<div class="flex items-center bg-surface-container-low rounded-xl p-1 gap-1">
+<button aria-label="Video trước" class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">chevron_left</span>
+</button>
+<span class="px-space-xs font-label-md text-label-md font-semibold text-on-surface">Video 2 / 4</span>
+<button aria-label="Video tiếp theo" class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</button>
+</div>
+<div class="hidden xl:flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm bg-surface-container-low px-3 py-1.5 rounded-xl">
+<span class="px-1.5 py-0.5 rounded bg-surface-container-lowest text-on-surface font-semibold shadow-xs">Space</span>
+<span>Phát</span>
+<span class="text-outline-variant">/</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-lowest text-on-surface font-semibold shadow-xs">A</span>
+<span>Duyệt</span>
+<span class="text-outline-variant">/</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-lowest text-on-surface font-semibold shadow-xs">R</span>
+<span>Tạo lại</span>
+</div>
+</div>
+</section>
+<!-- Main Two-Column Workflow Panel -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start pb-28">
+<!-- LEFT COLUMN: 9:16 Video Player Stage (~42%) -->
+<div class="lg:col-span-5 flex flex-col gap-space-md sticky top-20">
+<!-- Player Card Container -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col items-center">
+<!-- Vertical Reels Frame (9:16 Ratio) -->
+<div class="relative w-full max-w-[340px] aspect-[9/16] rounded-xl overflow-hidden bg-inverse-surface shadow-md select-none group">
+<!-- Video Poster / Dynamic Canvas -->
+<img class="w-full h-full object-cover scale-[1.02] group-hover:scale-100 transition-transform duration-700" data-alt="A cinematic cozy Scandinavian reading nook with soft warm sunlight streaming through sheer linen curtains, casting calm shadows on an open minimalist hardback book resting on a dark walnut table. Ambient dust motes float peacefully in the natural light, conveying stillness and intentional living." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAABXRgIziNsJq1df5-aDwnFLQhMN9_QiYsHgRMSo4D3of6EOZ46ZoFJzIx6QorMPma8cPkg6fc7Y61VkHw46x-XkbogPXK_rT5KzcHs4AM9VsyaPj9xuxiELZh5qJilMCT-dOYVEazBoArLiX0PrHoFk1_0G5YCWWSup9_uPhcvpeepvLhUTpbxHUFa8Gl0QlOBM82hItU6a-hjkNP3yo3C45oBKtKubiC5mxosHEIPWOTHFRSOU2i"/>
+<!-- Top Overlays & Account Badge -->
+<div class="absolute top-0 inset-x-0 p-space-md bg-gradient-to-b from-inverse-surface/80 via-inverse-surface/30 to-transparent flex items-center justify-between z-20 text-inverse-on-surface">
+<div class="flex items-center gap-space-xs">
+<div class="w-7 h-7 rounded-full bg-primary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[16px]">menu_book</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold tracking-wide leading-none">@tusachtrithuc</span>
+<span class="text-[10px] opacity-75 leading-tight">Audiobook Tinh Gọn</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-inverse-surface/70 backdrop-blur-md text-[11px] font-semibold text-inverse-on-surface">
+                0:28 / 0:54
+              </span>
+</div>
+<!-- Central Floating Play/Pause Button -->
+<button aria-label="Phát hoặc tạm dừng" class="absolute inset-0 m-auto w-14 h-14 rounded-full bg-inverse-surface/60 backdrop-blur-md text-inverse-on-surface flex items-center justify-center shadow-lg hover:scale-110 hover:bg-primary-container transition-all z-20" type="button">
+<span class="material-symbols-outlined text-[32px] translate-x-0.5">play_arrow</span>
+</button>
+<!-- Dynamic Animated Subtitle Banner -->
+<div class="absolute bottom-24 inset-x-4 text-center z-20 pointer-events-none">
+<span class="inline-block px-3 py-1 rounded bg-inverse-surface/90 text-[#FACC15] font-headline-md text-headline-md tracking-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] leading-snug">
+                "Bớt đi để có nhiều hơn"
+              </span>
+<p class="text-inverse-on-surface font-body-sm text-body-sm drop-shadow mt-1 opacity-90">
+                Tự do đích thực bắt đầu từ sự buông bỏ
+              </p>
+</div>
+<!-- Realistic Dynamic Audio Waveform Overlay -->
+<div class="absolute bottom-12 inset-x-4 h-8 flex items-end justify-between gap-[2px] z-20 pointer-events-none opacity-90 px-1">
+<span class="w-[3px] bg-secondary-container h-2 rounded-full animate-pulse"></span>
+<span class="w-[3px] bg-secondary-container h-4 rounded-full animate-pulse" style="animation-delay: 120ms"></span>
+<span class="w-[3px] bg-secondary h-6 rounded-full animate-pulse" style="animation-delay: 240ms"></span>
+<span class="w-[3px] bg-secondary h-7 rounded-full animate-pulse" style="animation-delay: 60ms"></span>
+<span class="w-[3px] bg-secondary h-5 rounded-full animate-pulse" style="animation-delay: 180ms"></span>
+<span class="w-[3px] bg-secondary-container h-3 rounded-full animate-pulse" style="animation-delay: 90ms"></span>
+<span class="w-[3px] bg-secondary h-6 rounded-full animate-pulse" style="animation-delay: 300ms"></span>
+<span class="w-[3px] bg-secondary-container h-4 rounded-full animate-pulse" style="animation-delay: 150ms"></span>
+<span class="w-[3px] bg-secondary-container h-2 rounded-full animate-pulse" style="animation-delay: 210ms"></span>
+<span class="w-[3px] bg-secondary h-5 rounded-full animate-pulse" style="animation-delay: 80ms"></span>
+<span class="w-[3px] bg-secondary h-7 rounded-full animate-pulse" style="animation-delay: 280ms"></span>
+<span class="w-[3px] bg-secondary-container h-3 rounded-full animate-pulse" style="animation-delay: 160ms"></span>
+<span class="w-[3px] bg-secondary-container h-2 rounded-full"></span>
+<span class="w-[3px] bg-secondary h-6 rounded-full animate-pulse" style="animation-delay: 320ms"></span>
+<span class="w-[3px] bg-secondary-container h-4 rounded-full animate-pulse" style="animation-delay: 140ms"></span>
+<span class="w-[3px] bg-secondary-container h-3 rounded-full"></span>
+</div>
+<!-- Bottom Playback Control Scrubber Bar -->
+<div class="absolute bottom-0 inset-x-0 p-space-sm bg-gradient-to-t from-inverse-surface/95 via-inverse-surface/80 to-transparent z-20 flex flex-col gap-1.5">
+<!-- Timeline Bar -->
+<div class="relative w-full h-1.5 bg-outline-variant/40 rounded-full cursor-pointer group/bar">
+<div class="absolute left-0 top-0 h-full w-[51.8%] bg-primary-container rounded-full"></div>
+<div class="absolute left-[51.8%] top-1/2 -translate-y-1/2 w-3 h-3 bg-inverse-on-surface rounded-full shadow scale-0 group-hover/bar:scale-100 transition-transform"></div>
+</div>
+<!-- Controls Row -->
+<div class="flex items-center justify-between text-inverse-on-surface pt-0.5">
+<div class="flex items-center gap-space-xs">
+<button aria-label="Phát" class="hover:text-primary-fixed transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">pause</span>
+</button>
+<button aria-label="Bật/Tắt âm thanh" class="hover:text-primary-fixed transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">volume_up</span>
+</button>
+<span class="font-label-sm text-label-sm tracking-tighter">0:28 / 0:54</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<!-- Speed Selector -->
+<div class="relative flex items-center bg-inverse-surface/80 rounded px-1.5 py-0.5 cursor-pointer hover:bg-surface-container-low/20">
+<span class="font-label-sm text-label-sm font-semibold">1.0x</span>
+</div>
+<button aria-label="Xem toàn màn hình" class="hover:text-primary-fixed transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">fullscreen</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Video Specs Capsule Grid -->
+<div class="w-full mt-space-md grid grid-cols-2 gap-space-xs bg-surface-container-low rounded-xl p-space-sm">
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-primary text-[16px]">aspect_ratio</span>
+<span class="text-on-surface font-semibold">1080 × 1920 (9:16)</span>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-primary text-[16px]">speed</span>
+<span class="text-on-surface font-semibold">60 FPS Ultra-Smooth</span>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-primary text-[16px]">record_voice_over</span>
+<span class="text-on-surface font-semibold truncate">AI Nam Bắc (Trầm ấm)</span>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-primary text-[16px]">folder_zip</span>
+<span class="text-on-surface font-semibold">24.5 MB MP4</span>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Script Breakdown, Message, & Post Editor (~58%) -->
+<div class="lg:col-span-7 flex flex-col gap-space-lg">
+<!-- Section 1: Core Concept & Message -->
+<section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs text-primary font-label-lg text-label-lg">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+<span>Tóm tắt ý tưởng & Thông điệp chính</span>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
+              Chủ đề: Lối sống tối giản (Minimalism)
+            </span>
+</div>
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-xs">
+<p class="font-body-lg text-body-lg text-on-surface italic leading-relaxed">
+              "Hạnh phúc không nằm ở việc sở hữu thật nhiều đồ đạc, mà ở việc tâm trí bạn có đủ chỗ trống cho sự bình yên."
+            </p>
+<div class="flex items-center gap-space-md text-on-surface-variant font-label-sm text-label-sm pt-1">
+<span>Trích cảm hứng: <strong class="text-on-surface font-semibold">Goodbye, Things (Fumio Sasaki)</strong></span>
+<span>•</span>
+<span>Tỉ lệ chuyển đổi dự kiến: <strong class="text-secondary font-semibold">Cao (Save & Share)</strong></span>
+</div>
+</div>
+</section>
+<!-- Section 2: 4 Cinematic Scenes & Voiceover Script (Collapsible Accordion) -->
+<section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs text-on-surface font-headline-md text-headline-md">
+<span class="material-symbols-outlined text-primary text-[22px]">movie</span>
+<span>4 Phân cảnh & Kịch bản lồng tiếng</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tổng thời lượng: 54 giây</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Scene 1: Active / Currently Playing -->
+<div class="rounded-xl bg-surface-container-low p-space-md flex flex-col gap-space-sm shadow-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="flex h-2.5 w-2.5 rounded-full bg-primary-container animate-pulse"></span>
+<span class="font-label-lg text-label-lg text-primary-container font-bold">Phân cảnh 1 (0:00 - 0:12)</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">Đang phát</span>
+</div>
+<button aria-label="Mở rộng phân cảnh" class="text-on-surface-variant hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[20px]">expand_less</span>
+</button>
+</div>
+<!-- AI Visual Prompt -->
+<div class="flex flex-col gap-1 bg-surface-container-lowest p-space-sm rounded-xl">
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant font-medium">
+<span class="material-symbols-outlined text-[16px] text-secondary">palette</span>
+<span>Prompt hình ảnh AI (Flux Dev Model):</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">
+                  "Góc phòng làm việc gọn gàng, ánh sáng tự nhiên qua rèm cửa, tách trà sứ bốc khói nhẹ, phong cách cinematic mộc mạc tối giản, tông màu ấm trầm, độ sâu trường ảnh mỏng."
+                </p>
+</div>
+<!-- Voiceover Text -->
+<div class="flex flex-col gap-1 bg-surface-container-lowest p-space-sm rounded-xl">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant font-medium">
+<span class="material-symbols-outlined text-[16px] text-primary">record_voice_over</span>
+<span>Kịch bản audio lồng tiếng:</span>
+</div>
+<span class="text-on-surface-variant font-label-sm text-label-sm">28 từ / Nhịp khoan thai</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium leading-relaxed">
+                  "Bạn có bao giờ cảm thấy kiệt sức ngay cả khi không làm gì cả? Đó là vì căn phòng và tâm trí của bạn đang chứa quá nhiều thứ dư thừa."
+                </p>
+</div>
+</div>
+<!-- Scene 2: Accordion Item -->
+<div class="rounded-xl bg-surface-container-low/70 p-space-md flex flex-col gap-space-xs transition-colors hover:bg-surface-container-low">
+<div class="flex items-center justify-between cursor-pointer">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Phân cảnh 2 (0:12 - 0:26)</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm truncate max-w-[320px]">"Mỗi món đồ bạn mua không chỉ tốn tiền, mà nó còn lấy đi năng lượng dọn dẹp..."</span>
+</div>
+<button aria-label="Mở rộng phân cảnh 2" class="text-on-surface-variant hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</button>
+</div>
+</div>
+<!-- Scene 3: Accordion Item -->
+<div class="rounded-xl bg-surface-container-low/70 p-space-md flex flex-col gap-space-xs transition-colors hover:bg-surface-container-low">
+<div class="flex items-center justify-between cursor-pointer">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Phân cảnh 3 (0:26 - 0:40)</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm truncate max-w-[320px]">"Hãy bắt đầu với quy tắc 90/90: Nếu 90 ngày qua bạn không chạm vào..."</span>
+</div>
+<button aria-label="Mở rộng phân cảnh 3" class="text-on-surface-variant hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</button>
+</div>
+</div>
+<!-- Scene 4: Accordion Item -->
+<div class="rounded-xl bg-surface-container-low/70 p-space-md flex flex-col gap-space-xs transition-colors hover:bg-surface-container-low">
+<div class="flex items-center justify-between cursor-pointer">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Phân cảnh 4 (0:40 - 0:54)</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm truncate max-w-[320px]">"Lời kết: Bạn sẵn sàng buông bỏ điều gì hôm nay? Để lại bình luận bên dưới..."</span>
+</div>
+<button aria-label="Mở rộng phân cảnh 4" class="text-on-surface-variant hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: Post Captions & Hashtags Studio -->
+<section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs text-on-surface font-headline-md text-headline-md">
+<span class="material-symbols-outlined text-primary text-[22px]">edit_note</span>
+<span>Nội dung bài đăng (Caption & Hashtags)</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">magic_button</span>
+              Tối ưu hóa thuật toán Reels FB/IG
+            </span>
+</div>
+<!-- Editable Caption Field -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Caption bài viết (Có thể chỉnh sửa trực tiếp)</label>
+<textarea class="w-full bg-surface-container-low rounded-xl p-space-sm font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container resize-y transition-all" rows="4">Đôi khi buông bỏ một vài thói quen vụn vặt lại là cách nhanh nhất để lấy lại tự do cho bản thân... 🌿 Đọc chậm lại, sống sâu hơn.
+
+Cuốn sách này đã thay đổi hoàn toàn cách tôi nhìn nhận về không gian sống của mình. Bạn đã thử dọn dẹp tâm trí vào cuối tuần chưa? ✨</textarea>
+<div class="flex justify-between items-center text-on-surface-variant font-label-sm text-label-sm px-1">
+<span>Đếm ký tự: 232 / 2,200</span>
+<button class="text-primary hover:underline font-semibold flex items-center gap-0.5" type="button">
+<span class="material-symbols-outlined text-[14px]">autorenew</span>
+                Gợi ý caption khác bằng AI
+              </button>
+</div>
+</div>
+<!-- Hashtags Chip Cloud -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Danh sách thẻ Hashtag đề xuất</label>
+<div class="flex flex-wrap gap-space-xs items-center p-space-sm bg-surface-container-low rounded-xl">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-lowest text-primary-container font-label-md text-label-md font-semibold shadow-xs">
+                #SachNoi
+                <button aria-label="Xóa hashtag SachNoi" class="hover:text-error ml-0.5" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</span>
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-lowest text-primary-container font-label-md text-label-md font-semibold shadow-xs">
+                #ToiGiaN
+                <button aria-label="Xóa hashtag ToiGiaN" class="hover:text-error ml-0.5" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</span>
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-lowest text-primary-container font-label-md text-label-md font-semibold shadow-xs">
+                #TriThuc
+                <button aria-label="Xóa hashtag TriThuc" class="hover:text-error ml-0.5" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</span>
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-lowest text-primary-container font-label-md text-label-md font-semibold shadow-xs">
+                #PhatTrienBanThan
+                <button aria-label="Xóa hashtag PhatTrienBanThan" class="hover:text-error ml-0.5" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</span>
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-lowest text-primary-container font-label-md text-label-md font-semibold shadow-xs">
+                #ReelsVietnam
+                <button aria-label="Xóa hashtag ReelsVietnam" class="hover:text-error ml-0.5" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</span>
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm font-medium" type="button">
+<span class="material-symbols-outlined text-[14px]">add</span>
+<span>Thêm tag</span>
+</button>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
+<!-- STICKY BOTTOM ACTION BAR -->
+<footer class="fixed bottom-0 left-72 right-0 bg-surface-container-lowest/95 backdrop-blur-xl p-space-md z-40 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+<div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<!-- Left: Generation Status / Safety Guardrail -->
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">
+              Lượt tạo lại: 1 / 2
+            </span>
+<span class="h-1.5 w-1.5 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Kênh auto-publish sẵn sàng</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+            Nếu tạo lại lần 2 không đạt, video sẽ tự động chuyển sang hàng đợi xem xét thủ công của studio.
+          </p>
+</div>
+</div>
+<!-- Right: Decision Controls -->
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-sm shrink-0">
+<!-- Feedback Prompt & Reject Trigger Modal Container -->
+<div class="relative flex items-center">
+<input class="w-64 xl:w-80 bg-surface-container-low text-on-surface font-body-sm text-body-sm px-space-sm py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-error transition-all placeholder:text-outline-variant" placeholder="Ghi chú để sửa (ví dụ: đổi giọng cảnh 2 trầm hơn...)" type="text"/>
+</div>
+<!-- Reject & Re-render Button -->
+<button class="flex items-center justify-center gap-1.5 px-space-md py-2.5 rounded-xl bg-error-container text-on-error-container hover:bg-error hover:text-on-error font-label-lg text-label-lg transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">cached</span>
+<span>Từ chối và tạo lại</span>
+<span class="text-[11px] opacity-75 font-mono ml-0.5">[R]</span>
+</button>
+<!-- Approve and Publish Primary CTA -->
+<button class="flex items-center justify-center gap-2 px-space-lg py-2.5 rounded-xl bg-primary-container text-on-primary hover:bg-primary font-label-lg text-label-lg shadow-md hover:shadow-lg transition-all scale-[1.01] active:scale-95" type="button">
+<span class="material-symbols-outlined text-[20px]">rocket_launch</span>
+<span>Duyệt và đăng Reels</span>
+<span class="text-[11px] opacity-80 font-mono ml-1 px-1.5 py-0.5 rounded bg-on-primary/20">[A]</span>
+</button>
+</div>
+</div>
+</footer>
+<!-- Instant Inline Notification Toast (Sample State Simulation) -->
+<aside class="fixed bottom-24 right-8 bg-surface-container-lowest shadow-xl rounded-xl p-space-md z-50 flex items-center gap-space-sm max-w-sm">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">check</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate">Âm thanh đã đồng bộ hoàn tất</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Sẵn sàng xuất bản lên Facebook Reels</span>
+</div>
+<button aria-label="Đóng thông báo" class="text-on-surface-variant hover:text-on-surface p-1" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</aside>
+</div>
+<script>
+  // Lightweight Keyboard Accelerator Handlers (A = Approve, R = Reject, Space = Play/Pause)
+  document.addEventListener('keydown', function(event) {
+    if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    
+    if (event.key === 'a' || event.key === 'A') {
+      alert('Đã phê duyệt video Reels #089 và đưa vào lịch xuất bản tự động!');
+    } else if (event.key === 'r' || event.key === 'R') {
+      alert('Đã gửi yêu cầu AI Pipeline render lại kịch bản với ghi chú mới.');
+    }
+  });
+</script></main></div></body></html>

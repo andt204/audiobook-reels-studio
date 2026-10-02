@@ -1,0 +1,19 @@
+# Stitch Audiobook Reels Studio — Automation Config
+auto_mode: false
+max_concurrent: 2
+daily_video_limit: 5
+max_reject_streak: 3
+summary_remind_hours: 12
+summary_expire_days: 3
+max_video_regen: 2
+video_timeout_min: 15
+gemini_retry: 3
+words_per_segment:
+  min: 12
+  max: 15
+action_delay_sec:
+  min: 2
+  max: 6
+fixed_topic: "Trích dẫn sách nói phát triển bản thân và nội tâm (Audiobook insights)"
+fixed_background: "Mặt bảng đen cổ điển có vân xước mờ và bụi phấn trắng li ti, tỉ lệ khung dọc 9:16 tối giản không chi tiết thừa"
+scheduler_interval_sec: 30

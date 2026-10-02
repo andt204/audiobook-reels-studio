@@ -1,0 +1,54 @@
+import asyncio
+import sys
+from pathlib import Path
+from unittest.mock import AsyncMock
+import pytest
+from backend.app.services.muse_worker import MuseWorker
+from backend.app.services.muse_types import MuseJob,MuseResult,MuseConfig,MuseError
+from backend.app.services import muse_worker as module,pipeline_runner
+
+@pytest.mark.skipif(sys.platform!='win32',reason='Windows loop regression')
+def test_shared_context_parallel_pages_and_callbacks_from_selector_loop(monkeypatch):
+    contexts=set();active=0;maximum=0
+    async def exercise(page,job,cfg):
+        nonlocal active,maximum
+        contexts.add(id(page.context));active+=1;maximum=max(maximum,active)
+        try:
+            await page.set_content('<title>smoke</title>')
+            await cfg._on_event(job.video_id,'muse.sent','info',await page.title())
+            await asyncio.sleep(.1)
+            return MuseResult(job.dest_path,'src',{},'reply','https://muse.ai/chat/'+str(job.video_id),1)
+        finally:active-=1;await page.close()
+    monkeypatch.setattr(module,'run_job',exercise)
+    monkeypatch.setattr(MuseWorker,'_load_cookies',lambda self:[])
+    async def check():
+        caller=asyncio.get_running_loop();messages=[]
+        async def event(*args):
+            assert asyncio.get_running_loop() is caller;messages.append(args)
+        jobs=[MuseJob(i,'prompt',Path(str(i)+'.mp4')) for i in range(4)]
+        results=await MuseWorker(headless=True,slow_mo=0).run_jobs(jobs,MuseConfig(max_concurrent=4),event)
+        assert len(results)==4 and all(isinstance(r,MuseResult) for r in results)
+        assert len(contexts)==1 and maximum==4 and len(messages)==4
+    with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:runner.run(check())
+
+@pytest.mark.asyncio
+async def test_duplicate_pipeline_run_is_skipped(monkeypatch):
+    entered,release=asyncio.Event(),asyncio.Event()
+    async def process(repo):entered.set();await release.wait();return {'processed':1}
+    monkeypatch.setattr(pipeline_runner,'_pipeline_lock',asyncio.Lock())
+    monkeypatch.setattr(pipeline_runner,'_run_pipeline_step',process)
+    first=asyncio.create_task(pipeline_runner.run_pipeline_step(None));await entered.wait()
+    try:assert (await pipeline_runner.run_pipeline_step(None))['processed']==0
+    finally:release.set();assert (await first)['processed']==1
+
+@pytest.mark.asyncio
+async def test_missing_required_selector_closes_page_and_cleans_part(tmp_path,monkeypatch):
+    from backend.app.services.selectors import MuseSelectors
+    monkeypatch.setattr(module,'SEL',MuseSelectors(assistant_msg=''))
+    page=AsyncMock();page.url='https://muse.ai/'
+    job=MuseJob(99,'prompt',tmp_path/'99.mp4');job.dest_path.with_suffix('.part').write_bytes(b'partial')
+    with pytest.raises(MuseError) as error:await module.run_job(page,job,MuseConfig())
+    assert error.value.error_type=='giao_dien_doi'
+    page.goto.assert_awaited_once()
+    assert not job.dest_path.with_suffix('.part').exists()
+    page.close.assert_awaited_once()

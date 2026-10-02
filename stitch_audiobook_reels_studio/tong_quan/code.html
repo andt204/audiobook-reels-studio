@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"outline":"#777587","on-primary-fixed-variant":"#3323cc","on-primary-fixed":"#0f0069","on-secondary-fixed":"#00201d","tertiary-fixed-dim":"#ffb3b6","inverse-on-surface":"#eaf1ff","surface-container-lowest":"#ffffff","on-error-container":"#93000a","primary":"#3525cd","surface-tint":"#4d44e3","secondary-fixed":"#89f5e7","inverse-primary":"#c3c0ff","on-tertiary-fixed":"#40000c","surface-container":"#e5eeff","tertiary-fixed":"#ffdada","surface-container-low":"#eff4ff","on-secondary-fixed-variant":"#005049","outline-variant":"#c7c4d8","surface-container-high":"#dce9ff","secondary-container":"#86f2e4","error":"#ba1a1a","secondary":"#006a61","primary-container":"#4f46e5","on-error":"#ffffff","on-surface-variant":"#464555","on-tertiary":"#ffffff","secondary-fixed-dim":"#6bd8cb","on-secondary-container":"#006f66","on-secondary":"#ffffff","on-primary":"#ffffff","background":"#f8f9ff","surface":"#f8f9ff","tertiary-container":"#c20038","surface-container-highest":"#d3e4fe","on-tertiary-fixed-variant":"#920028","surface-bright":"#f8f9ff","on-surface":"#0b1c30","on-background":"#0b1c30","error-container":"#ffdad6","on-primary-container":"#dad7ff","tertiary":"#950029","inverse-surface":"#213145","on-tertiary-container":"#ffd0d2","primary-fixed":"#e2dfff","surface-variant":"#d3e4fe","primary-fixed-dim":"#c3c0ff","surface-dim":"#cbdbf5"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-lg":"1.5rem","space-sm":"0.5rem","space-xl":"2rem","gutter":"1.5rem","margin":"2rem","space-xs":"0.25rem","space-md":"1rem"},"fontFamily":{"body-md":["Inter"],"label-md":["Inter"],"headline-xl":["Inter"],"label-lg":["Inter"],"headline-lg":["Inter"],"headline-md":["Inter"],"body-sm":["Inter"],"body-lg":["Inter"],"label-sm":["Inter"]},"fontSize":{"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"500"}],"headline-xl":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"headline-lg":["22px",{"lineHeight":"28px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-md":["18px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0em","fontWeight":"400"}],"body-lg":["15px",{"lineHeight":"22px","letterSpacing":"-0.005em","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"600"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest border-r border-outline-variant/30 z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.02)]"><div class="flex flex-col"><div class="h-16 px-space-md border-b border-outline-variant/20 flex items-center gap-space-sm"><img alt="Audiobook Reels Studio Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1XQnjJ1vviP-hCOcKUYp1UeUXcj_NPKW9Q22eD-oaFFor6m7ohlMfpvjl2SLf-qxtku6NGlKjd_BD021TCp2w8hctBPHc0KdL_JK1ehMR1_y6bzDns1OhJaNlytbA0eU8hjVDnubVk2ApH9qyOM5CH1Fc4mcy845BSvOvKx3Bay9dbDhC932H5qrzqCRPOTp9EA_XMsCxj8BWM56ng1B8VHKvK6y23aLO7guq_QC1m_jk-q7Zp3OJ2n0Q"/><div class="flex flex-col min-w-0"><span class="font-headline-md text-headline-md tracking-tight text-on-surface truncate">Audiobook Reels</span><span class="font-label-sm text-label-sm text-on-surface-variant tracking-normal truncate">Hệ thống duyệt Reels tự động</span></div></div><div class="p-space-md"><div class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider px-space-sm mb-space-xs font-semibold">Menu Điều Hướng</div><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary-container text-on-primary font-semibold shadow-sm"><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl transition-colors bg-primary-container text-on-primary font-semibold shadow-sm" data-path="tong-quan" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Tổng quan</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="duyet-y-tuong" href="#"><span class="material-symbols-outlined text-[20px]">lightbulb</span><span>Duyệt ý tưởng</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="duyet-video" href="#"><span class="material-symbols-outlined text-[20px]">slideshow</span><span>Duyệt video</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="hang-doi" href="#"><span class="material-symbols-outlined text-[20px]">queue_music</span><span>Hàng đợi</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="ho-so-kenh" href="#"><span class="material-symbols-outlined text-[20px]">switch_account</span><span>Hồ sơ kênh</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="cai-dat" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span>Cài đặt</span></a></nav></div></div><div class="p-space-md border-t border-outline-variant/20 bg-surface-container-lowest"><div class="bg-surface-container-low rounded-xl p-space-sm flex items-center justify-between"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-primary text-[20px]">smart_toy</span><div class="flex flex-col min-w-0"><span class="font-label-md text-label-md text-on-surface font-medium truncate">AI Pipeline</span><span class="font-label-sm text-label-sm text-secondary truncate">Tự động hóa 24/7</span></div></div><span class="h-2 w-2 rounded-full bg-secondary-container ring-2 ring-secondary animate-pulse"></span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl border-b border-outline-variant/20 z-40 flex items-center justify-between px-space-xl shadow-[0_1px_4px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-space-md"><img alt="Audiobook Reels Studio Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1XQnjJ1vviP-hCOcKUYp1UeUXcj_NPKW9Q22eD-oaFFor6m7ohlMfpvjl2SLf-qxtku6NGlKjd_BD021TCp2w8hctBPHc0KdL_JK1ehMR1_y6bzDns1OhJaNlytbA0eU8hjVDnubVk2ApH9qyOM5CH1Fc4mcy845BSvOvKx3Bay9dbDhC932H5qrzqCRPOTp9EA_XMsCxj8BWM56ng1B8VHKvK6y23aLO7guq_QC1m_jk-q7Zp3OJ2n0Q"/><div class="relative flex items-center bg-surface-container-low border border-outline-variant/40 rounded-xl px-space-sm py-1.5 cursor-pointer hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-primary text-[18px] mr-space-xs">auto_stories</span><span class="font-label-lg text-label-lg text-on-surface font-medium mr-space-sm">Tủ Sách Tri Thức (Kênh chính)</span><span class="material-symbols-outlined text-on-surface-variant text-[18px]">expand_more</span></div><div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857]"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-[#047857]"></span></span><span class="font-label-sm text-label-sm font-semibold">Cookie còn hạn</span></div></div><div class="flex items-center gap-space-sm"><button class="flex items-center gap-1 px-space-sm py-1.5 rounded-xl border border-outline-variant/40 bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-md text-label-md font-medium" type="button"><span class="material-symbols-outlined text-[18px]">refresh</span><span>Làm mới</span></button><button class="relative p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 h-2 w-2 bg-error rounded-full ring-2 ring-surface-container-lowest"></span></button><div class="h-4 w-px bg-outline-variant/30 mx-space-xs"></div><div class="flex items-center gap-space-sm cursor-pointer group"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface"><div class="flex flex-col w-full">
+<div class="px-space-xl py-space-lg flex flex-col gap-space-lg max-w-[1600px] mx-auto w-full">
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-md text-label-md">
+<span>Kênh hoạt động</span>
+<span>•</span>
+<span class="font-semibold text-primary">Tủ Sách Tri Thức</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">Tự động hoá Bật</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight mt-1">Tổng quan hệ thống</h1>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant">Lần đồng bộ cuối: <strong>Vừa xong (15:42)</strong></span>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+<span>Đồng bộ ngay</span>
+</button>
+</div>
+</div>
+<!-- 4 Stat Cards Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- Stat 1: Ý tưởng chờ duyệt -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+<div class="absolute -right-4 -top-4 w-24 h-24 bg-primary-fixed/20 rounded-full blur-2xl group-hover:bg-primary-fixed/40 transition-all"></div>
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Ý tưởng chờ duyệt</span>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="font-headline-xl text-headline-xl text-primary font-bold">8</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">nội dung</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">lightbulb</span>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between bg-surface-container-low/60 -mx-space-md -mb-space-md px-space-md py-2.5">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-fixed-dim/30 text-on-primary-fixed font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">trending_up</span>
+            +3 mới hôm nay
+          </span>
+<span class="font-label-sm text-label-sm text-primary font-medium hover:underline cursor-pointer">Xử lý [I]</span>
+</div>
+</div>
+<!-- Stat 2: Video chờ duyệt -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+<div class="absolute -right-4 -top-4 w-24 h-24 bg-secondary-fixed/20 rounded-full blur-2xl group-hover:bg-secondary-fixed/40 transition-all"></div>
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Video chờ duyệt</span>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="font-headline-xl text-headline-xl text-on-surface font-bold">4</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Reels (9:16)</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[22px]">slideshow</span>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between bg-surface-container-low/60 -mx-space-md -mb-space-md px-space-md py-2.5">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+            Cần duyệt trước 18:00
+          </span>
+<span class="font-label-sm text-label-sm text-primary font-medium hover:underline cursor-pointer">Xem ngay</span>
+</div>
+</div>
+<!-- Stat 3: Đã đăng hôm nay -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+<div class="absolute -right-4 -top-4 w-24 h-24 bg-secondary-container/20 rounded-full blur-2xl transition-all"></div>
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Đã đăng hôm nay</span>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="font-headline-xl text-headline-xl text-secondary font-bold">3/5</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Reels</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-xl bg-secondary-fixed/50 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[22px]">publish</span>
+</div>
+</div>
+<div class="mt-3 flex flex-col gap-1.5 bg-surface-container-low/60 -mx-space-md -mb-space-md px-space-md py-2">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Tiến độ ngày</span>
+<span class="font-bold text-secondary">60%</span>
+</div>
+<div class="w-full bg-surface-container-highest rounded-full h-1.5 overflow-hidden">
+<div class="bg-secondary h-1.5 rounded-full" style="width: 60%"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant/80 truncate">Hạn mức tối đa 5 reels/ngày</span>
+</div>
+</div>
+<!-- Stat 4: Lỗi cần xử lý -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+<div class="absolute -right-4 -top-4 w-24 h-24 bg-error-container/40 rounded-full blur-2xl group-hover:bg-error-container/70 transition-all"></div>
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-error font-medium">Lỗi cần xử lý</span>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="font-headline-xl text-headline-xl text-error font-bold">2</span>
+<span class="font-label-sm text-label-sm text-error/80">sự cố phát hiện</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-xl bg-error-container flex items-center justify-center text-on-error-container">
+<span class="material-symbols-outlined text-[22px]">warning</span>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between bg-error-container/20 -mx-space-md -mb-space-md px-space-md py-2.5">
+<span class="font-label-sm text-label-sm text-error font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">error</span>
+            1 lỗi timeout, 1 lỗi cookie
+          </span>
+<span class="font-label-sm text-label-sm text-error font-bold hover:underline cursor-pointer">Sửa</span>
+</div>
+</div>
+</div>
+<!-- Pipeline Strip (Horizontal AI & Publishing Process) -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">account_tree</span>
+<span class="font-headline-md text-headline-md text-on-surface">Luồng xuất bản tự động (Pipeline Status)</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Tự động kích hoạt chu kỳ 15 phút</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-space-sm relative mt-2">
+<!-- Stage 1 -->
+<div class="bg-surface-container-low rounded-xl p-space-sm flex items-center gap-space-sm hover:bg-surface-container transition-colors relative group">
+<div class="w-12 h-12 rounded-lg bg-surface-container-lowest flex items-center justify-center shadow-sm text-primary">
+<span class="material-symbols-outlined text-[24px]">auto_stories</span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Giai đoạn 1</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-primary-fixed text-on-primary-fixed font-bold">8</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold truncate">Ý tưởng sách</span>
+<span class="font-body-sm text-body-sm text-secondary truncate">Trích xuất từ 24 cuốn AI</span>
+</div>
+<div class="hidden md:flex absolute -right-3 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-surface-container-lowest shadow-sm items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</div>
+</div>
+<!-- Stage 2 -->
+<div class="bg-surface-container-low rounded-xl p-space-sm flex items-center gap-space-sm hover:bg-surface-container transition-colors relative group">
+<div class="w-12 h-12 rounded-lg bg-surface-container-lowest flex items-center justify-center shadow-sm text-secondary">
+<span class="material-symbols-outlined text-[24px]">movie_edit</span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Giai đoạn 2</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-secondary-container text-on-secondary-container font-bold">3</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold truncate">Tạo video AI</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Rendering TTS & Subtitle</span>
+</div>
+<div class="hidden md:flex absolute -right-3 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-surface-container-lowest shadow-sm items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</div>
+</div>
+<!-- Stage 3 -->
+<div class="bg-surface-container-low rounded-xl p-space-sm flex items-center gap-space-sm hover:bg-surface-container transition-colors relative group">
+<div class="w-12 h-12 rounded-lg bg-surface-container-lowest flex items-center justify-center shadow-sm text-on-surface">
+<span class="material-symbols-outlined text-[24px]">fact_check</span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Giai đoạn 3</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container-highest text-on-surface font-bold">4</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold truncate">Duyệt video</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Chờ Editor kiểm duyệt</span>
+</div>
+<div class="hidden md:flex absolute -right-3 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-surface-container-lowest shadow-sm items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</div>
+</div>
+<!-- Stage 4 -->
+<div class="bg-surface-container-low rounded-xl p-space-sm flex items-center gap-space-sm hover:bg-surface-container transition-colors relative">
+<div class="w-12 h-12 rounded-lg bg-primary-container flex items-center justify-center shadow-sm text-on-primary">
+<span class="material-symbols-outlined text-[24px]">rocket_launch</span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Giai đoạn 4</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-primary-fixed text-on-primary-fixed font-bold">18</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold truncate">Đăng Reels</span>
+<span class="font-body-sm text-body-sm text-secondary font-medium truncate">18 video tuần này</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Content Split: Activity Log (70%) + System Status (30%) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Left Column: Recent Activity (10 events) -->
+<div class="lg:col-span-8 flex flex-col bg-surface-container-lowest rounded-xl shadow-sm p-space-md">
+<div class="flex items-center justify-between pb-space-sm mb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">notifications_active</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Hoạt động gần đây</h2>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">10 mới nhất</span>
+</div>
+<button class="font-label-md text-label-md text-primary font-medium hover:underline flex items-center gap-1" type="button">
+<span>Bộ lọc nhật ký</span>
+<span class="material-symbols-outlined text-[16px]">filter_list</span>
+</button>
+</div>
+<!-- 10 Activity rows -->
+<div class="flex flex-col divide-y-0 gap-1">
+<!-- Event 1: Success/Emerald -->
+<div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3 min-w-0 pr-2">
+<span class="relative flex h-3 w-3 shrink-0">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-secondary"></span>
+</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-medium truncate group-hover:text-primary transition-colors">
+                  Reels <strong class="font-semibold text-on-surface">"Bài học từ Nhà Giả Kim - Đừng sợ thất bại"</strong> đã được đăng thành công
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Instagram & Facebook Reels • ID: #REEL-4482</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0 font-medium">10 phút trước</span>
+</div>
+<!-- Event 2: Indigo/Primary -->
+<div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3 min-w-0 pr-2">
+<span class="h-2.5 w-2.5 rounded-full bg-primary shrink-0 ring-4 ring-primary-fixed"></span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-medium truncate group-hover:text-primary transition-colors">
+                  Ý tưởng <strong class="font-semibold">#108</strong> được duyệt và chuyển sang hàng đợi tạo video tự động
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Chủ đề: Sách "Tâm Lý Học Về Tiền" (Chương 4)</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0 font-medium">28 phút trước</span>
+</div>
+<!-- Event 3: Warning/Amber -->
+<div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3 min-w-0 pr-2">
+<span class="h-2.5 w-2.5 rounded-full bg-tertiary-container shrink-0 ring-4 ring-tertiary-fixed"></span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-medium truncate group-hover:text-tertiary transition-colors">
+                  Video <strong class="font-semibold">#094</strong> cần tạo lại: giọng đọc chưa khớp nhịp phân cảnh 3
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">AI Voiceover (Minh Quân TTS) lệch 1.8 giây ở 00:14</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0 font-medium">42 phút trước</span>
+</div>
+<!-- Event 4: Error/Rose -->
+<div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3 min-w-0 pr-2">
+<span class="h-2.5 w-2.5 rounded-full bg-error shrink-0 ring-4 ring-error-container"></span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-error font-medium truncate">
+                  Phát hiện cảnh báo: Phiên đăng nhập Facebook Graph API sắp hết hạn
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Cookie tài khoản Fanpage cần gia hạn trước 23:59 hôm nay</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-error shrink-0 font-semibold">1 giờ trước</span>
+</div>
+<!-- Event 5: Emerald -->
+<div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3 min-w-0 pr-2">
+<span class="h-2.5 w-2.5 rounded-full bg-secondary shrink-0"></span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-medium truncate group-hover:text-primary transition-colors">
+                  Hoàn tất sinh video <strong class="font-semibold">"Nghệ Thuật Tập Trung - Deep Work"</strong> (9:16 - 54s)
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Đã thêm phụ đề tự động (Yellow Highlight) và BGM Lofi</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0 font-medium">1 giờ 15 phút trước</span>
+</div>
+<!-- Event 6: Indigo -->
+<div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3 min-w-0 pr-2">
+<span class="h-2.5 w-2.5 rounded-full bg-primary shrink-0 ring-4 ring-primary-fixed"></span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-medium truncate group-hover:text-primary transition-colors">
+                  AI Pipeline tự động trích xuất 5 trích dẫn đắt giá từ sách <strong class="font-semibold">"Đắc Nhân Tâm"</strong>
+</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Ý tưởng #109 đến #113 đã sẵn sàng kiểm tra bản quyền</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0 font-medium">2 giờ trước</span>
+</div>
+<!-- Event 7: Success/Emerald -->
+<div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3 min-w-0 pr-2">
+<span class="h-2.5 w-2.5 rounded-full bg-secondary shrink-0"></span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-medium truncate group-hover:text-primary transition-colors">
+                  Reels <strong class="font-semibold">"Sức bền tinh thần của người Do Thái"</strong> đạt 12.400 lượt xem
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tương tác tăng 18.2% so với trung bình kênh</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0 font-medium">3 giờ trước</span>
+</div>
+<!-- Event 8: Warning/Amber -->
+<div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3 min-w-0 pr-2">
+<span class="h-2.5 w-2.5 rounded-full bg-tertiary-container shrink-0 ring-4 ring-tertiary-fixed"></span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-medium truncate group-hover:text-tertiary transition-colors">
+                  Video render timeout (ID #092) - Hệ thống đã tự động thử lại lần 2
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Hàng đợi GPU quá tải lúc 12:30, chuyển máy chủ dự phòng</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0 font-medium">4 giờ trước</span>
+</div>
+<!-- Event 9: Indigo -->
+<div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3 min-w-0 pr-2">
+<span class="h-2.5 w-2.5 rounded-full bg-primary shrink-0 ring-4 ring-primary-fixed"></span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-medium truncate group-hover:text-primary transition-colors">
+                  Editor (Hoàng Nam) đã phê duyệt hàng loạt 3 video Reel vào lịch phát sóng tối
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Lịch đăng hẹn giờ: 19:30, 20:30, 21:45</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0 font-medium">5 giờ trước</span>
+</div>
+<!-- Event 10: Emerald -->
+<div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3 min-w-0 pr-2">
+<span class="h-2.5 w-2.5 rounded-full bg-secondary shrink-0"></span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-medium truncate group-hover:text-primary transition-colors">
+                  Reels <strong class="font-semibold">"Nguyên lý 80/20 trong quản trị thời gian"</strong> đăng tự động thành công
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Facebook Page: Tủ Sách Tri Thức (142k người theo dõi)</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0 font-medium">6 giờ trước</span>
+</div>
+</div>
+</div>
+<!-- Right Column: System Resources & Status (30%) -->
+<div class="lg:col-span-4 flex flex-col gap-space-md">
+<!-- Resources Card -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">dns</span>
+<h3 class="font-headline-md text-headline-md text-on-surface">Tài nguyên & Dịch vụ</h3>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">Tốt</span>
+</div>
+<!-- Storage Meter -->
+<div class="flex flex-col gap-2 p-space-sm rounded-xl bg-surface-container-low">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">cloud_sync</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Dung lượng video AI</span>
+</div>
+<span class="font-label-sm text-label-sm font-bold text-on-surface">68.4 / 100 GB</span>
+</div>
+<div class="w-full bg-surface-container-highest rounded-full h-2 overflow-hidden">
+<div class="bg-primary h-2 rounded-full" style="width: 68.4%"></div>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Đang lưu trữ 142 clips</span>
+<span>Còn trống 31.6 GB</span>
+</div>
+</div>
+<!-- Services status -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Tình trạng tích hợp API</span>
+<!-- TTS Voiceover -->
+<div class="flex items-center justify-between py-2 px-space-sm rounded-lg hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2.5">
+<div class="w-2 h-2 rounded-full bg-secondary"></div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">API Giọng đọc TTS (ElevenLabs)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Độ trễ: 240ms • Gói Creator</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm font-semibold text-secondary">Hoạt động</span>
+</div>
+<!-- Auto Publisher Bot -->
+<div class="flex items-center justify-between py-2 px-space-sm rounded-lg hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2.5">
+<div class="w-2 h-2 rounded-full bg-secondary animate-pulse"></div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Bot tự động đăng Reels</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Meta Graph API v19.0</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm font-semibold text-secondary">Trực tuyến</span>
+</div>
+<!-- Auto Subtitle & Video Render GPU -->
+<div class="flex items-center justify-between py-2 px-space-sm rounded-lg hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2.5">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Máy chủ Render GPU</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tải hiện tại: 42% (Node-02)</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm font-semibold text-primary">Sẵn sàng</span>
+</div>
+</div>
+<!-- Channel Cookie Health Indicator -->
+<div class="p-space-sm rounded-xl bg-error-container/20 flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-error font-semibold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">key</span>
+                Cookie & Token Facebook
+              </span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-bold">Cần gia hạn</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">Phiên làm việc còn hiệu lực <strong>7 giờ 18 phút</strong>. Hãy cấp lại quyền để tránh gián đoạn lịch đăng tối nay.</p>
+<button class="mt-1 w-full py-1.5 px-3 rounded-lg bg-surface-container-lowest text-error font-label-md text-label-md font-semibold hover:bg-error-container hover:text-on-error-container transition-colors shadow-sm text-center" type="button">
+              Làm mới Cookie phiên
+            </button>
+</div>
+</div>
+<!-- Quick Shortcut Box -->
+<div class="bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-primary-container font-semibold uppercase tracking-wider">Hành động nhanh</span>
+<span class="font-headline-md text-headline-md font-bold">Duyệt 4 video reels đang chờ</span>
+<p class="font-body-sm text-body-sm text-on-primary-container mt-1">Các video đã được AI tổng hợp xong phần phụ đề và hình ảnh nền 9:16.</p>
+</div>
+<div class="mt-4 flex items-center justify-between">
+<button class="px-space-md py-2 rounded-xl bg-surface-container-lowest text-primary font-label-lg text-label-lg font-bold shadow hover:bg-surface-container-low transition-colors" type="button">
+              Chuyển đến màn duyệt [V]
+            </button>
+<span class="material-symbols-outlined text-[28px] opacity-80">play_circle</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Discreet Bottom Toast Notification -->
+<div class="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 bg-surface-container-lowest text-on-surface rounded-xl shadow-xl transition-all animate-bounce" style="animation-iteration-count: 2;">
+<div class="w-8 h-8 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</div>
+<div class="flex flex-col min-w-0 pr-2">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Đồng bộ tự động</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Hệ thống đang đồng bộ dữ liệu tự động (vừa xong)</span>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface p-1 rounded-lg" onclick="this.parentElement.remove()" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div></main></div></body></html>

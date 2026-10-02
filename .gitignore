@@ -1,0 +1,27 @@
+# Local authentication and generated user data
+.env
+.env.*
+!.env.example
+cookies/
+data/
+*.db
+*.db-*
+*.sqlite*
+*.part
+*.log
+*.har
+
+# Dependencies, downloads and generated output
+node_modules/
+dist/
+build/
+tools/ffmpeg/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,27 @@
+from typing import Optional, List
+from pydantic import BaseModel, ConfigDict
+from backend.app.schemas.video import VideoStatus
+
+class JobResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    task_code: str
+    topic: str
+    book_title: Optional[str] = None
+    profile_name: str
+    profile_id: Optional[int] = None
+    post_id: Optional[int] = None
+    status: VideoStatus
+    created_at: str
+    updated_at: str
+
+class JobDetailResponse(JobResponse):
+    logs: List[str] = []
+    screenshot_url: Optional[str] = None
+    error_code: Optional[str] = None
+    error_description: Optional[str] = None
+    review_note: Optional[str] = None
+
+class JobConfirmRequest(BaseModel):
+    result: str  # "posted" | "retry_publish"
+    platform_post_url: Optional[str] = None
