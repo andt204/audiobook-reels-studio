@@ -221,7 +221,9 @@ Yêu cầu chi tiết:
 3. Tổng thời lượng 16–26 giây, phân bổ linh hoạt (tham khảo 3.5 / 4 / 3.5 / 5.5 giây). Nếu lời dài thì rút gọn hoặc tăng thời lượng trong giới hạn, không đọc dồn để nhồi câu. Mục tiêu 2.5–4 đơn vị tách bởi khoảng trắng/giây trong thời gian có thoại, kiểm tra cả câu nối xuyên cảnh. Cảnh 3 ít lời hơn các cảnh khác.
 4. Cảnh 2 để 1 giây cuối im lặng hoàn toàn; cảnh 4 giữ hình ảnh thêm 1.5 giây sau câu kết rồi fade-out. Tránh khoảng lặng ở điểm nối câu giữa cảnh 1 và 2. Giọng đọc nhất quán, có hơi thở, đổi tốc độ và nhấn từ theo cảm xúc; không diễn quá mức.
 5. Mỗi phân đoạn gồm title, duration_s (số), animation, loi_thoai, voice_label, voice_direction, silence_tail_s (số). silence_tail_s phải nhỏ hơn duration_s; mặc định các cảnh lần lượt 0, 1, 0, 1.5. Mô tả camera và chuyển động cụ thể, có chuyển cảnh nối mượt.
-6. caption: mô tả bài đăng, hashtags: danh sách hashtag. Phụ đề tiếng Việt Montserrat đậm trắng viền đen, hiện theo cụm từ; chỉ phụ đề chứa chữ, không để AI vẽ chữ tùy tiện trong hình ảnh.
+6. Dẫn nguồn sách đã duyệt: {summary.get('sach_tham_khao')}. Mở đầu bằng nỗi đau/thực trạng, không mở bằng tên sách. Cuối cảnh 1 hoặc đầu cảnh 2 nhắc đầy đủ tên sách và tác giả đúng nguồn trong loi_thoai, duy nhất một lần, tự nhiên như "Trong [tên sách], [tác giả] gợi nhắc...". Tiếp nối bằng luận điểm liên quan, diễn giải ý tưởng, không bịa trích dẫn nguyên văn, nghiên cứu hoặc câu "từng cảnh báo" nếu không xác minh. Nếu nguồn trống, không tự thêm sách/tác giả.
+7. Trong animation cảnh dẫn nguồn, mô tả cuốn sách phác thảo bằng phấn và ghi rõ tên sách – tác giả đúng nguồn hiển thị ở góc bảng, xuất hiện đồng thời khi đọc tên sách; chữ nét phấn được dựng chính xác, không che nhân vật/phụ đề. Không thêm chữ tùy tiện khác. caption: mô tả bài đăng; hashtags: danh sách. Phụ đề tiếng Việt Montserrat đậm trắng viền đen theo cụm từ.
+8. Ưu tiên tổng 16 giây (3.5 / 4 / 3.5 / 5), kể cả phần dẫn sách. Rút ngắn câu còn khoảng 35–45 đơn vị tách bởi khoảng trắng, không nhồi lời hoặc đọc nhanh để đủ 16 giây; nếu tên sách/tác giả dài có thể tăng trong giới hạn 26 giây. Kiểm tra từng cảnh có đủ thời gian đọc sau khi trừ khoảng lặng.
 Trả về DUY NHẤT JSON thuần:
 {{
   "phan_doan": [
@@ -260,6 +262,8 @@ Trả về DUY NHẤT JSON thuần:
 
                         from backend.app.services.prompt_builder import PromptBuilder
                         data['phan_doan']=PromptBuilder.normalize_scenes(data)
+                        data['sach_tham_khao']=str(summary.get('sach_tham_khao') or '').strip()
+                        PromptBuilder.build_muse_prompt(data,profile)
                         return data
                 except Exception as ex:
                     last_err = str(ex)

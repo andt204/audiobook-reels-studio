@@ -29,3 +29,17 @@ def test_invalid_timing_is_rejected(change):
 def test_dense_narration_is_rejected():
     value=data();value['phan_doan'][0]['loi_thoai']=' '.join(['word']*100)
     with pytest.raises(ValueError,match='quá dày'):PromptBuilder.normalize_scenes(value)
+
+
+def test_book_source_is_in_voice_and_visual_before_scene_three():
+    value=data();value['sach_tham_khao']='Essentialism - Greg McKeown'
+    value['phan_doan'][1]['loi_thoai']='Trong Essentialism, Greg McKeown gợi nhắc: hãy chọn điều cần thiết.'
+    value['phan_doan'][1]['animation']='Cuốn sách nét phấn, tên Essentialism - Greg McKeown ở góc bảng.'
+    prompt=PromptBuilder.build_muse_prompt(value,{})
+    assert 'Quy tắc dẫn chứng sách:' in prompt
+    assert 'Nguồn đã duyệt: Essentialism - Greg McKeown' in prompt
+    assert 'không trình bày như trích dẫn nguyên văn' in prompt
+    value['phan_doan'][1]['animation']='Cuốn sách trống'
+    with pytest.raises(ValueError,match='hình ảnh'): PromptBuilder.build_muse_prompt(value,{})
+    value['phan_doan'][1]['loi_thoai']='Hãy chọn điều cần thiết.'
+    with pytest.raises(ValueError,match='lời thoại'): PromptBuilder.build_muse_prompt(value,{})
