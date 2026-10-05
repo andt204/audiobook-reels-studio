@@ -8,11 +8,11 @@ from backend.app.services.muse_types import MuseJob,MuseResult,MuseConfig,MuseEr
 from backend.app.services import muse_worker as module,pipeline_runner
 
 @pytest.mark.skipif(sys.platform!='win32',reason='Windows loop regression')
-def test_shared_context_parallel_pages_and_callbacks_from_selector_loop(monkeypatch):
-    contexts=set();active=0;maximum=0
+def test_isolated_context_parallel_pages_and_callbacks_from_selector_loop(monkeypatch):
+    contexts=set();browsers=set();active=0;maximum=0
     async def exercise(page,job,cfg):
         nonlocal active,maximum
-        contexts.add(id(page.context));active+=1;maximum=max(maximum,active)
+        contexts.add(id(page.context));browsers.add(id(page.context.browser));active+=1;maximum=max(maximum,active)
         try:
             await page.set_content('<title>smoke</title>')
             await cfg._on_event(job.video_id,'muse.sent','info',await page.title())
@@ -28,7 +28,7 @@ def test_shared_context_parallel_pages_and_callbacks_from_selector_loop(monkeypa
         jobs=[MuseJob(i,'prompt',Path(str(i)+'.mp4')) for i in range(4)]
         results=await MuseWorker(headless=True,slow_mo=0).run_jobs(jobs,MuseConfig(max_concurrent=4),event)
         assert len(results)==4 and all(isinstance(r,MuseResult) for r in results)
-        assert len(contexts)==1 and maximum==4 and len(messages)==4
+        assert len(contexts)==4 and len(browsers)==1 and maximum==4 and len(messages)==4
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:runner.run(check())
 
 @pytest.mark.asyncio

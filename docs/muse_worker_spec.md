@@ -42,7 +42,7 @@ class MuseError(Exception):
 async def run_job(page: Page, job: MuseJob, cfg: MuseConfig) -> MuseResult: ...
 ```
 
-`page` là một tab mới trong BrowserContext dùng chung (cùng cookie). Mỗi job dùng một `page` riêng, đóng ở `finally`.
+Mỗi job có BrowserContext riêng trong cùng Chromium, được nạp bản sao cookie/storage_state đăng nhập. Các job không chia sẻ localStorage, BroadcastChannel hoặc service worker. Đóng context ở `finally`; mỗi lần thử lại tạo context mới.
 
 ## 2. Quy trình tổng: hai pha
 

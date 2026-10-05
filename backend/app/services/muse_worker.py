@@ -1,10 +1,11 @@
-"""Muse worker: one context, separate side chats, serial setup and parallel waiting."""
+"""Muse worker: isolated job contexts, separate side chats and parallel waiting."""
 import asyncio
 import json
 import logging
 import random
 import re
 import sys
+from typing import Any, Dict, List
 from pathlib import Path
 from datetime import datetime, timezone
 from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeout
@@ -202,18 +203,21 @@ class MuseWorker:
                     args=['--start-maximized','--disable-blink-features=AutomationControlled'])
                 try:
                     state=COOKIES_DIR/'muse_state.json'
-                    context=await browser.new_context(no_viewport=True,accept_downloads=True,
-                        storage_state=str(state) if state.exists() else None)
+                    storage_state=json.loads(state.read_text(encoding='utf-8')) if state.exists() else None
                     cookies=self._load_cookies()
-                    if cookies: await context.add_cookies(cookies)
                     tasks=[]
                     async def execute(job):
                         async with semaphore:
                             if cfg._halt.is_set():
                                 return MuseError('worker_stopped','Worker đã dừng.')
                             for attempt in range(2):
-                                page=await context.new_page()
+                                # Separate localStorage, BroadcastChannel and service workers per job.
+                                # Copy credentials only; never share the live Muse client session.
+                                context=await browser.new_context(no_viewport=True,accept_downloads=True,
+                                    storage_state=storage_state)
                                 try:
+                                    if cookies: await context.add_cookies(cookies)
+                                    page=await context.new_page()
                                     result=await run_job(page,job,cfg)
                                     if on_complete: await forward(on_complete,job.video_id,result)
                                     return result
@@ -226,6 +230,8 @@ class MuseWorker:
                                             if sibling is not asyncio.current_task() and not sibling.done(): sibling.cancel()
                                     if on_complete: await forward(on_complete,job.video_id,error)
                                     return error
+                                finally:
+                                    await context.close()
                     tasks=[asyncio.create_task(execute(job)) for job in jobs]
                     return await asyncio.gather(*tasks,return_exceptions=True)
                 finally:
