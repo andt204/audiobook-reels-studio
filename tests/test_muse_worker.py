@@ -95,3 +95,24 @@ def test_send_confirmation_waits_for_connection_and_pending_message():
                 assert error.value.error_type=='muse_ket_noi_loi'
             finally:await browser.close()
     with asyncio.Runner(loop_factory=asyncio.ProactorEventLoop) as runner:runner.run(check())
+
+
+@pytest.mark.skipif(sys.platform!='win32',reason='Windows Chromium regression')
+def test_interface_failure_does_not_cancel_submitted_sibling(monkeypatch):
+    async def exercise(page,job,cfg):
+        try:
+            if job.video_id==1:
+                await asyncio.sleep(.1)
+                cfg._halt.set()
+                raise MuseError('giao_dien_doi','missing selector')
+            await asyncio.sleep(.4)
+            return MuseResult(job.dest_path,'src',{},'reply','https://muse.ai/thread/test',1)
+        finally: await page.close()
+    monkeypatch.setattr(module,'run_job',exercise)
+    monkeypatch.setattr(MuseWorker,'_load_cookies',lambda self:[])
+    async def check():
+        jobs=[MuseJob(i,'prompt',Path(str(i)+'.mp4')) for i in (1,2)]
+        results=await MuseWorker(headless=True,slow_mo=0).run_jobs(jobs,MuseConfig(max_concurrent=2))
+        assert isinstance(results[0],MuseError)
+        assert isinstance(results[1],MuseResult)
+    with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner: runner.run(check())

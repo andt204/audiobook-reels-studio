@@ -24,7 +24,7 @@ async def emit(cfg,job,event_type,message,level='info'):
 async def delay(cfg):
     await asyncio.sleep(random.uniform(cfg.action_delay_min,cfg.action_delay_max))
 
-async def wait_connection(page, timeout=90):
+async def wait_connection(page, timeout=90, required_selector=None):
     deadline=asyncio.get_running_loop().time()+timeout
     connecting=page.get_by_text(re.compile(r'^Connecting(?:\.\.\.|…)?$',re.I))
     pending=page.get_by_text(re.compile(r'^Still sending$',re.I))
@@ -36,6 +36,8 @@ async def wait_connection(page, timeout=90):
         for status in (connecting,pending):
             for index in range(await status.count()):
                 if await status.nth(index).is_visible(): blocked=True
+        if required_selector and not await page.locator(required_selector).is_visible():
+            blocked=True
         if blocked:
             stable=None
         elif stable is None:
@@ -82,7 +84,12 @@ async def run_job(page,job:MuseJob,cfg:MuseConfig)->MuseResult:
                 raise MuseError('giao_dien_doi','Chưa xác minh selector tin nhắn Muse. Mở phiên kiểm tra để hoàn thiện; chưa gửi prompt.')
             await page.locator(SEL.input).wait_for(timeout=30000)
             await page.bring_to_front()
-            await wait_connection(page)
+            try:
+                await wait_connection(page,required_selector=SEL.new_side_chat)
+            except MuseError as error:
+                if error.error_type=='muse_ket_noi_loi':
+                    raise MuseError('muse_chua_san_sang','Muse chưa kết nối hoặc chưa tải nút side chat; chưa gửi prompt.') from None
+                raise
             new=page.locator(SEL.new_side_chat)
             previous_url=page.url
             previous_identity=await chat_identity(page)
@@ -93,7 +100,7 @@ async def run_job(page,job:MuseJob,cfg:MuseConfig)->MuseResult:
                 await page.locator(SEL.chat_root).first.wait_for(state="attached",timeout=30000)
                 await wait_connection(page)
             except PlaywrightTimeout:
-                raise MuseError('giao_dien_doi','Không mở được side chat riêng; chưa gửi prompt. Không sử dụng Main chat.') from None
+                raise MuseError('muse_chua_san_sang','Không mở được side chat riêng; chưa gửi prompt. Không sử dụng Main chat.') from None
             if page.url==previous_url and (previous_identity is None or await chat_identity(page)==previous_identity):
                 raise MuseError('giao_dien_doi','Chưa xác minh được side chat mới. Không gửi prompt.')
 
@@ -222,12 +229,10 @@ class MuseWorker:
                                     if on_complete: await forward(on_complete,job.video_id,result)
                                     return result
                                 except MuseError as error:
-                                    if error.error_type=='het_gio' and attempt==0 and not cfg._halt.is_set():
-                                        await emit(cfg,job,'muse.retry','Hết giờ; thử lại đúng một lần trong side chat mới.','warning')
+                                    if error.error_type=='muse_chua_san_sang' and attempt==0 and not cfg._halt.is_set():
+                                        await emit(cfg,job,'muse.retry','Muse chưa sẵn sàng; mở lại phiên một lần vì chưa gửi prompt.','warning')
                                         continue
-                                    if error.error_type in ('cookie_het_han','giao_dien_doi'):
-                                        for sibling in tasks:
-                                            if sibling is not asyncio.current_task() and not sibling.done(): sibling.cancel()
+                                    # Let already submitted sibling jobs finish; halt blocks new setup only.
                                     if on_complete: await forward(on_complete,job.video_id,error)
                                     return error
                                 finally:
