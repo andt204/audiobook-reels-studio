@@ -20,6 +20,8 @@ interface UseJobsParams {
 export function useJobs(params: UseJobsParams = {}) {
   return useQuery<PaginatedResponse<JobItem>>({
     queryKey: queryKeys.jobs.list(params),
+    refetchInterval: 2000,
+    refetchOnWindowFocus: true,
     queryFn: () =>
       apiClient.get<PaginatedResponse<JobItem>>('/jobs', {
         profile_id: params.profileId,
@@ -36,6 +38,8 @@ export function useJobDetail(id: number | null) {
     queryKey: queryKeys.jobs.detail(id || 0),
     queryFn: () => apiClient.get<JobDetail>(`/jobs/${id}`),
     enabled: !!id,
+    refetchInterval: 2000,
+    refetchOnWindowFocus: true,
   });
 }
 
