@@ -807,6 +807,27 @@ class Repository:
         assert updated is not None
         return updated
 
+    async def delete_queue(self, profile_id=None, video_id=None):
+        async with self.transaction():
+            filters=["v.status IN ('cho_tao','loi')", "NOT EXISTS (SELECT 1 FROM posts p WHERE p.video_id=v.id)"]
+            params=[]
+            if profile_id is not None:
+                filters.append('v.profile_id=?'); params.append(profile_id)
+            if video_id is not None:
+                cursor=await self.conn.execute('SELECT id FROM videos WHERE id=?',(video_id,))
+                if not await cursor.fetchone():
+                    raise EntityNotFoundError('Không tìm thấy tác vụ')
+                filters.append('v.id=?'); params.append(video_id)
+            cursor=await self.conn.execute('SELECT v.id FROM videos v WHERE '+ ' AND '.join(filters),params)
+            ids=[row[0] for row in await cursor.fetchall()]
+            if video_id is not None and not ids:
+                raise InvalidStateTransitionError('Chỉ xóa được job chờ tạo hoặc lỗi tạo video; job đang chạy, video chờ duyệt và bài đăng được giữ lại.')
+            for vid in ids:
+                await self.conn.execute("DELETE FROM events WHERE ref_type='video' AND ref_id=?",(vid,))
+                await self.conn.execute('DELETE FROM videos WHERE id=?',(vid,))
+            await self.log_event('queue_deleted','info',f'Đã xóa {len(ids)} job chờ/lỗi khỏi hàng đợi.')
+            return len(ids)
+
     async def claim_muse_job(self, video_id: int) -> bool:
         start, end = get_vn_today_utc_range()
         async with self.transaction():

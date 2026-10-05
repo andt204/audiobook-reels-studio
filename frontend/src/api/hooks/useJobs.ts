@@ -114,3 +114,13 @@ export function useTogglePipeline() {
     },
   });
 }
+
+export function useDeleteQueue() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, profileId }: { id?: number; profileId?: number }) =>
+      apiClient.delete<{ deleted: number; message: string }>(id !== undefined ? `/jobs/${id}` : `/jobs${profileId !== undefined ? `?profile_id=${profileId}` : ''}`),
+    onSuccess: (data) => { showToast(data.message, 'success'); client.invalidateQueries(); },
+    onError: (error: Error) => showToast(error.message, 'error'),
+  });
+}

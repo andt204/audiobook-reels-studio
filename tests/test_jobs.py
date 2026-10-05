@@ -102,3 +102,32 @@ async def test_run_now_paused_is_explicit(async_client, repo, monkeypatch):
     assert response.status_code == 409
     assert "tạm dừng" in response.json()["detail"]
     worker.assert_not_called()
+
+@pytest.mark.asyncio
+async def test_delete_queue_protects_running_review_and_posts(async_client, repo):
+    profile=await repo.create_profile({'name':'delete queue','prompt_mau':SAMPLE_PROMPT})
+    other=await repo.create_profile({'name':'other channel','prompt_mau':SAMPLE_PROMPT})
+    async def make(pid,state):
+        idea=await repo.create_idea({'profile_id':pid,'chu_de':state,'thong_diep':'message'})
+        _,video=await repo.atomic_approve_idea(idea['id'])
+        await repo.conn.execute('UPDATE videos SET status=? WHERE id=?',(state,video['id']))
+        return video['id']
+    queued=await make(profile['id'],'cho_tao')
+    failed=await make(profile['id'],'loi')
+    running=await make(profile['id'],'dang_tao')
+    review=await make(profile['id'],'cho_duyet_video')
+    posted=await make(profile['id'],'cho_duyet_video')
+    await repo.atomic_approve_video(posted)
+    await repo.conn.execute("UPDATE videos SET status='loi' WHERE id=?",(posted,))
+    unrelated=await make(other['id'],'cho_tao')
+    for protected in (running,review,posted):
+        assert (await async_client.delete(f'/api/jobs/{protected}')).status_code==409
+    response=await async_client.delete(f"/api/jobs?profile_id={profile['id']}")
+    assert response.status_code==200 and response.json()['deleted']==2
+    assert await repo.get_video_with_details(queued) is None
+    assert await repo.get_video_with_details(failed) is None
+    for protected in (running,review,posted,unrelated):
+        assert await repo.get_video_with_details(protected) is not None
+    assert (await async_client.delete(f'/api/jobs/{queued}')).status_code==404
+    response=await async_client.delete(f'/api/jobs/{unrelated}')
+    assert response.status_code==200 and response.json()['deleted']==1

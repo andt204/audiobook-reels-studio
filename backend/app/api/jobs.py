@@ -93,3 +93,18 @@ async def run_now(repo: Repository = Depends(get_repo)):
         "processed": 0,
     }
 
+
+@router.delete("")
+async def clear_queue(profile_id: Optional[int] = Query(None), repo: Repository = Depends(get_repo)):
+    deleted = await repo.delete_queue(profile_id=profile_id)
+    return {"deleted": deleted, "message": f"Đã xóa {deleted} job chờ/lỗi. Job đang chạy, video chờ duyệt và bài đăng được giữ lại."}
+
+@router.delete("/{id}")
+async def delete_job(id: int, repo: Repository = Depends(get_repo)):
+    try:
+        deleted=await repo.delete_queue(video_id=id)
+        return {"deleted": deleted, "message": f"Đã xóa tác vụ #{id}."}
+    except EntityNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except InvalidStateTransitionError as e:
+        raise HTTPException(status_code=409, detail=str(e))

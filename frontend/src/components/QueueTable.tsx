@@ -7,6 +7,8 @@ interface QueueTableProps {
   jobs: JobItem[];
   selectedJobId?: number;
   onSelectJob: (job: JobItem) => void;
+  onDelete?: (id: number) => void;
+  deleting?: boolean;
   onRetry?: (id: number) => void;
   onConfirmPosted?: (id: number) => void;
 }
@@ -16,6 +18,8 @@ export const QueueTable: React.FC<QueueTableProps> = ({
   selectedJobId,
   onSelectJob,
   onRetry,
+  onDelete,
+  deleting,
   onConfirmPosted,
 }) => {
   return (
@@ -74,6 +78,9 @@ export const QueueTable: React.FC<QueueTableProps> = ({
                   {formatDateVietnamese(job.updated_at)}
                 </td>
                 <td className="py-3.5 px-4 text-right">
+                  {onDelete && !job.post_id && ['cho_tao', 'loi'].includes(job.status) && (
+                    <button disabled={deleting} onClick={(event) => { event.stopPropagation(); onDelete(job.id); }} className="mr-3 text-error text-xs font-semibold disabled:opacity-50" aria-label={`Xóa tác vụ ${job.id}`}>Xóa</button>
+                  )}
                   <button
                     onClick={(e) => {
                       e.stopPropagation();

@@ -8,6 +8,7 @@ import {
   useRetryJob,
   useConfirmJob,
   useRunNow,
+  useDeleteQueue,
   useTogglePipeline,
 } from '../api/hooks/useJobs';
 import { JobItem } from '../api/types';
@@ -36,6 +37,15 @@ export const Queue: React.FC = () => {
   const retryMutation = useRetryJob();
   const confirmMutation = useConfirmJob();
   const runNowMutation = useRunNow();
+  const deleteQueue = useDeleteQueue();
+  const handleDeleteJob = (id: number) => {
+    if (window.confirm(`Xóa tác vụ #${id} khỏi hàng đợi?`)) deleteQueue.mutate({ id }, { onSuccess: () => setSelectedJob(null) });
+  };
+  const handleClearQueue = () => {
+    if (window.confirm('Xóa toàn bộ job chờ tạo và lỗi tạo video của hồ sơ đang chọn? Giữ lại job đang chạy, video chờ duyệt và bài đăng.')) {
+      deleteQueue.mutate({ profileId: selectedProfileId === 'all' ? undefined : selectedProfileId }, { onSuccess: () => setSelectedJob(null) });
+    }
+  };
   const togglePipelineMutation = useTogglePipeline();
 
   const statusTabs = [
@@ -96,7 +106,10 @@ export const Queue: React.FC = () => {
         </div>
 
         {/* Action buttons */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <button onClick={handleClearQueue} disabled={deleteQueue.isPending} className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-rose-200 text-error disabled:opacity-50">
+            {deleteQueue.isPending ? 'Đang xóa...' : 'Xóa queue chờ/lỗi'}
+          </button>
           <button
             onClick={() => togglePipelineMutation.mutate(!isPipelinePaused)}
             disabled={togglePipelineMutation.isPending}
@@ -183,6 +196,8 @@ export const Queue: React.FC = () => {
         <QueueTable
           jobs={jobs}
           onSelectJob={(j) => setSelectedJob(j)}
+          onDelete={handleDeleteJob}
+          deleting={deleteQueue.isPending}
           onRetry={(id) => handleRetryJob(id)}
           onConfirmPosted={(id) => handleConfirmPosted(id)}
         />
