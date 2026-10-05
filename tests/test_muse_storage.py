@@ -82,6 +82,7 @@ async def test_deferred_gemini_releases_quota_and_honors_deadline(repo):
     stored=await repo.get_video_with_details(video['id'])
     assert stored['status']=='cho_tao' and stored['started_at'] is None
     assert stored['gemini_retry_count']==1 and stored['gemini_retry_at']
+    assert (await repo.get_job_detail(video['id']))['retry_at']==stored['gemini_retry_at']
     assert not await repo.claim_muse_job(video['id'])
     await repo.conn.execute("UPDATE videos SET gemini_retry_at='2000-01-01T00:00:00.000Z' WHERE id=?",(video['id'],))
     assert await repo.claim_muse_job(video['id'])
