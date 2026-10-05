@@ -56,3 +56,19 @@ async def test_migration_preserves_v1_data(tmp_path):
         cursor=await conn.execute('PRAGMA table_info(videos)');columns={row[1] for row in await cursor.fetchall()}
         assert {'muse_reply_text','chat_url','warnings_json'}<=columns
     finally:await conn.close()
+
+
+@pytest.mark.asyncio
+async def test_two_jobs_claim_when_quota_allows_and_explain_when_full(repo):
+    first=await queued(repo)
+    profile_id=first['profile_id']
+    idea=await repo.create_idea({'profile_id':profile_id,'chu_de':'second topic','thong_diep':'message'})
+    _,second=await repo.atomic_approve_idea(idea['id'])
+    await repo.conn.execute('UPDATE profiles SET han_muc_ngay=1 WHERE id=?',(profile_id,))
+    assert await repo.claim_muse_job(first['id'])
+    assert not await repo.claim_muse_job(second['id'])
+    cursor=await repo.conn.execute("SELECT message FROM events WHERE event_type='muse.queue_blocked' AND ref_id=?",(second['id'],))
+    assert '1/1' in (await cursor.fetchone())[0]
+    assert (await repo.get_video_with_details(second['id']))['status']=='cho_tao'
+    await repo.conn.execute('UPDATE profiles SET han_muc_ngay=2 WHERE id=?',(profile_id,))
+    assert await repo.claim_muse_job(second['id'])

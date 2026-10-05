@@ -843,7 +843,24 @@ class Repository:
                         AND other.id<>videos.id AND other.started_at>=? AND other.started_at<?
                     )<p.han_muc_ngay)
             ''', (now_utc_iso(), now_utc_iso(), video_id, start, end))
-            return cursor.rowcount == 1
+            if cursor.rowcount == 1:
+                return True
+            cursor = await self.conn.execute("""
+                SELECT p.name,p.active,p.is_paused,p.han_muc_ngay,
+                    (SELECT COUNT(*) FROM videos other WHERE other.profile_id=p.id
+                     AND other.id<>v.id AND other.started_at>=? AND other.started_at<?) AS used
+                FROM videos v JOIN profiles p ON p.id=v.profile_id
+                WHERE v.id=? AND v.status='cho_tao'
+            """, (start,end,video_id))
+            row = await cursor.fetchone()
+            if row:
+                if not row['active'] or row['is_paused']:
+                    reason=f"Hồ sơ {row['name']} đang tạm dừng hoặc chưa bật."
+                else:
+                    reason=f"Hồ sơ {row['name']} đã dùng {row['used']}/{row['han_muc_ngay']} suất tạo video hôm nay. Tăng hạn mức ngày trong cài đặt hồ sơ hoặc chờ ngày tiếp theo."
+                await self.log_event('muse.queue_blocked','warning',
+                    f"Video #{video_id} tiếp tục chờ: {reason}",ref_type='video',ref_id=video_id)
+            return False
 
     async def complete_muse_job(self, video_id: int, result) -> bool:
         meta = result.meta
