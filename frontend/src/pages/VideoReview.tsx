@@ -230,15 +230,6 @@ export const VideoReview: React.FC = () => {
               ))}
             </div>
           )}
-          {currentVideo.muse_reply_text && (
-            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-col gap-2">
-              <strong className="text-sm">Lời nhắn từ Muse</strong>
-              <p className="text-sm whitespace-pre-wrap">{currentVideo.muse_reply_text}</p>
-              {currentVideo.muse_chat_url && /^https:\/\/muse\.ai(?:\/|$)/.test(currentVideo.muse_chat_url) && (
-                <a href={currentVideo.muse_chat_url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary underline">Mở chat Muse</a>
-              )}
-            </div>
-          )}
           {/* Tóm tắt ý tưởng & Thông điệp */}
           <div className="p-4 rounded-xl bg-white border border-outline-variant/30 shadow-xs flex flex-col gap-2">
             <div className="flex items-center justify-between">
