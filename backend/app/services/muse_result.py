@@ -24,13 +24,27 @@ def safe_detail(detail):
     return re.sub(r'https?://[^\s<>"\']+',lambda m:safe_url(m.group(0)) or '[URL]',str(detail))
 
 
+async def active_chat_root(page):
+    roots=page.locator(SEL.chat_root)
+    active=[]
+    for i in range(await roots.count()):
+        node=roots.nth(i)
+        # An empty log has zero height. Check hidden ancestors, not its bounding box.
+        if await node.evaluate("""n => { for(let e=n;e;e=e.parentElement){
+            const s=getComputedStyle(e);
+            if(e.hidden || e.getAttribute('aria-hidden')==='true' || s.display==='none' || s.visibility==='hidden') return false;
+        } return true; }"""):
+            active.append(node)
+    if len(active)!=1:
+        raise MuseError('giao_dien_doi','Không xác định được duy nhất vùng chat đang hoạt động.')
+    return active[0]
+
+
 async def snapshot(page):
     if not SEL.assistant_msg:
         raise MuseError('giao_dien_doi','Chưa xác minh selector tin nhắn Muse. Điền assistant_msg trong selectors.py trước khi gửi prompt.')
-    root=page.locator(SEL.chat_root)
-    if await root.count()!=1:
-        raise MuseError('giao_dien_doi','Không tìm thấy duy nhất vùng Chat messages.')
-    messages=page.locator(SEL.assistant_msg)
+    root=await active_chat_root(page)
+    messages=root.locator(SEL.assistant_msg)
     texts,videos=[],[]
     for i in range(await messages.count()):
         message=messages.nth(i)
@@ -165,7 +179,8 @@ async def download_video(page,video,part,cfg,chat_url,identity=None):
                     finally:
                         await response.dispose()
                 else:
-                    message=page.locator(SEL.assistant_msg).nth(video['message_index'])
+                    root=await active_chat_root(page)
+                    message=root.locator(SEL.assistant_msg).nth(video['message_index'])
                     player=message.locator(SEL.video).nth(video['video_index'])
                     await player.hover(timeout=5000)
                     widget=player.locator(SEL.video_widget)

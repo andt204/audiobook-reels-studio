@@ -51,7 +51,7 @@ async def run_job(page,job:MuseJob,cfg:MuseConfig)->MuseResult:
             previous_identity=await chat_identity(page)
             await new.click()
             await delay(cfg)
-            await page.locator(SEL.chat_root).wait_for(timeout=15000)
+            await page.locator(SEL.chat_root).first.wait_for(state="attached",timeout=30000)
             # Wait until the new side chat is empty. Never re-use a populated chat.
             deadline=asyncio.get_running_loop().time()+15
             while True:

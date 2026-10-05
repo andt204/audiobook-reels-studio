@@ -8,7 +8,7 @@ class MuseSelectors:
     chat_root: str = '[role="log"][aria-label="Chat messages"]'
     input: str = 'textarea[placeholder="Message"]'
     send: str = ''  # Enter is supported; no guessed global submit button.
-    assistant_msg: str = os.getenv('MUSE_ASSISTANT_MSG_SELECTOR','[role="log"][aria-label="Chat messages"] > [data-message-role="assistant"]')
+    assistant_msg: str = os.getenv('MUSE_ASSISTANT_MSG_SELECTOR',':scope > [data-message-role="assistant"]')
     video: str = 'video'
     video_widget: str = 'xpath=ancestor::div[contains(concat(" ", normalize-space(@class), " "), " group/widget-presentation ")][1]'
     download_btn: str = 'button[aria-label="Download video"]'

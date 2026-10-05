@@ -52,3 +52,22 @@ async def test_missing_required_selector_closes_page_and_cleans_part(tmp_path,mo
     page.goto.assert_awaited_once()
     assert not job.dest_path.with_suffix('.part').exists()
     page.close.assert_awaited_once()
+
+@pytest.mark.skipif(sys.platform!='win32',reason='Windows Chromium regression')
+def test_empty_log_and_hidden_previous_chat():
+    from playwright.async_api import async_playwright
+    from backend.app.services.muse_result import snapshot
+    async def check():
+        async with async_playwright() as p:
+            browser=await p.chromium.launch(headless=True)
+            try:
+                page=await browser.new_page()
+                await page.set_content('<div role="log" aria-label="Chat messages"></div><textarea placeholder="Message"></textarea>')
+                assert not await page.locator('[role="log"]').is_visible()
+                assert (await snapshot(page))['texts']==[]
+                await page.set_content('<section style="display:none"><div role="log" aria-label="Chat messages"><div data-message-role="assistant">old<video src="old.mp4"></video></div></div></section><div role="log" aria-label="Chat messages"><div data-message-role="user">prompt</div><div data-message-role="assistant">fresh<video src="fresh.mp4"></video></div></div>')
+                result=await snapshot(page)
+                assert result['texts']==['fresh']
+                assert result['videos'][0][0]['src']=='fresh.mp4'
+            finally:await browser.close()
+    with asyncio.Runner(loop_factory=asyncio.ProactorEventLoop) as runner:runner.run(check())
