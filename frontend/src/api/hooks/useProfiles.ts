@@ -39,6 +39,8 @@ export function useUpdateProfile() {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.profiles.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.profiles.detail(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.status.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
     },
   });
 }

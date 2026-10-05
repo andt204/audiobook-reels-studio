@@ -8,6 +8,7 @@ import {
 } from '../api/hooks/useSettings';
 import { SettingsResponse } from '../api/types';
 import { showToast } from '../hooks/useToast';
+import { DailyVideoLimits } from '../components/DailyVideoLimits';
 
 const DEFAULT_SETTINGS_STATE: SettingsResponse = {
   pipeline: {
@@ -184,6 +185,8 @@ export const Settings: React.FC = () => {
                   Khuyến nghị: 2 tác vụ để tránh checkpoint trình duyệt trên Muse AI.
                 </span>
               </div>
+
+              <DailyVideoLimits />
 
               {/* Video Timeout */}
               <div className="flex flex-col gap-1.5">
