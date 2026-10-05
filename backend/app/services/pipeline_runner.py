@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from backend.app.config import VIDEOS_DIR,TELEGRAM_BOT_TOKEN,TELEGRAM_CHAT_ID
 from backend.app.db import get_db_repo,now_utc_iso
-from backend.app.services.gemini_client import gemini_client
+from backend.app.services.gemini_client import gemini_client,GeminiUnavailable
 from backend.app.services.prompt_builder import PromptBuilder,BOOK_SOURCE_RULE
 from backend.app.services.muse_types import MuseJob,MuseConfig,MuseError,MuseResult
 from backend.app.services.muse_result import safe_detail
@@ -12,13 +12,13 @@ from backend.app.services.notifier import TelegramNotifier
 
 _pipeline_lock=asyncio.Lock()
 
-async def run_pipeline_step(repo):
+async def run_pipeline_step(repo,retry_only=False):
     if _pipeline_lock.locked():
         return {'processed':0,'message':'Worker đang xử lý hàng đợi.'}
     async with _pipeline_lock:
-        return await _run_pipeline_step(repo)
+        return await _run_pipeline_step(repo,retry_only=True) if retry_only else await _run_pipeline_step(repo)
 
-async def _run_pipeline_step(repo):
+async def _run_pipeline_step(repo,retry_only=False):
     if await repo.get_setting('pipeline_paused','false')=='true':
         return {'processed':0,'message':'Pipeline đang tạm dừng.'}
     cursor=await repo.conn.execute('PRAGMA database_list')
@@ -49,22 +49,33 @@ async def _run_pipeline_step(repo):
             video=await current.get_video_with_details(vid)
             profile=await current.get_profile(video['profile_id']) if video else None
             return bool(video and video['status']=='dang_tao' and profile and profile['active'] and not profile['is_paused'] and await current.get_setting('pipeline_paused','false')!='true')
-    items,_=await repo.list_videos(status='cho_tao',page=1,page_size=20)
+    if retry_only:
+        cursor=await repo.conn.execute("SELECT * FROM videos WHERE status='cho_tao' AND error_type='gemini_tam_thoi' AND gemini_retry_at<=? ORDER BY gemini_retry_at LIMIT 20",(now_utc_iso(),))
+        items=[dict(row) for row in await cursor.fetchall()]
+    else:
+        items,_=await repo.list_videos(status='cho_tao',page=1,page_size=20)
     jobs=[]
     for video in items:
+        if retry_only and video.get('error_type')!='gemini_tam_thoi': continue
         if not await repo.claim_muse_job(video['id']): continue
         try:
             prompt=video.get('full_prompt_text')
             if not prompt or not prompt.startswith('[Global Style & Audio-Visual Flow]') or BOOK_SOURCE_RULE not in prompt:
                 idea=await repo.get_idea(video['idea_id'])
                 profile=await repo.get_profile(video['profile_id'])
-                data=await gemini_client.generate_full_prompt(summary=idea,profile=profile,reject_note=video.get('review_note'))
+                async def progress(message):
+                    await event(video['id'],'gemini.retry','info',message)
+                    await repo.conn.execute("UPDATE videos SET error_message=?,updated_at=? WHERE id=? AND status='dang_tao'",(message,now_utc_iso(),video['id']))
+                data=await gemini_client.generate_full_prompt(summary=idea,profile=profile,reject_note=video.get('review_note'),on_retry=progress)
                 prompt=PromptBuilder.build_muse_prompt(data,profile)
                 hashtags=data.get('hashtags',[])
                 if isinstance(hashtags,str): hashtags=[tag for tag in hashtags.split() if tag.startswith('#')]
                 await repo.update_video(video['id'],{'full_prompt_text':prompt,'phan_doan':json.dumps(data.get('phan_doan',[])),
                     'caption':data.get('caption',''),'hashtags':json.dumps(hashtags)})
+            await repo.conn.execute('UPDATE videos SET error_message=NULL,gemini_retry_at=NULL,gemini_retry_count=0 WHERE id=?',(video['id'],))
             jobs.append(MuseJob(video['id'],prompt,VIDEOS_DIR/f"{video['id']}.mp4"))
+        except GeminiUnavailable as error:
+            await repo.defer_gemini_job(video['id'],str(error))
         except Exception as error:
             await complete(video['id'],MuseError('khac',safe_detail(type(error).__name__+': '+str(error))))
     if not jobs:
@@ -84,3 +95,17 @@ async def _run_pipeline_step(repo):
         for job in jobs:
             await complete(job.video_id,error if isinstance(error,MuseError) else MuseError('khac',safe_detail(type(error).__name__+': '+str(error))))
         return {'processed':0,'message':'Worker gặp lỗi khởi tạo.'}
+
+
+async def retry_gemini_loop():
+    """Resume only deferred Gemini jobs; survives restart through persisted deadlines."""
+    import logging
+    while True:
+        try:
+            async with get_db_repo() as repo:
+                cursor=await repo.conn.execute("SELECT 1 FROM videos WHERE status='cho_tao' AND error_type='gemini_tam_thoi' AND gemini_retry_at<=? LIMIT 1",(now_utc_iso(),))
+                if await cursor.fetchone(): await run_pipeline_step(repo,retry_only=True)
+        except asyncio.CancelledError: raise
+        except Exception:
+            logging.getLogger(__name__).exception('Gemini retry loop failed')
+        await asyncio.sleep(15)

@@ -14,6 +14,9 @@ class JobResponse(BaseModel):
     status: VideoStatus
     created_at: str
     updated_at: str
+    error_code: Optional[str] = None
+    error_description: Optional[str] = None
+    retry_at: Optional[str] = None
 
 class JobDetailResponse(JobResponse):
     logs: List[str] = []

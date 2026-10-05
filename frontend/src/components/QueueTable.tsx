@@ -73,6 +73,9 @@ export const QueueTable: React.FC<QueueTableProps> = ({
                 </td>
                 <td className="py-3.5 px-4">
                   <StatusBadge status={job.status as VideoStatus} type="video" />
+                  {['cho_tao','dang_tao'].includes(job.status) && job.error_description && (
+                    <p className="mt-1 max-w-xs text-[11px] text-amber-700">{job.error_description}{job.retry_at && <> Hẹn thử: {formatDateVietnamese(job.retry_at)}.</>}</p>
+                  )}
                 </td>
                 <td className="py-3.5 px-4 text-on-surface-variant font-mono text-[11px]">
                   {formatDateVietnamese(job.updated_at)}

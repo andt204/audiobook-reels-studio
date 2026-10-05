@@ -4,7 +4,7 @@ Provides connection management with PRAGMAs, user_version migrations, and the ce
 """
 
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import AsyncGenerator, Dict, Any, List, Optional, Tuple
 import hashlib
@@ -239,7 +239,8 @@ async def init_db(db_path: Path | str = DB_PATH) -> None:
         names = {column[1] for column in await columns.fetchall()}
         new_columns = {'muse_reply_text':'TEXT', 'muse_chat_url':'TEXT',
                        'chat_url':'TEXT', 'warnings_json':"TEXT DEFAULT '[]'",
-                       'width':'INTEGER', 'height':'INTEGER', 'source_video_url':'TEXT'}
+                       'width':'INTEGER', 'height':'INTEGER', 'source_video_url':'TEXT',
+                       'gemini_retry_at':'TEXT', 'gemini_retry_count':'INTEGER DEFAULT 0'}
         for name, declaration in new_columns.items():
             if name not in names:
                 await conn.execute(f'ALTER TABLE videos ADD COLUMN {name} {declaration}')
@@ -836,13 +837,13 @@ class Repository:
             cursor = await self.conn.execute('''
                 UPDATE videos SET status='dang_tao', started_at=?, updated_at=?,
                     error_type=NULL, error_message=NULL
-                WHERE id=? AND status='cho_tao' AND EXISTS (
+                WHERE id=? AND status='cho_tao' AND (gemini_retry_at IS NULL OR gemini_retry_at<=?) AND EXISTS (
                     SELECT 1 FROM profiles p WHERE p.id=videos.profile_id
                     AND p.active=1 AND p.is_paused=0 AND (
                         SELECT COUNT(*) FROM videos other WHERE other.profile_id=p.id
                         AND other.id<>videos.id AND other.started_at>=? AND other.started_at<?
                     )<p.han_muc_ngay)
-            ''', (now_utc_iso(), now_utc_iso(), video_id, start, end))
+            ''', (now_utc_iso(), now_utc_iso(), video_id, now_utc_iso(), start, end))
             if cursor.rowcount == 1:
                 return True
             cursor = await self.conn.execute("""
@@ -854,6 +855,9 @@ class Repository:
             """, (start,end,video_id))
             row = await cursor.fetchone()
             if row:
+                retry_cursor=await self.conn.execute('SELECT gemini_retry_at FROM videos WHERE id=?',(video_id,))
+                retry_row=await retry_cursor.fetchone()
+                if retry_row and retry_row[0] and retry_row[0]>now_utc_iso(): return False
                 if not row['active'] or row['is_paused']:
                     reason=f"Hồ sơ {row['name']} đang tạm dừng hoặc chưa bật."
                 else:
@@ -861,6 +865,24 @@ class Repository:
                 await self.log_event('muse.queue_blocked','warning',
                     f"Video #{video_id} tiếp tục chờ: {reason}",ref_type='video',ref_id=video_id)
             return False
+
+    async def defer_gemini_job(self, video_id, detail):
+        from datetime import timedelta
+        async with self.transaction():
+            cursor=await self.conn.execute("SELECT gemini_retry_count FROM videos WHERE id=? AND status='dang_tao'",(video_id,))
+            row=await cursor.fetchone()
+            if not row: return False
+            count=(row[0] or 0)+1
+            if count<=5:
+                seconds=min(900,60*2**(count-1))
+                retry_at=(datetime.now(timezone.utc)+timedelta(seconds=seconds)).isoformat(timespec='milliseconds').replace('+00:00','Z')
+                message=f'Gemini tạm thời quá tải; tự thử lại sau {seconds} giây. {detail}'
+                await self.conn.execute("UPDATE videos SET status='cho_tao',started_at=NULL,error_type='gemini_tam_thoi',error_message=?,gemini_retry_at=?,gemini_retry_count=?,updated_at=? WHERE id=? AND status='dang_tao'",(message,retry_at,count,now_utc_iso(),video_id))
+                await self.log_event('gemini.waiting','warning',f'Video #{video_id}: {message}',ref_type='video',ref_id=video_id)
+                return True
+        from backend.app.services.muse_types import MuseError
+        await self.fail_muse_job(video_id,MuseError('gemini_tam_thoi','Gemini vẫn quá tải sau 5 vòng chờ tự động. Nhấn Thử lại khi dịch vụ ổn định.'))
+        return False
 
     async def complete_muse_job(self, video_id: int, result) -> bool:
         meta = result.meta
@@ -1120,6 +1142,8 @@ class Repository:
                 SET status = 'cho_tao',
                     error_type = NULL,
                     error_message = NULL,
+                    gemini_retry_at = NULL,
+                    gemini_retry_count = 0,
                     updated_at = :now
                 WHERE id = :id
                 """,
@@ -1274,6 +1298,7 @@ class Repository:
                 COALESCE(p.error_message, v.error_message) AS error_description,
                 p.screenshot_path AS screenshot_url,
                 v.review_note AS review_note,
+                v.gemini_retry_at AS retry_at,
                 v.created_at AS created_at,
                 COALESCE(p.updated_at, v.updated_at) AS updated_at
             FROM videos v

@@ -1,4 +1,5 @@
 import os
+import asyncio
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
@@ -27,7 +28,14 @@ async def lifespan(app: FastAPI):
     await init_db()
     from backend.app.services.muse_recovery import recover_muse_jobs
     await recover_muse_jobs()
-    yield
+    from backend.app.services.pipeline_runner import retry_gemini_loop
+    retry_task=asyncio.create_task(retry_gemini_loop())
+    try:
+        yield
+    finally:
+        retry_task.cancel()
+        try: await retry_task
+        except asyncio.CancelledError: pass
     # Shutdown logic
 
 app = FastAPI(

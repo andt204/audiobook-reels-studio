@@ -4,6 +4,8 @@ Hỗ trợ sinh bản tóm tắt ý tưởng kịch bản (Phase 1) và sinh pro
 """
 
 import json
+import asyncio
+import random
 import logging
 import time
 import re
@@ -22,6 +24,13 @@ DEFAULT_FALLBACKS = [
     "gemini-3.5-flash",
 ]
 CANDIDATE_MODELS = [GEMINI_MODEL] + [m for m in DEFAULT_FALLBACKS if m != GEMINI_MODEL]
+
+
+class GeminiUnavailable(RuntimeError):
+    """All usable models are temporarily overloaded or unreachable."""
+
+class GeminiConfigurationError(RuntimeError):
+    """Credentials or request configuration require user intervention."""
 
 
 class GeminiClient:
@@ -68,7 +77,7 @@ class GeminiClient:
         used_topics: Optional[List[str]] = None,
         keywords: Optional[List[str]] = None,
         reject_reason: Optional[str] = None,
-        max_retries: int = 3,
+        max_retries: int = 5,
     ) -> Dict[str, Any]:
         """
         Gemini lần 1: Sinh bản tóm tắt kịch bản video sách nói ngắn 9:16 theo Profile.
@@ -136,56 +145,16 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy theo định dạng sau:
 }}
 """
 
-        last_err = None
-        for attempt in range(max_retries):
-            for model in CANDIDATE_MODELS:
-                url = f"{self.base_url}/{model}:generateContent?key={self.api_key}"
-                payload = {
-                    "contents": [{"parts": [{"text": system_instruction}]}],
-                    "generationConfig": {
-                        "response_mime_type": "application/json",
-                        "temperature": 0.7 + (attempt * 0.1),
-                    },
-                }
-                try:
-                    async with httpx.AsyncClient(timeout=35.0) as client:
-                        resp = await client.post(url, json=payload)
-                        if resp.status_code != 200:
-                            last_err = f"{model} returned {resp.status_code}: {resp.text[:150]}"
-                            continue
-
-                        resp_json = resp.json()
-                        candidates = resp_json.get("candidates", [])
-                        if not candidates:
-                            last_err = f"{model} returned no candidates"
-                            continue
-
-                        text_content = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
-                        data = json.loads(text_content)
-
-                        # Xác thực cấu trúc dữ liệu
-                        validated = self._validate_and_clean_summary(data, used_topics)
-                        logger.info(f"Gemini [{model}] generated idea successfully: {validated.get('chu_de')}")
-                        return validated
-
-                except json.JSONDecodeError as jde:
-                    last_err = f"JSON decode error: {str(jde)}"
-                except ValueError as ve:
-                    last_err = f"Validation error: {str(ve)}"
-                except Exception as ex:
-                    last_err = f"Request error: {str(ex)}"
-
-            # Chờ 1 giây trước khi thử lại
-            time.sleep(1.0)
-
-        raise RuntimeError(f"Không thể sinh kịch bản sau {max_retries} lần thử: {last_err}")
+        return await self._generate_json(system_instruction, 0.7,
+            lambda data: self._validate_and_clean_summary(data, used_topics), max_retries)
 
     async def generate_full_prompt(
         self,
         summary: Dict[str, Any],
         profile: Dict[str, Any],
         reject_note: Optional[str] = None,
-        max_retries: int = 3,
+        max_retries: int = 5,
+        on_retry=None,
     ) -> Dict[str, Any]:
         """
         Gemini lần 2: Sinh prompt chi tiết 4 phân cảnh (animation + lời thoại) cho Muse AI.
@@ -237,40 +206,67 @@ Trả về DUY NHẤT JSON thuần:
 }}
 """
 
-        last_err = None
-        for attempt in range(max_retries):
-            for model in CANDIDATE_MODELS:
-                url = f"{self.base_url}/{model}:generateContent?key={self.api_key}"
-                payload = {
-                    "contents": [{"parts": [{"text": prompt_text}]}],
-                    "generationConfig": {
-                        "response_mime_type": "application/json",
-                        "temperature": 0.6,
-                    },
-                }
-                try:
-                    async with httpx.AsyncClient(timeout=35.0) as client:
-                        resp = await client.post(url, json=payload)
-                        if resp.status_code != 200:
-                            last_err = f"{model} returned {resp.status_code}: {resp.text[:150]}"
-                            continue
+        def validate(data):
+            from backend.app.services.prompt_builder import PromptBuilder
+            data['phan_doan']=PromptBuilder.normalize_scenes(data)
+            data['sach_tham_khao']=str(summary.get('sach_tham_khao') or '').strip()
+            PromptBuilder.build_muse_prompt(data,profile)
+            return data
+        return await self._generate_json(prompt_text,0.6,validate,max_retries,on_retry)
 
-                        data = json.loads(resp.json()["candidates"][0]["content"]["parts"][0]["text"])
-                        phan_doan = data.get("phan_doan", [])
-                        if len(phan_doan) != 4:
-                            raise ValueError(f"Cần đúng 4 phân đoạn, nhận được {len(phan_doan)}")
-
-                        from backend.app.services.prompt_builder import PromptBuilder
-                        data['phan_doan']=PromptBuilder.normalize_scenes(data)
-                        data['sach_tham_khao']=str(summary.get('sach_tham_khao') or '').strip()
-                        PromptBuilder.build_muse_prompt(data,profile)
-                        return data
-                except Exception as ex:
-                    last_err = str(ex)
-
-            time.sleep(1.0)
-
-        raise RuntimeError(f"Không thể sinh prompt Muse AI: {last_err}")
+    async def _generate_json(self, text, temperature, validate, max_retries=5, on_retry=None):
+        last_error='Gemini chưa trả nội dung.'
+        transient=False
+        invalid_content=False
+        disabled=set()
+        retry_after=0
+        async with httpx.AsyncClient(timeout=35.0) as client:
+            for attempt in range(max_retries):
+                transient=False
+                invalid_content=False
+                for model in CANDIDATE_MODELS:
+                    if model in disabled: continue
+                    try:
+                        response=await client.post(f'{self.base_url}/{model}:generateContent',
+                            headers={'x-goog-api-key':self.api_key},
+                            json={'contents':[{'parts':[{'text':text}]}],
+                                  'generationConfig':{'response_mime_type':'application/json','temperature':temperature}})
+                    except httpx.TransportError:
+                        transient=True
+                        last_error=f'{model}: kết nối Gemini tạm thời gián đoạn.'
+                        continue
+                    status=response.status_code
+                    if status in (401,403,400):
+                        raise GeminiConfigurationError(f'Gemini HTTP {status}: kiểm tra API key, quyền truy cập và cấu hình yêu cầu.')
+                    if status in (404,410):
+                        disabled.add(model)
+                        last_error=f'{model}: không khả dụng (HTTP {status}).'
+                        continue
+                    if status==429 or status>=500:
+                        transient=True
+                        last_error=f'{model}: tạm thời quá tải (HTTP {status}).'
+                        try: retry_after=max(retry_after,min(120,float(response.headers.get('Retry-After','0'))))
+                        except ValueError: pass
+                        continue
+                    if status!=200:
+                        raise GeminiConfigurationError(f'Gemini HTTP {status}: yêu cầu không hợp lệ.')
+                    try:
+                        data=json.loads(response.json()['candidates'][0]['content']['parts'][0]['text'])
+                        result=validate(data)
+                        if on_retry: await on_retry(f'Gemini đã sinh prompt bằng {model}.')
+                        return result
+                    except (ValueError,KeyError,IndexError,TypeError) as error:
+                        invalid_content=True
+                        last_error=f'{model}: nội dung chưa hợp lệ: {error}'
+                if len(disabled)==len(CANDIDATE_MODELS):
+                    raise GeminiConfigurationError('Không có model Gemini khả dụng. Kiểm tra tên model đã cấu hình.')
+                if attempt+1<max_retries:
+                    seconds=max(retry_after,min(40,5*2**attempt))+random.uniform(0,1)
+                    retry_after=0
+                    if on_retry: await on_retry(f'Gemini đang bận hoặc nội dung chưa đạt; thử lại sau {seconds:.0f} giây (vòng {attempt+2}/{max_retries}).')
+                    await asyncio.sleep(seconds)
+        if transient and not invalid_content: raise GeminiUnavailable(last_error)
+        raise RuntimeError(f'Không thể sinh nội dung Gemini: {last_error}')
 
     def _validate_and_clean_summary(self, data: Dict[str, Any], used_topics: List[str]) -> Dict[str, Any]:
         """Kiểm tra và chuẩn hóa dữ liệu kịch bản trả về từ Gemini."""

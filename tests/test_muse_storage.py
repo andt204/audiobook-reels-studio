@@ -72,3 +72,21 @@ async def test_two_jobs_claim_when_quota_allows_and_explain_when_full(repo):
     assert (await repo.get_video_with_details(second['id']))['status']=='cho_tao'
     await repo.conn.execute('UPDATE profiles SET han_muc_ngay=2 WHERE id=?',(profile_id,))
     assert await repo.claim_muse_job(second['id'])
+
+
+@pytest.mark.asyncio
+async def test_deferred_gemini_releases_quota_and_honors_deadline(repo):
+    video=await queued(repo)
+    assert await repo.claim_muse_job(video['id'])
+    assert await repo.defer_gemini_job(video['id'],'HTTP 503')
+    stored=await repo.get_video_with_details(video['id'])
+    assert stored['status']=='cho_tao' and stored['started_at'] is None
+    assert stored['gemini_retry_count']==1 and stored['gemini_retry_at']
+    assert not await repo.claim_muse_job(video['id'])
+    await repo.conn.execute("UPDATE videos SET gemini_retry_at='2000-01-01T00:00:00.000Z' WHERE id=?",(video['id'],))
+    assert await repo.claim_muse_job(video['id'])
+    await repo.conn.execute('UPDATE videos SET gemini_retry_count=5 WHERE id=?',(video['id'],))
+    assert not await repo.defer_gemini_job(video['id'],'HTTP 503')
+    assert (await repo.get_video_with_details(video['id']))['status']=='loi'
+    await repo.retry_video_render(video['id'])
+    assert (await repo.get_video_with_details(video['id']))['gemini_retry_count']==0

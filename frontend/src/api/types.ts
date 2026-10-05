@@ -117,6 +117,7 @@ export interface JobItem {
   screenshot_url?: string;
   error_code?: string;
   error_description?: string;
+  retry_at?: string | null;
   review_note?: string;
 }
 
