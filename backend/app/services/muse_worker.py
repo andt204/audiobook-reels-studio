@@ -3,6 +3,7 @@ import asyncio
 import json
 import logging
 import random
+import re
 import sys
 from pathlib import Path
 from datetime import datetime, timezone
@@ -22,6 +23,45 @@ async def emit(cfg,job,event_type,message,level='info'):
 async def delay(cfg):
     await asyncio.sleep(random.uniform(cfg.action_delay_min,cfg.action_delay_max))
 
+async def wait_connection(page, timeout=90):
+    deadline=asyncio.get_running_loop().time()+timeout
+    connecting=page.get_by_text(re.compile(r'^Connecting(?:\.\.\.|…)?$',re.I))
+    pending=page.get_by_text(re.compile(r'^Still sending$',re.I))
+    stable=None
+    while asyncio.get_running_loop().time()<deadline:
+        if page.is_closed():
+            raise MuseError('trinh_duyet_da_dong','Cửa sổ hoặc tab Muse đã đóng.')
+        blocked=False
+        for status in (connecting,pending):
+            for index in range(await status.count()):
+                if await status.nth(index).is_visible(): blocked=True
+        if blocked:
+            stable=None
+        elif stable is None:
+            stable=asyncio.get_running_loop().time()
+        elif asyncio.get_running_loop().time()-stable>=1:
+            return
+        await asyncio.sleep(.5)
+    raise MuseError('muse_ket_noi_loi','Muse còn Connecting hoặc Still sending; chưa xác nhận prompt được gửi. Không gửi lại tự động.')
+
+
+async def wait_send_confirmation(page, prompt_text, timeout=90):
+    deadline=asyncio.get_running_loop().time()+timeout
+    expected=' '.join(prompt_text.split())
+    await wait_connection(page,timeout)
+    while asyncio.get_running_loop().time()<deadline:
+        roots=page.locator(SEL.chat_root)
+        for i in range(await roots.count()):
+            users=roots.nth(i).locator('[data-message-role="user"]')
+            for j in range(await users.count()):
+                node=users.nth(j)
+                if await node.is_visible() and expected in ' '.join((await node.inner_text()).split()):
+                    await wait_connection(page,max(1,deadline-asyncio.get_running_loop().time()))
+                    return
+        await asyncio.sleep(.5)
+    raise MuseError('muse_gui_chua_xac_nhan','Chưa thấy tin nhắn prompt trong side chat. Không gửi lại tự động.')
+
+
 async def run_job(page,job:MuseJob,cfg:MuseConfig)->MuseResult:
     part=job.dest_path.with_suffix('.part')
     reply,chat_url='', ''
@@ -40,46 +80,46 @@ async def run_job(page,job:MuseJob,cfg:MuseConfig)->MuseResult:
             if not SEL.assistant_msg:
                 raise MuseError('giao_dien_doi','Chưa xác minh selector tin nhắn Muse. Mở phiên kiểm tra để hoàn thiện; chưa gửi prompt.')
             await page.locator(SEL.input).wait_for(timeout=30000)
+            await page.bring_to_front()
+            await wait_connection(page)
             new=page.locator(SEL.new_side_chat)
-            try:
-                await new.wait_for(timeout=90000)
-            except PlaywrightTimeout:
-                if await page.get_by_text('Connecting',exact=False).count():
-                    raise MuseError('muse_ket_noi_loi','Muse vẫn Connecting sau 90 giây; chưa gửi prompt.') from None
-                raise MuseError('giao_dien_doi','Không tìm thấy nút New side chat. Không sử dụng Main chat.') from None
             previous_url=page.url
             previous_identity=await chat_identity(page)
-            await new.click()
-            await delay(cfg)
-            await page.locator(SEL.chat_root).first.wait_for(state="attached",timeout=30000)
-            # Wait until the new side chat is empty. Never re-use a populated chat.
-            deadline=asyncio.get_running_loop().time()+15
-            while True:
-                initial=await snapshot(page)
-                if not initial['texts'] and not await page.locator(SEL.chat_root).locator(SEL.video).count():
-                    break
-                if asyncio.get_running_loop().time()>=deadline:
-                    raise MuseError('giao_dien_doi','Side chat mới chưa trống. Chưa gửi prompt.')
-                await asyncio.sleep(.25)
-            identity=await chat_identity(page)
-            if page.url==previous_url and (identity is None or identity==previous_identity):
-                raise MuseError('giao_dien_doi','URL side chat không đổi; cần selector ID chat thực tế trong selectors.py. Chưa gửi prompt.')
+            try:
+                await new.wait_for(timeout=90000)
+                await new.click()
+                await delay(cfg)
+                await page.locator(SEL.chat_root).first.wait_for(state="attached",timeout=30000)
+                await wait_connection(page)
+            except PlaywrightTimeout:
+                raise MuseError('giao_dien_doi','Không mở được side chat riêng; chưa gửi prompt. Không sử dụng Main chat.') from None
+            if page.url==previous_url and (previous_identity is None or await chat_identity(page)==previous_identity):
+                raise MuseError('giao_dien_doi','Chưa xác minh được side chat mới. Không gửi prompt.')
+
+            initial=await snapshot(page)
+            if initial['texts'] or any(initial['videos']):
+                raise MuseError('giao_dien_doi','Side chat mới còn lịch sử; không gửi prompt.')
             baseline=len(initial['texts'])
-            await page.locator(SEL.input).fill(job.prompt_text+'\n\ntạo video này cho tôi')
+            chat_url=page.url
+            identity=await chat_identity(page)
+
+            outgoing=job.prompt_text+'\n\ntạo video này cho tôi'
+            await page.locator(SEL.input).fill(outgoing)
             await delay(cfg)
             if SEL.send:
                 await page.locator(SEL.send).click()
             else:
                 await page.locator(SEL.input).press('Enter')
-            await asyncio.sleep(3)
+            await emit(cfg,job,'muse.sending','Đang gửi; chờ Muse hết Connecting và Still sending.')
+            await wait_send_confirmation(page,outgoing)
             if page.url.rstrip('/').endswith('/thread/new'):
                 try:
-                    await page.wait_for_url(lambda url: '/thread/' in str(url) and not str(url).rstrip('/').endswith('/thread/new'),timeout=30000)
+                    await page.wait_for_url(lambda url:'/thread/' in str(url) and not str(url).rstrip('/').endswith('/thread/new'),timeout=30000)
                 except PlaywrightTimeout:
-                    raise MuseError('giao_dien_doi','Đã gửi prompt nhưng chưa nhận URL side chat riêng; không gửi lại tự động.') from None
+                    raise MuseError('muse_gui_chua_xac_nhan','Chưa nhận URL chat riêng sau gửi; không gửi lại tự động.') from None
             chat_url=page.url
             identity=await chat_identity(page)
-            await emit(cfg,job,'muse.sent','Đã gửi prompt trong side chat riêng.')
+            await emit(cfg,job,'muse.sent','Giao diện Muse đã xác nhận gửi prompt trong side chat riêng.')
         video,reply,count=await wait_for_reply(page,baseline,cfg,chat_url,identity)
         await emit(cfg,job,'muse.reply_detected','Phản hồi mới chứa video đã ổn định.')
         method=await download_video(page,video,part,cfg,chat_url,identity)

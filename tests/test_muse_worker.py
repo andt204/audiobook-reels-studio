@@ -71,3 +71,27 @@ def test_empty_log_and_hidden_previous_chat():
                 assert result['videos'][0][0]['src']=='fresh.mp4'
             finally:await browser.close()
     with asyncio.Runner(loop_factory=asyncio.ProactorEventLoop) as runner:runner.run(check())
+
+@pytest.mark.skipif(sys.platform!='win32',reason='Windows Chromium regression')
+def test_send_confirmation_waits_for_connection_and_pending_message():
+    from playwright.async_api import async_playwright
+    async def check():
+        async with async_playwright() as p:
+            browser=await p.chromium.launch(headless=True)
+            try:
+                page=await browser.new_page()
+                await page.set_content('<div id="state">Connecting...</div><div id="pending">Still sending</div><div role="log" aria-label="Chat messages"><div data-message-role="user">test prompt</div></div>')
+                waiting=asyncio.create_task(module.wait_send_confirmation(page,'test prompt',timeout=5))
+                await asyncio.sleep(.3)
+                assert not waiting.done()
+                await page.locator('#state').evaluate("n=>n.remove()")
+                await asyncio.sleep(.3)
+                assert not waiting.done()
+                await page.locator('#pending').evaluate("n=>n.remove()")
+                await waiting
+                await page.set_content('<p>Still sending</p>')
+                with pytest.raises(MuseError) as error:
+                    await module.wait_send_confirmation(page,'test prompt',timeout=.3)
+                assert error.value.error_type=='muse_ket_noi_loi'
+            finally:await browser.close()
+    with asyncio.Runner(loop_factory=asyncio.ProactorEventLoop) as runner:runner.run(check())

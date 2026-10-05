@@ -52,3 +52,7 @@ Khi khởi động, job dang_tao quá hạn trở về cho_tao và file .part c�
 38 test tự động đã vượt qua; frontend TypeScript/Vite build thành công. Bao gồm ổn định nội dung, text-only, nhiều video, metadata, lỗi phiên/chat, giới hạn tải, cập nhật DB có điều kiện, pause/quota và 4 page dùng chung context trên Chromium Windows với tác vụ Muse mô phỏng.
 
 Chưa đạt nghiệm thu 10 video thực hoặc 12 job song song thực. Chưa xác minh định danh side chat, selector assistant, endpoint mạng hay phong cách trong chat riêng. Backend đang chạy trước lúc thay đổi cần khởi động lại để nạp mã mới; không tự gửi lại các prompt cũ trong quá trình kiểm tra.
+
+## Xác nhận gửi khi chạy nhiều tab
+
+Worker đưa tab đang gửi lên trước, chờ các trạng thái Connecting/Still sending biến mất ổn định, rồi tìm đúng nội dung prompt trong tin nhắn user của vùng Chat messages. Chỉ sau bước này mới phát muse.sent và mở khóa cho job kế tiếp. Đây là xác nhận từ giao diện, không phải phản hồi từ endpoint Muse. Quá 90 giây thì báo muse_ket_noi_loi/muse_gui_chua_xac_nhan; không tự gửi lại prompt chưa xác nhận. Không được chuyển về Main chat nếu không tạo được side chat mới.
