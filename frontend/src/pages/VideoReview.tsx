@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { VideoPlayer } from '../components/VideoPlayer';
 import { SceneAccordion } from '../components/SceneAccordion';
 import { CaptionEditor } from '../components/CaptionEditor';
@@ -20,6 +20,8 @@ export const VideoReview: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [playbackTime, setPlaybackTime] = useState(0);
   const [rejectNote, setRejectNote] = useState('');
+  const reviewBarRef = useRef<HTMLDivElement>(null);
+  const [reviewBarHeight, setReviewBarHeight] = useState(160);
 
   const { data: videosData, isLoading, isError, error, refetch } = useVideos({
     profileId: selectedProfileId === 'all' ? undefined : selectedProfileId,
@@ -30,6 +32,16 @@ export const VideoReview: React.FC = () => {
 
   const pendingVideos = videosData?.items || [];
   const currentVideo = pendingVideos[currentIndex] || pendingVideos[0];
+
+  useEffect(() => {
+    const bar = reviewBarRef.current;
+    if (!bar) return;
+    const updateHeight = () => setReviewBarHeight(Math.ceil(bar.getBoundingClientRect().height));
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [currentVideo?.id]);
 
   const approveMutation = useApproveVideo();
   const rejectMutation = useRejectVideo();
@@ -136,7 +148,7 @@ export const VideoReview: React.FC = () => {
   }
 
   return (
-    <div className="p-6 md:p-8 flex flex-col gap-6 max-w-[1500px] mx-auto w-full pb-28">
+    <div className="p-6 md:p-8 flex flex-col gap-6 max-w-[1500px] mx-auto w-full" style={{ paddingBottom: reviewBarHeight + 32 }}>
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-outline-variant/20">
         <div className="flex flex-col">
@@ -272,7 +284,7 @@ export const VideoReview: React.FC = () => {
       </div>
 
       {/* Sticky Bottom Bar */}
-      <div className="fixed bottom-0 left-64 right-0 bg-white/95 backdrop-blur-md border-t border-outline-variant/30 py-3.5 px-8 flex flex-col sm:flex-row items-center justify-between gap-4 z-30 shadow-lg">
+      <div ref={reviewBarRef} className="fixed bottom-0 left-64 right-0 bg-white/95 backdrop-blur-md border-t border-outline-variant/30 py-3.5 px-4 xl:px-8 flex flex-col xl:flex-row items-center justify-between gap-4 z-30 shadow-lg">
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <div className="flex items-center gap-1.5 text-xs text-on-surface-variant font-medium whitespace-nowrap">
             <span>Lượt tạo lại:</span>
