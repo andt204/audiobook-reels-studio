@@ -20,6 +20,7 @@ interface UseVideosParams {
 export function useVideos(params: UseVideosParams = {}) {
   return useQuery<PaginatedResponse<VideoItem>>({
     queryKey: queryKeys.videos.list(params),
+    refetchInterval: 5000,
     queryFn: () =>
       apiClient.get<PaginatedResponse<VideoItem>>('/videos', {
         profile_id: params.profileId,

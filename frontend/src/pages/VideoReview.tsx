@@ -21,7 +21,7 @@ export const VideoReview: React.FC = () => {
   const [playbackTime, setPlaybackTime] = useState(0);
   const [rejectNote, setRejectNote] = useState('');
 
-  const { data: videosData, isLoading } = useVideos({
+  const { data: videosData, isLoading, isError, error, refetch } = useVideos({
     profileId: selectedProfileId === 'all' ? undefined : selectedProfileId,
     status: 'cho_duyet_video',
     page: 1,
@@ -109,6 +109,16 @@ export const VideoReview: React.FC = () => {
     return (
       <div className="p-12 text-center text-xs text-on-surface-variant">
         Đang tải danh sách video cần kiểm duyệt...
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="p-6 md:p-8 max-w-[1200px] mx-auto w-full" role="alert">
+        <p className="font-semibold">Không tải được danh sách video cần duyệt.</p>
+        <p className="mt-2 text-sm">{error instanceof Error ? error.message : 'Lỗi kết nối máy chủ'}</p>
+        <button className="mt-4 text-primary font-semibold" onClick={() => refetch()}>Tải lại</button>
       </div>
     );
   }

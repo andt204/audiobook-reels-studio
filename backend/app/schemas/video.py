@@ -1,7 +1,7 @@
 from datetime import datetime
 from enum import Enum
 from typing import Optional, List
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 class VideoStatus(str, Enum):
     cho_tao = "cho_tao"
@@ -30,6 +30,21 @@ class VideoResponse(BaseModel):
     profile_id: int
     status: VideoStatus
     topic: str
+    @field_validator('phan_doan', mode='before')
+    @classmethod
+    def normalize_generated_scenes(cls, value):
+        if not isinstance(value, list):
+            return value
+        normalized=[]
+        for index, scene in enumerate(value, 1):
+            if isinstance(scene, dict):
+                scene=dict(scene)
+                scene.setdefault('segment_index',index)
+                scene.setdefault('time_range','Chưa có mốc thời gian')
+                scene.setdefault('word_count',len(str(scene.get('loi_thoai','')).split()))
+            normalized.append(scene)
+        return normalized
+
     phan_doan: List[PhanDoanItem] = []
     caption: str = ""
     hashtags: List[str] = []

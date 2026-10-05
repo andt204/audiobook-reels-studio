@@ -142,3 +142,19 @@ async def test_media_streaming_range(async_client, tmp_path):
     res_404 = await async_client.get("/api/media/videos/999999")
     assert res_404.status_code == 404
 
+
+@pytest.mark.asyncio
+async def test_generated_scene_fields_do_not_hide_review_video(async_client, repo):
+    import json
+    profile=await repo.create_profile({'name':'review regression','prompt_mau':SAMPLE_PROMPT})
+    idea=await repo.create_idea({'profile_id':profile['id'],'chu_de':'topic','thong_diep':'message'})
+    _,video=await repo.atomic_approve_idea(idea['id'])
+    await repo.conn.execute("UPDATE videos SET status='cho_duyet_video',phan_doan=? WHERE id=?",(json.dumps([{'animation':'scene','loi_thoai':'one two three'}]),video['id']))
+    for endpoint in ['/api/videos',f"/api/videos/{video['id']}"]:
+        response=await async_client.get(endpoint)
+        assert response.status_code==200
+        result=response.json()['items'][0] if endpoint=='/api/videos' else response.json()
+        scene=result['phan_doan'][0]
+        assert scene['segment_index']==1 and scene['word_count']==3
+        assert scene['time_range']=='Chưa có mốc thời gian'
+        assert result['status']=='cho_duyet_video'
