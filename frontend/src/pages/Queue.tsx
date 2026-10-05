@@ -62,7 +62,10 @@ export const Queue: React.FC = () => {
 
   const handleRetryJob = (id: number) => {
     retryMutation.mutate(id, {
-      onSuccess: () => setSelectedJob(null),
+      onSuccess: () => {
+        setSelectedJob(null);
+        if (!isPipelinePaused) runNowMutation.mutate();
+      },
     });
   };
 
@@ -214,6 +217,7 @@ export const Queue: React.FC = () => {
             job={selectedJob}
             onClose={() => setSelectedJob(null)}
             onRetry={(id) => handleRetryJob(id)}
+            retrying={retryMutation.isPending}
             onConfirmPosted={(id) => handleConfirmPosted(id)}
             onRetryPublish={(id) => handleRetryPublish(id)}
             onUploadCookie={() => {

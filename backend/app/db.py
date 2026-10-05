@@ -1129,26 +1129,32 @@ class Repository:
             raise InvalidStateTransitionError(
                 f"Video #{video_id} đã hết số lượt tạo lại cho phép. Không thể thử lại."
             )
-        if video["status"] != "loi":
+        gemini_waiting=video["status"]=="cho_tao" and video.get("error_type")=="gemini_tam_thoi"
+        gemini_retry=video.get("error_type")=="gemini_tam_thoi"
+        if video["status"] != "loi" and not gemini_waiting:
             raise InvalidStateTransitionError(
                 f"Video #{video_id} đang ở trạng thái '{video['status']}', chỉ có thể thử lại khi có lỗi ('loi')."
             )
 
         now = now_utc_iso()
         async with self.transaction():
-            await self.conn.execute(
+            cursor=await self.conn.execute(
                 """
                 UPDATE videos
                 SET status = 'cho_tao',
-                    error_type = NULL,
-                    error_message = NULL,
-                    gemini_retry_at = NULL,
+                    error_type = :retry_type,
+                    error_message = :retry_message,
+                    gemini_retry_at = :retry_at,
                     gemini_retry_count = 0,
                     updated_at = :now
-                WHERE id = :id
+                WHERE id = :id AND (status='loi' OR (status='cho_tao' AND error_type='gemini_tam_thoi'))
                 """,
-                {"id": video_id, "now": now},
+                {"id": video_id, "now": now,"retry_type":"gemini_tam_thoi" if gemini_retry else None,
+                 "retry_message":"Đã yêu cầu thử lại Gemini ngay; đang chờ worker." if gemini_retry else None,
+                 "retry_at":now if gemini_retry else None},
             )
+            if cursor.rowcount!=1:
+                raise InvalidStateTransitionError("Job đã được worker tiếp nhận; không thể gửi lại khi đang chạy.")
             await self.log_event(
                 event_type="retry",
                 level="info",

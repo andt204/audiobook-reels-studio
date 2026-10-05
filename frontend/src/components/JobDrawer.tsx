@@ -7,6 +7,7 @@ interface JobDrawerProps {
   job: JobItem | null;
   onClose: () => void;
   onRetry: (id: number) => void;
+  retrying?: boolean;
   onUploadCookie: () => void;
   onConfirmPosted: (id: number) => void;
   onRetryPublish?: (id: number) => void;
@@ -16,6 +17,7 @@ export const JobDrawer: React.FC<JobDrawerProps> = ({
   job,
   onClose,
   onRetry,
+  retrying = false,
   onUploadCookie,
   onConfirmPosted,
   onRetryPublish,
@@ -25,7 +27,9 @@ export const JobDrawer: React.FC<JobDrawerProps> = ({
   if (!job) return null;
 
   const activeJob = jobDetail || job;
-  const isCookieError = activeJob.error_code === 'COOKIE_HET_HAN' || activeJob.status === 'loi';
+  const isCookieError = ['COOKIE_HET_HAN','cookie_het_han'].includes(activeJob.error_code || '');
+  const isGeminiWaiting=activeJob.status==='cho_tao' && activeJob.error_code==='gemini_tam_thoi';
+  const canRetryRender=!activeJob.post_id && (activeJob.status==='loi' || isGeminiWaiting);
   const isUnclear = activeJob.status === 'dang_chua_ro';
   const isPublishError = activeJob.post_id && activeJob.status === 'loi';
 
@@ -60,7 +64,7 @@ export const JobDrawer: React.FC<JobDrawerProps> = ({
         </div>
 
         {/* Error Notification if expired */}
-        {isCookieError && (
+        {(activeJob.status === 'loi' || isGeminiWaiting) && (
           <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex flex-col gap-2">
             <div className="flex items-center gap-2 text-rose-800 font-bold text-xs">
               <span className="material-symbols-outlined text-[18px] text-error">
@@ -144,10 +148,11 @@ export const JobDrawer: React.FC<JobDrawerProps> = ({
 
         <button
           onClick={() => onRetry(activeJob.id)}
+          disabled={!canRetryRender || retrying}
           className="w-full py-2.5 px-4 rounded-xl border border-outline-variant/50 bg-white text-on-surface text-xs font-bold hover:bg-surface-container transition-colors flex items-center justify-center gap-2"
         >
           <span className="material-symbols-outlined text-[16px]">replay</span>
-          <span>Thử lại render video</span>
+          <span>{retrying ? 'Đang yêu cầu thử lại...' : 'Thử lại render video'}</span>
         </button>
       </div>
     </div>

@@ -91,3 +91,17 @@ async def test_deferred_gemini_releases_quota_and_honors_deadline(repo):
     assert (await repo.get_video_with_details(video['id']))['status']=='loi'
     await repo.retry_video_render(video['id'])
     assert (await repo.get_video_with_details(video['id']))['gemini_retry_count']==0
+
+
+@pytest.mark.asyncio
+async def test_manual_retry_bypasses_gemini_wait_but_not_running_job(repo):
+    from backend.app.exceptions import InvalidStateTransitionError
+    video=await queued(repo)
+    assert await repo.claim_muse_job(video['id'])
+    with pytest.raises(InvalidStateTransitionError): await repo.retry_video_render(video['id'])
+    await repo.defer_gemini_job(video['id'],'HTTP 503')
+    assert not await repo.claim_muse_job(video['id'])
+    updated=await repo.retry_video_render(video['id'])
+    assert updated['status']=='cho_tao' and updated['gemini_retry_count']==0
+    assert await repo.claim_muse_job(video['id'])
+    with pytest.raises(InvalidStateTransitionError): await repo.retry_video_render(video['id'])
