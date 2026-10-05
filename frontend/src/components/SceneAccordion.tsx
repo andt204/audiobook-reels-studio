@@ -4,14 +4,19 @@ import { PhanDoanItem } from '../api/types';
 interface SceneAccordionProps {
   scenes: PhanDoanItem[];
   currentPlayTime?: number;
+  durationSec?: number;
 }
 
 export const SceneAccordion: React.FC<SceneAccordionProps> = ({
   scenes,
   currentPlayTime = 0,
+  durationSec,
 }) => {
-  // Highlight active scene: each scene is 5s
-  const activeSceneIndex = Math.min(Math.floor(currentPlayTime / 5) + 1, scenes.length);
+  // Planned scene timing comes from the script, not a fixed five-second split.
+  const activeSceneIndex = scenes.find((scene) => {
+    const match = scene.time_range.match(/^\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)/);
+    return match && currentPlayTime >= Number(match[1]) && currentPlayTime < Number(match[2]);
+  })?.segment_index || 0;
   const [expandedIndex, setExpandedIndex] = useState<number>(activeSceneIndex || 1);
 
   return (
@@ -22,11 +27,11 @@ export const SceneAccordion: React.FC<SceneAccordionProps> = ({
             view_timeline
           </span>
           <h4 className="text-sm font-bold text-on-surface">
-            4 Phân cảnh & Kịch bản lồng tiếng
+            {scenes.length} Phân cảnh & Kịch bản lồng tiếng
           </h4>
         </div>
         <span className="text-xs text-on-surface-variant font-mono">
-          Tổng thời lượng: 20 giây
+          {durationSec ? `Thời lượng video: ${durationSec} giây` : 'Mốc cảnh theo kịch bản'}
         </span>
       </div>
 

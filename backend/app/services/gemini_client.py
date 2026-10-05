@@ -189,13 +189,11 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy theo định dạng sau:
     ) -> Dict[str, Any]:
         """
         Gemini lần 2: Sinh prompt chi tiết 4 phân cảnh (animation + lời thoại) cho Muse AI.
-        Kiểm tra số từ mỗi phân đoạn theo profile (so_tu_min - so_tu_max), và phân đoạn 4 chứa ý câu chốt.
+        Nhịp thoại liên tục, thời lượng linh hoạt, khoảng lặng và câu kết tự nhiên.
         """
         if not self.api_key:
             raise ValueError("Chưa cấu hình GEMINI_API_KEY")
 
-        so_tu_min = profile.get("so_tu_min", 12)
-        so_tu_max = profile.get("so_tu_max", 15)
         cau_chot = summary.get("cau_chot", "")
 
         note_clause = ""
@@ -218,23 +216,22 @@ Dựa trên bản tóm tắt ý tưởng đã duyệt:
 {note_clause}
 
 Yêu cầu chi tiết:
-1. Tạo đúng 4 phân đoạn (phan_doan). Mỗi phân đoạn gồm:
-   - animation: Mô tả visual & chuyển động nhân vật chi tiết (2D vector minimal hoặc cinematic ấm cúng).
-   - loi_thoai: Lời dẫn đọc lồng tiếng tiếng Việt, BẮT BUỘC ĐỘ DÀI TỪ {so_tu_min} ĐẾN {so_tu_max} TỪ.
-2. Phân đoạn thứ 4 (Cảnh kết) phải chứa tinh thần và lời đúc kết của câu chốt: "{cau_chot}".
-3. caption: Nội dung mô tả bài đăng Facebook/TikTok (kèm call-to-action đọc sách).
-4. hashtags: Chuỗi hashtag chuẩn SEO (ví dụ: #sachnoi #phattrienbanthan #kynangsong #reels).
-
-Trả về DUY NHẤT một chuỗi JSON thuần:
+1. Tạo đúng 4 phân đoạn. Chất liệu xuyên suốt: Minimalist Chalkboard Line-Art Animation dọc 9:16, bảng đen vân xước, phấn trắng vẽ tay, faceless, film grain nhẹ. Không dùng 2D vector màu hoặc đổi phong cách sang cinematic.
+2. Viết MỘT mạch thoại chân thành, tự nhiên, rồi chia các vế theo hình ảnh; không viết 4 câu độc lập máy móc. Cảnh 1 treo lửng, cảnh 2 nối câu và hạ nhịp; cảnh 3 là câu ngắn dứt khoát; cảnh 4 nối ý, lắng đọng và chứa tinh thần câu chốt: "{cau_chot}". Không ép số từ bằng nhau giữa các cảnh.
+3. Tổng thời lượng 16–26 giây, phân bổ linh hoạt (tham khảo 3.5 / 4 / 3.5 / 5.5 giây). Nếu lời dài thì rút gọn hoặc tăng thời lượng trong giới hạn, không đọc dồn để nhồi câu. Mục tiêu 2.5–4 đơn vị tách bởi khoảng trắng/giây trong thời gian có thoại, kiểm tra cả câu nối xuyên cảnh. Cảnh 3 ít lời hơn các cảnh khác.
+4. Cảnh 2 để 1 giây cuối im lặng hoàn toàn; cảnh 4 giữ hình ảnh thêm 1.5 giây sau câu kết rồi fade-out. Tránh khoảng lặng ở điểm nối câu giữa cảnh 1 và 2. Giọng đọc nhất quán, có hơi thở, đổi tốc độ và nhấn từ theo cảm xúc; không diễn quá mức.
+5. Mỗi phân đoạn gồm title, duration_s (số), animation, loi_thoai, voice_label, voice_direction, silence_tail_s (số). silence_tail_s phải nhỏ hơn duration_s; mặc định các cảnh lần lượt 0, 1, 0, 1.5. Mô tả camera và chuyển động cụ thể, có chuyển cảnh nối mượt.
+6. caption: mô tả bài đăng, hashtags: danh sách hashtag. Phụ đề tiếng Việt Montserrat đậm trắng viền đen, hiện theo cụm từ; chỉ phụ đề chứa chữ, không để AI vẽ chữ tùy tiện trong hình ảnh.
+Trả về DUY NHẤT JSON thuần:
 {{
   "phan_doan": [
-    {{"animation": "...", "loi_thoai": "..."}},
-    {{"animation": "...", "loi_thoai": "..."}},
-    {{"animation": "...", "loi_thoai": "..."}},
-    {{"animation": "...", "loi_thoai": "..."}}
+    {{"title":"Mở đầu dồn nén","duration_s":3.5,"animation":"...","loi_thoai":"...","voice_label":"Vế đầu câu 1 - Treo lửng","voice_direction":"...","silence_tail_s":0}},
+    {{"title":"Cạn kiệt & Hạ nhịp","duration_s":4,"animation":"...","loi_thoai":"...","voice_label":"Nối tiếp câu 1","voice_direction":"...","silence_tail_s":1}},
+    {{"title":"Cú bẻ ngoặt dứt khoát","duration_s":3.5,"animation":"...","loi_thoai":"...","voice_label":"Câu ngắn - Kết thúc sớm","voice_direction":"...","silence_tail_s":0}},
+    {{"title":"Không gian mở & Lắng đọng","duration_s":5.5,"animation":"...","loi_thoai":"...","voice_label":"Nối ý cảnh 3 - Chữa lành","voice_direction":"...","silence_tail_s":1.5}}
   ],
-  "caption": "...",
-  "hashtags": "..."
+  "caption":"...",
+  "hashtags":["#sachnoi","#phattrienbanthan"]
 }}
 """
 
@@ -261,6 +258,8 @@ Trả về DUY NHẤT một chuỗi JSON thuần:
                         if len(phan_doan) != 4:
                             raise ValueError(f"Cần đúng 4 phân đoạn, nhận được {len(phan_doan)}")
 
+                        from backend.app.services.prompt_builder import PromptBuilder
+                        data['phan_doan']=PromptBuilder.normalize_scenes(data)
                         return data
                 except Exception as ex:
                     last_err = str(ex)

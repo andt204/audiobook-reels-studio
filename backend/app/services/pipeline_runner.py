@@ -55,7 +55,7 @@ async def _run_pipeline_step(repo):
         if not await repo.claim_muse_job(video['id']): continue
         try:
             prompt=video.get('full_prompt_text')
-            if not prompt:
+            if not prompt or not prompt.startswith('[Global Style & Audio-Visual Flow]'):
                 idea=await repo.get_idea(video['idea_id'])
                 profile=await repo.get_profile(video['profile_id'])
                 data=await gemini_client.generate_full_prompt(summary=idea,profile=profile,reject_note=video.get('review_note'))

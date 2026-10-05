@@ -48,9 +48,9 @@ def meta(**updates):
     data={'width':720,'height':1280,'duration':24,'has_audio':True,'size':200000,'fps':29.97}
     data.update(updates);return data
 
-@pytest.mark.parametrize('data',[meta(width=1280,height=720),meta(duration=17),meta(duration=27),meta(has_audio=False),meta(size=199999),meta(size=400*1024*1024)])
+@pytest.mark.parametrize('data',[meta(width=1280,height=720),meta(duration=15.5),meta(duration=27),meta(has_audio=False),meta(size=199999),meta(size=400*1024*1024)])
 def test_invalid_video(data):assert validate(data,MuseConfig())
-@pytest.mark.parametrize('duration',[18,20,24,26])
+@pytest.mark.parametrize('duration',[16,16.5,18,20,24,26])
 def test_valid_duration(duration):assert validate(meta(duration=duration),MuseConfig())==[]
 
 def test_tokens_are_removed():

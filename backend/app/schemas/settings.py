@@ -11,7 +11,7 @@ class PipelineSettings(BaseModel):
     settle_s: float = Field(10, gt=0)
     text_only_grace_s: float = Field(180, gt=0)
     poll_interval_s: float = Field(2, gt=0)
-    duration_min_s: float = Field(18, gt=0)
+    duration_min_s: float = Field(16, gt=0)
     duration_max_s: float = Field(26, gt=0)
     max_file_mb: float = Field(300, gt=0)
     download_retries: int = Field(2, ge=0, le=2)

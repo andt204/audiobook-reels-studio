@@ -30,7 +30,7 @@ class MuseConfig:
     settle_s: float = 10
     text_only_grace_s: float = 180
     poll_interval_s: float = 2
-    duration_min_s: float = 18
+    duration_min_s: float = 16
     duration_max_s: float = 26
     max_file_mb: float = 300
     download_retries: int = 2

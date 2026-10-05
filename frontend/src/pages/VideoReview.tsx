@@ -266,6 +266,7 @@ export const VideoReview: React.FC = () => {
           <SceneAccordion
             scenes={currentVideo.phan_doan}
             currentPlayTime={playbackTime}
+            durationSec={currentVideo.duration_sec}
           />
 
           {/* Caption Editor */}
