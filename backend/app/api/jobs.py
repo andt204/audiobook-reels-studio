@@ -68,13 +68,19 @@ logger = logging.getLogger(__name__)
 async def _bg_run_pipeline():
     try:
         async with get_db_repo() as bg_repo:
-            await run_pipeline_step(bg_repo)
+            result = await run_pipeline_step(bg_repo)
+            await bg_repo.log_event("pipeline_result", "info", result["message"])
     except Exception as e:
         logger.error(f"Lỗi worker pipeline ngầm: {e}", exc_info=True)
 
 @router.post("/run-now", status_code=status.HTTP_200_OK)
 async def run_now(repo: Repository = Depends(get_repo)):
     """Kích hoạt chạy pipeline ngay lập tức dưới dạng background task."""
+    if await repo.get_setting("pipeline_paused", "false") == "true":
+        raise HTTPException(status_code=409, detail="Pipeline đang tạm dừng. Nhấn Tiếp tục; với job lỗi, nhấn Thử lại để xếp lại vào hàng đợi.")
+    _, waiting = await repo.list_videos(status="cho_tao", page=1, page_size=1)
+    if not waiting:
+        return {"status": "empty", "message": "Không có job chờ tạo. Với job lỗi, nhấn Thử lại trước khi chạy Run now.", "processed": 0}
     await repo.log_event(
         event_type="pipeline_trigger",
         level="info",
@@ -84,6 +90,6 @@ async def run_now(repo: Repository = Depends(get_repo)):
     return {
         "status": "triggered",
         "message": "Đã gửi tín hiệu và kích hoạt worker Playwright xử lý video trong hàng đợi.",
-        "processed": 1,
+        "processed": 0,
     }
 

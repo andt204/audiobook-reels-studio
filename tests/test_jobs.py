@@ -88,4 +88,17 @@ async def test_jobs_api_full_flow(async_client, monkeypatch):
     # 9. Test run-now
     res_run = await async_client.post("/api/jobs/run-now")
     assert res_run.status_code == 200
-    assert res_run.json()["status"] == "triggered"
+    assert res_run.json()["status"] == "empty"
+    assert res_run.json()["processed"] == 0
+
+@pytest.mark.asyncio
+async def test_run_now_paused_is_explicit(async_client, repo, monkeypatch):
+    from unittest.mock import AsyncMock
+    from backend.app.api import jobs
+    worker = AsyncMock()
+    monkeypatch.setattr(jobs, "_bg_run_pipeline", worker)
+    await repo.set_setting("pipeline_paused", "true")
+    response = await async_client.post("/api/jobs/run-now")
+    assert response.status_code == 409
+    assert "tạm dừng" in response.json()["detail"]
+    worker.assert_not_called()

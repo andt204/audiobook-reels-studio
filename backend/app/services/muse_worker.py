@@ -35,14 +35,17 @@ async def run_job(page,job:MuseJob,cfg:MuseConfig)->MuseResult:
                 raise MuseError('worker_stopped','Worker đã dừng do cookie hoặc giao diện thay đổi.')
             if getattr(cfg,'_before_start',None) and not await cfg._before_start(job.video_id):
                 raise MuseError('pipeline_paused','Job tạm dừng trước khi gửi prompt.')
+            await emit(cfg,job,"muse.opening","Đã mở Chromium; đang kết nối Muse.")
             await page.goto(MUSE_AI_URL,wait_until='domcontentloaded',timeout=45000)
             if not SEL.assistant_msg:
                 raise MuseError('giao_dien_doi','Chưa xác minh selector tin nhắn Muse. Mở phiên kiểm tra để hoàn thiện; chưa gửi prompt.')
             await page.locator(SEL.input).wait_for(timeout=30000)
             new=page.locator(SEL.new_side_chat)
             try:
-                await new.wait_for(timeout=15000)
+                await new.wait_for(timeout=90000)
             except PlaywrightTimeout:
+                if await page.get_by_text('Connecting',exact=False).count():
+                    raise MuseError('muse_ket_noi_loi','Muse vẫn Connecting sau 90 giây; chưa gửi prompt.') from None
                 raise MuseError('giao_dien_doi','Không tìm thấy nút New side chat. Không sử dụng Main chat.') from None
             previous_url=page.url
             previous_identity=await chat_identity(page)
