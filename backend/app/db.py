@@ -1374,6 +1374,7 @@ class Repository:
                 COALESCE(p.error_message, v.error_message) AS error_description,
                 p.screenshot_path AS screenshot_url,
                 v.review_note AS review_note,
+                p.platform_post_url AS platform_post_url,
                 v.gemini_retry_at AS retry_at,
                 v.created_at AS created_at,
                 COALESCE(p.updated_at, v.updated_at) AS updated_at
