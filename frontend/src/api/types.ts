@@ -107,6 +107,9 @@ export interface VideoItem {
 export interface JobItem {
   id: number; // Video ID (canonical job ID)
   post_id?: number; // Optional Post ID when post is created
+  scheduled_at?: string;
+  schedule_state?: string;
+  publish_sent_at?: string;
   task_code: string;
   topic: string;
   book_title?: string;
@@ -160,6 +163,7 @@ export interface DashboardData {
 
 export interface AppSettings {
   pipeline: {
+    publish_mode?: 'app' | 'manual';
     auto_mode: boolean;
     max_concurrent: number;
     video_timeout_min: number;

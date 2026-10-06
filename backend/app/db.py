@@ -250,12 +250,15 @@ async def init_db(db_path: Path | str = DB_PATH) -> None:
         for table, additions in {
             'profiles':{'facebook_page_target':"TEXT DEFAULT ''"},
             'posts':{'publish_requested':'INTEGER DEFAULT 0','publish_payload':'TEXT',
-                     'publish_sent_at':'TEXT','publish_reply':'TEXT'}
+                     'publish_sent_at':'TEXT','publish_reply':'TEXT',
+                     'scheduled_at':'TEXT','slot_key':'TEXT','window_end':'TEXT',
+                     'schedule_state':"TEXT DEFAULT 'waiting'"}
         }.items():
             columns=await conn.execute(f'PRAGMA table_info({table})')
             existing={column[1] for column in await columns.fetchall()}
             for name,declaration in additions.items():
                 if name not in existing: await conn.execute(f'ALTER TABLE {table} ADD COLUMN {name} {declaration}')
+        await conn.execute("CREATE TABLE IF NOT EXISTS publish_slots(slot_key TEXT PRIMARY KEY,post_id INTEGER NOT NULL,scheduled_at TEXT NOT NULL,window_end TEXT NOT NULL,state TEXT NOT NULL)")
         await conn.execute("UPDATE videos SET chat_url=muse_chat_url WHERE chat_url IS NULL AND muse_chat_url IS NOT NULL")
         await conn.execute(f'PRAGMA user_version = {TARGET_SCHEMA_VERSION}')
     finally:
@@ -976,7 +979,7 @@ class Repository:
         idempotency_key = 'publish-'+(video.get('muse_video_id') or f'legacy-{video_id}')
         from backend.app.services.publish_identity import freeze_payload
         profile=await self.get_profile(video['profile_id'])
-        publish_payload, publish_error=freeze_payload(video,profile,final_caption,final_hashtags,idempotency_key)
+        publish_payload, publish_error=freeze_payload(video,profile,final_caption,final_hashtags,idempotency_key,verify_file=False)
         existing_post=await self.get_post_by_video_id(video_id)
         if existing_post and existing_post['status'] in ('da_dang','dang_dang','dang_chua_ro'):
             raise InvalidStateTransitionError('Bài này đã đăng hoặc chưa xác minh; không tự đăng lại.')
@@ -1018,11 +1021,15 @@ class Repository:
             )
             post_id = post_cursor.lastrowid
             await self.conn.execute("UPDATE posts SET publish_requested=?,publish_payload=?,publish_sent_at=NULL,publish_reply=NULL,error_type=?,error_message=? WHERE video_id=?",(int(publish_payload is not None),json.dumps(publish_payload,ensure_ascii=False) if publish_payload else None,'thieu_du_lieu_dang' if publish_error else None,publish_error,video_id))
+            post_row=await self.get_post_by_video_id(video_id)
+            from backend.app.services.publish_schedule import assign_slot
+            await self.conn.execute("DELETE FROM publish_slots WHERE post_id=? AND state='reserved'",(post_row['id'],))
+            await assign_slot(self,post_row['id'])
 
             await self.log_event(
                 event_type="approve",
                 level="info",
-                message=f"Duyệt video #{video_id} và đưa vào hàng đợi đăng bài",
+                message=f"Duyệt video #{video_id}; chờ khung giờ đăng, chưa gọi Muse",
                 ref_type="video",
                 ref_id=video_id,
             )
@@ -1258,6 +1265,8 @@ class Repository:
                     details=platform_post_url,
                 )
             elif result == "retry_publish":
+                await self.conn.execute("UPDATE publish_slots SET state='missed' WHERE post_id=? AND state='reserved'",(post['id'],))
+                await self.conn.execute("UPDATE posts SET scheduled_at=NULL,slot_key=NULL,window_end=NULL,schedule_state='waiting' WHERE id=?",(post['id'],))
                 await self.conn.execute(
                     """
                     UPDATE posts
@@ -1332,6 +1341,7 @@ class Repository:
                 v.id AS id,
                 v.id AS video_id,
                 p.id AS post_id,
+                p.scheduled_at,p.schedule_state,p.publish_sent_at,
                 '#REEL-' || printf('%03d', v.id) AS task_code,
                 i.chu_de AS topic,
                 i.sach_tham_khao AS book_title,
@@ -1364,6 +1374,7 @@ class Repository:
                 v.id AS id,
                 v.id AS video_id,
                 p.id AS post_id,
+                p.scheduled_at,p.schedule_state,p.publish_sent_at,
                 '#REEL-' || printf('%03d', v.id) AS task_code,
                 i.chu_de AS topic,
                 i.sach_tham_khao AS book_title,
@@ -1496,6 +1507,7 @@ class Repository:
 
         return {
             "pipeline": {
+                "publish_mode": merged.get('pipeline.publish_mode','app'),
                 "auto_mode": merged.get("pipeline.auto_mode") == "true",
                 "max_concurrent": int(merged.get("pipeline.max_concurrent", 2)),
                 "video_timeout_min": int(merged.get("pipeline.video_timeout_min", 15)),

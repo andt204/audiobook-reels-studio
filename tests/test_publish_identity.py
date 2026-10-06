@@ -65,7 +65,10 @@ async def test_dispatch_never_resends_uncertain_post(repo,test_db_path,monkeypat
     # Legacy approvals are never automatically published.
     await publisher.dispatch_publish_once(test_db_path)
     assert not calls
-    await repo.conn.execute("UPDATE posts SET publish_requested=1,publish_payload='{}' WHERE id=?",(post_id,))
+    from backend.app.services.publish_schedule import utcnow,iso
+    from datetime import timedelta
+    now=utcnow()
+    await repo.conn.execute("UPDATE posts SET publish_requested=1,publish_payload='{}',scheduled_at=?,window_end=? WHERE id=?",(iso(now),iso(now+timedelta(minutes=5)),post_id))
     await publisher.dispatch_publish_once(test_db_path)
     await publisher.dispatch_publish_once(test_db_path)
     assert len(calls)==1

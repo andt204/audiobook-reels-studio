@@ -145,6 +145,14 @@ export const Settings: React.FC = () => {
               </div>
 
               {/* Auto mode toggle */}
+              <label className="flex flex-col gap-2 text-sm">
+                <span className="font-bold">Chế độ đăng Reels</span>
+                <select value={settings.pipeline.publish_mode || 'app'} onChange={e => setSettings({...settings,pipeline:{...settings.pipeline,publish_mode:e.target.value as 'app'|'manual'}})} className="border rounded-lg p-2">
+                  <option value="app">App tự đăng theo lịch (máy cần bật)</option>
+                  <option value="manual">Chỉ xếp lịch, chưa tự đăng</option>
+                </select>
+                <span className="text-xs text-on-surface-variant">Giờ Việt Nam: sáng 06:45–07:30, tối 20:00–21:15; tối đa một bài mỗi khung. Duyệt chỉ xếp lịch. Khung lỡ được chuyển sang tương lai, không đăng bù dồn.</span>
+              </label>
               <div className="flex items-center justify-between p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/30">
                 <div className="flex flex-col">
                   <span className="text-xs font-bold text-on-surface">Chế độ tự động hoàn toàn</span>

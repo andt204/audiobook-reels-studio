@@ -15,7 +15,7 @@ def valid_page(value):
     return ''
 
 
-def freeze_payload(video,profile,caption,hashtags,request_id):
+def freeze_payload(video,profile,caption,hashtags,request_id,verify_file=True):
     page=valid_page((profile or {}).get('facebook_page_target'))
     if not page: return None,'Chưa có trang Facebook đích. Điền tên trang, URL hoặc Page ID trong hồ sơ rồi yêu cầu đăng.'
     if not video.get('muse_video_id') or not video.get('muse_video_name'):
@@ -26,8 +26,9 @@ def freeze_payload(video,profile,caption,hashtags,request_id):
     if chat.scheme!='https' or chat.hostname!='muse.ai' or not chat.path.startswith('/thread/') or chat.path.endswith('/new'):
         return None,'Chưa có side chat gốc hợp lệ.'
     path=Path(video.get('path_video') or '')
-    if not path.is_file(): return None,'Không tìm thấy file video đã duyệt.'
-    digest=hashlib.sha256(path.read_bytes()).hexdigest()
+    if verify_file and not path.is_file(): return None,'Không tìm thấy file video đã duyệt.'
+    digest=hashlib.sha256(path.read_bytes()).hexdigest() if verify_file else video.get('video_sha256')
+    if not digest: return None,'Thiếu mã kiểm chứng file video.'
     if digest!=video.get('video_sha256'): return None,'File đã thay đổi so với video nhận từ Muse; cần kiểm tra lại.'
     if isinstance(hashtags,str):
         try: hashtags=json.loads(hashtags)

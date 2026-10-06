@@ -11,6 +11,9 @@ class JobResponse(BaseModel):
     profile_name: str
     profile_id: Optional[int] = None
     post_id: Optional[int] = None
+    scheduled_at: Optional[str] = None
+    schedule_state: Optional[str] = None
+    publish_sent_at: Optional[str] = None
     status: VideoStatus
     created_at: str
     updated_at: str

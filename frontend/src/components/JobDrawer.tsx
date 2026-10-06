@@ -2,6 +2,7 @@ import React from 'react';
 import { JobItem, VideoStatus } from '../api/types';
 import { StatusBadge } from './StatusBadge';
 import { useJobDetail } from '../api/hooks/useJobs';
+import { PublishScheduleControls } from './PublishScheduleControls';
 
 interface JobDrawerProps {
   job: JobItem | null;
@@ -84,6 +85,7 @@ export const JobDrawer: React.FC<JobDrawerProps> = ({
           </a>
         )}
 
+        <PublishScheduleControls job={activeJob}/>
         {/* System Logs */}
         <div className="flex flex-col gap-1.5 flex-1">
           <div className="flex items-center justify-between text-xs font-semibold text-on-surface">

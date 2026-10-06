@@ -1,7 +1,8 @@
-from typing import Optional
+from typing import Optional,Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 class PipelineSettings(BaseModel):
+    publish_mode: Literal['app','manual'] = 'app'
     auto_mode: bool = False
     max_concurrent: int = Field(2, ge=1, le=4)
     video_timeout_min: int = 15

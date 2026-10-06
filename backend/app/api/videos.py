@@ -1,4 +1,3 @@
-import asyncio
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from typing import Optional
 from backend.app.db import Repository, get_repo
@@ -47,16 +46,12 @@ async def approve_video(
         caption = payload.caption if payload else None
         hashtags = payload.hashtags if payload else None
         video, post = await repo.atomic_approve_video(id, caption=caption, hashtags=hashtags)
-        if post.get('publish_requested'):
-            from backend.app.services.publisher import dispatch_publish_once
-            cursor=await repo.conn.execute('PRAGMA database_list')
-            path=(await cursor.fetchone())[2]
-            asyncio.create_task(dispatch_publish_once(path))
         return {
             "success": True,
-            "message": "Đã duyệt video và kích hoạt worker đăng qua Muse." if post.get('publish_requested') else "Đã duyệt video. "+(post.get('error_message') or "Đang chờ đăng."),
+            "message": "Đã duyệt video và xếp lịch đăng theo giờ Việt Nam."+((' Chưa thể tự đăng: '+post['error_message']) if post.get('error_message') else ''),
             "video": video,
             "post_id": post["id"],
+            "scheduled_at": post.get('scheduled_at'),
         }
     except EntityNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
