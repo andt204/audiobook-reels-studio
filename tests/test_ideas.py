@@ -1,9 +1,14 @@
 import pytest
+from unittest.mock import AsyncMock
 
 SAMPLE_PROMPT = "Kịch bản {topic} với {message} theo {outline} câu kết {closing_line}, tránh {used_topics}, từ khóa {keywords}"
 
 @pytest.mark.asyncio
-async def test_ideas_api_full_lifecycle(async_client):
+async def test_ideas_api_full_lifecycle(async_client,monkeypatch):
+    from backend.app.api.ideas import gemini_client
+    monkeypatch.setattr(gemini_client,'generate_idea_summary',AsyncMock(return_value={
+        'chu_de':'Generated topic','thong_diep':'Generated message','dien_bien':['A','B','C','D'],
+        'cau_chot':'Generated closing','sach_tham_khao':'Book - Author'}))
     # 1. Tạo 1 profile trước
     prof_payload = {
         "name": "Kênh Tri Thức",

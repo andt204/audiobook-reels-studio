@@ -12,7 +12,7 @@ from backend.app.services.muse_types import MuseError
 def draft():
     return {'phan_doan':[{'animation':'Phấn trắng chuyển động','loi_thoai':text} for text in
         ['Nếu bạn mệt...','...hãy chậm lại.','Dừng lại thôi...','...để giữ bình yên.']],
-        'caption':'caption','hashtags':['#sachnoi']}
+        'caption':'caption','hashtags':['#sachnoi'],'hook_tagline':'VÌ SAO CÀNG CỐ, BẠN CÀNG MỆT?'}
 
 @pytest.mark.asyncio
 async def test_review_uses_original_source_and_accepts_equivalent_name(monkeypatch):

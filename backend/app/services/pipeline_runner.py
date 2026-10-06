@@ -5,7 +5,7 @@ from pathlib import Path
 from backend.app.config import VIDEOS_DIR,TELEGRAM_BOT_TOKEN,TELEGRAM_CHAT_ID
 from backend.app.db import get_db_repo,now_utc_iso
 from backend.app.services.gemini_client import gemini_client,GeminiUnavailable
-from backend.app.services.prompt_builder import PromptBuilder,BOOK_SOURCE_RULE,BOOK_REVIEW_RULE
+from backend.app.services.prompt_builder import PromptBuilder,BOOK_SOURCE_RULE,BOOK_REVIEW_RULE,HOOK_LAYOUT_RULE
 from backend.app.services.muse_types import MuseJob,MuseConfig,MuseError,MuseResult
 from backend.app.services.muse_result import safe_detail
 from backend.app.services.notifier import TelegramNotifier
@@ -60,7 +60,7 @@ async def _run_pipeline_step(repo,retry_only=False):
         if not await repo.claim_muse_job(video['id']): continue
         try:
             prompt=video.get('full_prompt_text')
-            if not prompt or not prompt.startswith('[Global Style & Audio-Visual Flow]') or BOOK_SOURCE_RULE not in prompt or BOOK_REVIEW_RULE not in prompt:
+            if not prompt or not prompt.startswith('[Global Style & Audio-Visual Flow]') or BOOK_SOURCE_RULE not in prompt or BOOK_REVIEW_RULE not in prompt or HOOK_LAYOUT_RULE not in prompt:
                 idea=await repo.get_idea(video['idea_id'])
                 profile=await repo.get_profile(video['profile_id'])
                 async def progress(message):

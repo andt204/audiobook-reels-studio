@@ -5,6 +5,7 @@ from typing import Dict, Any
 PROMPT_FORMAT = "[Global Style & Audio-Visual Flow]"
 BOOK_SOURCE_RULE = "- Quy tắc dẫn chứng sách:"
 BOOK_REVIEW_RULE = "- Tên sách tương đương:"
+HOOK_LAYOUT_RULE = "- Bố cục 2 tầng phụ đề (BẮT BUỘC):"
 
 class PromptBuilder:
     """Compose continuous narration with flexible visual timing."""
@@ -43,11 +44,17 @@ class PromptBuilder:
         background=config.get('boi_canh') or config.get('fixed_background') or 'Mặt bảng đen mờ vân xước tự nhiên, bụi phấn li ti bay nhẹ, gam tối tương phản cao (High Contrast).'
         topic=config.get('chu_de_co_dinh') or config.get('fixed_topic','')
         tone=config.get('giong_van') or 'ấm áp, chân thành, gần gũi'
+        hook=' '.join(str(prompt_data.get('hook_tagline') or '').split()).upper()
+        layout=f'''{HOOK_LAYOUT_RULE}
+  1. Curiosity Hook Tagline cố định: "{hook}". Ghim cùng một câu từ giây 00 đến hết video, kể cả chuyển cảnh, khoảng lặng và fade-out; không đọc câu hook thành tiếng. Sans-serif IN HOA đậm, màu vàng phấn nhạt viền đen hoặc nền mờ nhẹ, tối đa 2 dòng. Đặt ở mép dưới trong vùng an toàn, cách đáy khoảng 15–20% chiều cao để tránh thanh tiến trình/caption/nút Reels; chừa lề hai bên, không cắt chữ.
+  2. Dynamic Voiceover Subtitles: Montserrat đậm trắng viền đen, hiện theo cụm từ đồng bộ lời đọc ở Center-Lower phía trên hook. Hai vùng không chồng lên nhau hoặc che mặt nhân vật; nhãn sách–tác giả ở góc bảng riêng.
+- Câu hook là lớp chữ biên tập riêng, không phải tên lưu trữ video hay Video ID. Dựng chữ bằng lớp text chính xác tiếng Việt; không nhờ nét vẽ AI tạo chữ. Không thêm tiền tố "CHỦ ĐỀ:".''' if hook else ''
         parts=[f"""{PROMPT_FORMAT}
 - Thể loại: Minimalist Chalkboard Line-Art Animation, khung hình dọc 9:16.
 - Chủ đề xuyên suốt: {topic}
 - Bối cảnh xuyên suốt: {background}
 - Phong cách vẽ & Phụ đề: Phác thảo phấn trắng nét vẽ tay (white chalk line-art), nhân vật tối giản ẩn mặt (faceless), phủ hạt phim nhẹ (film grain). Phụ đề Montserrat in đậm chữ trắng viền đen xuất hiện mượt theo cụm từ, đúng chính tả tiếng Việt và đồng bộ lời đọc.
+{layout}
 - Quy tắc dựng & Lồng tiếng: Luồng thoại chảy liền mạch (Continuous Stream of Consciousness), không ngắt cơ học theo từng cảnh. Câu thoại vắt ngang các điểm chuyển cảnh; một giọng đọc nhất quán, {tone}, như đang tâm sự với một người thật. Thở nhẹ, nhấn từ khóa và đổi tốc độ theo cảm xúc; không giọng đều đều, không cường điệu, không tăng tốc để nhồi lời.
 {BOOK_SOURCE_RULE} Nguồn đã duyệt: {source or 'Chưa có nguồn sách; không tự đặt tên sách hay tác giả'}. Mở bằng nỗi đau, không đọc tên sách ngay câu đầu. Nhắc tên sách và tác giả một lần ở cuối cảnh 1 hoặc đầu cảnh 2, như một chỗ dựa cho câu chuyện. Đồng thời hiện hình cuốn sách phác thảo và tên sách – tác giả bằng nét phấn ở góc bảng, chính xác theo nguồn, không che phụ đề. Diễn giải ý tưởng, không trình bày như trích dẫn nguyên văn hay khẳng định đã nghiên cứu nếu chưa có dẫn chứng. Giữ câu dẫn ngắn, không quảng cáo hay đọc báo cáo.
 {BOOK_REVIEW_RULE} Giữ cách dẫn nguồn trong lời thoại đã cho; cho phép tên dịch hoặc tên gọi tương đương cùng một cuốn sách. Không tự thay sách hay tác giả, không bắt buộc đọc tên theo đúng từng ký tự của nhãn nguồn.
@@ -65,6 +72,7 @@ class PromptBuilder:
                 pause=f"\n  (Thoại kết thúc trước giây {stop:g}; dành {silence:g} giây cuối cảnh " + ('im lặng hoàn toàn.' if i==1 else 'để hình ảnh tiếp tục, không thêm lời; cảnh cuối tối dần.') + ')'
             parts.append(f"""Phân đoạn {i+1} ({scene['time_range']}): {scene['title']}
 - Thời lượng: {scene['duration_s']:g} giây.
+- Phụ đề hook cố định: "{hook}" (giữ nguyên vị trí và nội dung đến hết cảnh; không đọc thành tiếng).
 - Hình ảnh: {scene['animation']}
 - Kịch bản lồng tiếng & Phụ đề ({scene.get('voice_label') or labels[i]}):
   "{scene['loi_thoai']}"
@@ -84,6 +92,7 @@ class PromptBuilder:
 Ghi nhớ hai nhãn này gắn với đúng video đầu ra trong chat này; không đổi tên, không gắn với video cũ.
 Tuyệt đối không đưa Video ID hoặc tên video vào hình ảnh, phụ đề, lời đọc, tiêu đề mở đầu hoặc màn hình kết thúc. Không đọc thành tiếng nhãn lưu trữ.
 Quy định này không áp dụng cho tên sách và tác giả: vẫn dẫn nguồn tự nhiên theo kịch bản.
+Quy định này không cấm câu hook_tagline biên tập đã chỉ định: vẫn hiển thị hook xuyên suốt video, nhưng không dùng ID hoặc tên lưu trữ làm hook.
 Sau khi dựng xong, trả thêm nhãn video_id và video_name bằng văn bản riêng bên ngoài video để xác nhận đã lưu. Nếu có mã nội bộ khác, ghi kèm mã đó. Chưa đăng cho đến khi nhận yêu cầu đăng sau khi duyệt."""
 
     @staticmethod
