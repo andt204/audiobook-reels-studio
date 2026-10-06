@@ -8,6 +8,8 @@ def test_same_hook_in_all_scenes_and_separate_from_private_labels():
     assert HOOK_LAYOUT_RULE in prompt
     assert prompt.count(hook.upper())==5
     assert 'Center-Lower' in prompt and '15–20%' in prompt
+    assert 'Top Header' in prompt and 'cách mép trên' in prompt
+    assert 'mép dưới' not in prompt
     assert 'không đọc câu hook thành tiếng' in prompt
     assert 'khoảng lặng và fade-out' in prompt
     assert all(scene['loi_thoai']=='Lời thoại ngắn.' for scene in data['phan_doan'])

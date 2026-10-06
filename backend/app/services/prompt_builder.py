@@ -5,7 +5,7 @@ from typing import Dict, Any
 PROMPT_FORMAT = "[Global Style & Audio-Visual Flow]"
 BOOK_SOURCE_RULE = "- Quy tắc dẫn chứng sách:"
 BOOK_REVIEW_RULE = "- Tên sách tương đương:"
-HOOK_LAYOUT_RULE = "- Bố cục 2 tầng phụ đề (BẮT BUỘC):"
+HOOK_LAYOUT_RULE = "- Bố cục 2 tầng phụ đề (BẮT BUỘC — Top Header):"
 
 class PromptBuilder:
     """Compose continuous narration with flexible visual timing."""
@@ -46,8 +46,8 @@ class PromptBuilder:
         tone=config.get('giong_van') or 'ấm áp, chân thành, gần gũi'
         hook=' '.join(str(prompt_data.get('hook_tagline') or '').split()).upper()
         layout=f'''{HOOK_LAYOUT_RULE}
-  1. Curiosity Hook Tagline cố định: "{hook}". Ghim cùng một câu từ giây 00 đến hết video, kể cả chuyển cảnh, khoảng lặng và fade-out; không đọc câu hook thành tiếng. Sans-serif IN HOA đậm, màu vàng phấn nhạt viền đen hoặc nền mờ nhẹ, tối đa 2 dòng. Đặt ở mép dưới trong vùng an toàn, cách đáy khoảng 15–20% chiều cao để tránh thanh tiến trình/caption/nút Reels; chừa lề hai bên, không cắt chữ.
-  2. Dynamic Voiceover Subtitles: Montserrat đậm trắng viền đen, hiện theo cụm từ đồng bộ lời đọc ở Center-Lower phía trên hook. Hai vùng không chồng lên nhau hoặc che mặt nhân vật; nhãn sách–tác giả ở góc bảng riêng.
+  1. Curiosity Hook Tagline cố định: "{hook}". Ghim cùng một câu từ giây 00 đến hết video, kể cả chuyển cảnh, khoảng lặng và fade-out; không đọc câu hook thành tiếng. Sans-serif IN HOA đậm, màu vàng phấn nhạt viền đen hoặc nền mờ nhẹ, tối đa 2 dòng. Đặt ở góc trên cùng màn hình (Top Header), cách mép trên khoảng 15–20% chiều cao khung hình trong vùng an toàn; chừa lề hai bên, không cắt chữ.
+  2. Dynamic Voiceover Subtitles: Montserrat đậm trắng viền đen, hiện theo cụm từ đồng bộ lời đọc ở Center-Lower phía dưới hook. Hai vùng không chồng lên nhau hoặc che mặt nhân vật; nhãn sách–tác giả ở góc bảng riêng, không chồng lên Top Header.
 - Câu hook là lớp chữ biên tập riêng, không phải tên lưu trữ video hay Video ID. Dựng chữ bằng lớp text chính xác tiếng Việt; không nhờ nét vẽ AI tạo chữ. Không thêm tiền tố "CHỦ ĐỀ:".''' if hook else ''
         parts=[f"""{PROMPT_FORMAT}
 - Thể loại: Minimalist Chalkboard Line-Art Animation, khung hình dọc 9:16.
