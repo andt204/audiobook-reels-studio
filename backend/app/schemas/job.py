@@ -19,6 +19,7 @@ class JobResponse(BaseModel):
     retry_at: Optional[str] = None
 
 class JobDetailResponse(JobResponse):
+    platform_post_url: Optional[str] = None
     logs: List[str] = []
     screenshot_url: Optional[str] = None
     error_code: Optional[str] = None

@@ -116,6 +116,7 @@ export interface JobItem {
   updated_at: string;
   logs?: string[];
   screenshot_url?: string;
+  platform_post_url?: string;
   error_code?: string;
   error_description?: string;
   retry_at?: string | null;

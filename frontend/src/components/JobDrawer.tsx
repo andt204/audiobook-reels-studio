@@ -78,6 +78,12 @@ export const JobDrawer: React.FC<JobDrawerProps> = ({
           </div>
         )}
 
+        {activeJob.platform_post_url && (
+          <a href={activeJob.platform_post_url} target="_blank" rel="noopener noreferrer" className="text-sm text-primary underline">
+            Mở bài Reels để kiểm tra trên Facebook
+          </a>
+        )}
+
         {/* System Logs */}
         <div className="flex flex-col gap-1.5 flex-1">
           <div className="flex items-center justify-between text-xs font-semibold text-on-surface">

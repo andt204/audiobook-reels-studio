@@ -7,6 +7,37 @@ from backend.app.services.muse_publish import send_publish_request
 
 logger=logging.getLogger(__name__)
 _lock=asyncio.Lock()
+_recovery_attempts={}
+
+
+async def recover_publish_once(db_path=None):
+    """Read pending results only. This path cannot submit a publishing prompt."""
+    if _lock.locked(): return
+    async with _lock:
+        args=[db_path] if db_path is not None else []
+        async with get_db_repo(*args) as repo:
+            cursor=await repo.conn.execute("SELECT * FROM posts WHERE status='dang_chua_ro' AND publish_sent_at IS NOT NULL AND publish_payload IS NOT NULL AND platform_post_url IS NULL ORDER BY id")
+            rows=await cursor.fetchall()
+        now=asyncio.get_running_loop().time()
+        for row in rows:
+            post=dict(row);key=(str(db_path),post['id'])
+            count,last=_recovery_attempts.get(key,(0,0))
+            if count>=3 or (count and now-last<180): continue
+            _recovery_attempts[key]=(count+1,now)
+            async def event(kind,message):
+                async with get_db_repo(*args) as repo:
+                    await repo.log_event(kind,'info',f"Video #{post['video_id']}: {message}",ref_type='post',ref_id=post['id'])
+            async def forbid_send():
+                raise RuntimeError('Recovery must never submit a prompt')
+            try:
+                result=await send_publish_request(json.loads(post['publish_payload']),event,forbid_send,recover_only=True)
+                async with get_db_repo(*args) as repo:
+                    await repo.conn.execute("UPDATE posts SET platform_post_url=COALESCE(?,platform_post_url),publish_reply=?,error_message=?,updated_at=? WHERE id=? AND status='dang_chua_ro'",(result.get('url'),result.get('reply',''),result['detail'],now_utc_iso(),post['id']))
+                    await repo.log_event('publish.recovered','info',f"Video #{post['video_id']}: {result['detail']}",ref_type='post',ref_id=post['id'])
+            except asyncio.CancelledError: raise
+            except Exception:
+                logger.warning('Could not read pending publishing result for post %s',post['id'])
+            return
 
 
 async def dispatch_publish_once(db_path=None):
@@ -55,7 +86,9 @@ async def publisher_loop():
         # Never resend an interrupted request whose journal indicates possible submission.
         await repo.conn.execute("UPDATE posts SET status=CASE WHEN publish_sent_at IS NULL THEN 'cho_dang' ELSE 'dang_chua_ro' END,error_message='Worker đăng bị gián đoạn; cần kiểm tra nếu yêu cầu đã gửi.',updated_at=? WHERE status='dang_dang'",(now_utc_iso(),))
     while True:
-        try: await dispatch_publish_once()
+        try:
+            await dispatch_publish_once()
+            await recover_publish_once()
         except asyncio.CancelledError: raise
         except Exception: logger.exception('Publisher dispatcher failed')
         await asyncio.sleep(5)

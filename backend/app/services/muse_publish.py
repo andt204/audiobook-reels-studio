@@ -46,7 +46,28 @@ async def wait_approved_history(page,payload,timeout=90,settle_s=2,poll_s=.5):
         f'ID: {"có" if has_id else "chưa thấy"}, tên: {"có" if has_name else "chưa thấy"}. Chưa gửi yêu cầu đăng.')
 
 
-async def send_publish_request(payload,on_event,before_send):
+async def wait_publish_json(page,payload,baseline=0,timeout=900,settle_s=3,poll_s=2):
+    loop=asyncio.get_running_loop();deadline=loop.time()+timeout
+    previous=None;stable=None;reply=''
+    while loop.time()<deadline:
+        await check_chat(page,payload['chat_url'])
+        try: current=await snapshot(page)
+        except MuseError as error:
+            if error.error_type!='giao_dien_doi': raise
+            await asyncio.sleep(poll_s)
+            continue
+        reply='\n'.join(current['texts'][baseline:])
+        result=extract_result(reply,payload)
+        # Progress prose and completed tool widgets are not the final response.
+        if result and not current['busy']:
+            if reply!=previous: previous=reply;stable=loop.time()
+            elif loop.time()-stable>=settle_s: return result,reply
+        else: previous=stable=None
+        await asyncio.sleep(poll_s)
+    return None,reply
+
+
+async def send_publish_request(payload,on_event,before_send,recover_only=False):
     caller=asyncio.get_running_loop()
     async def forward(callback,*args):
         if sys.platform=='win32':
@@ -71,6 +92,10 @@ async def send_publish_request(payload,on_event,before_send):
                 await wait_connection(page)
                 await check_chat(page,payload['chat_url'])
                 await forward(on_event,'publish.history','Đang chờ lịch sử chat tải đủ để đối chiếu video, ID và tên đã duyệt.')
+                if recover_only:
+                    result,reply=await wait_publish_json(page,payload,timeout=120)
+                    return {'status':'dang_chua_ro','url':result['post_url'] if result else None,'reply':reply,
+                            'detail':'Đã nhận JSON và link bài đăng từ Muse; cần xác nhận Facebook.' if result else 'Chưa nhận JSON kết quả; không gửi lại yêu cầu đăng.'}
                 initial=await wait_approved_history(page,payload)
                 await forward(on_event,'publish.verified','Đã đối chiếu đúng tin nhắn video và nhãn đã duyệt trong chat gốc.')
                 digest=await asyncio.to_thread(lambda:hashlib.sha256(Path(payload['file_path']).read_bytes()).hexdigest())
@@ -83,17 +108,8 @@ async def send_publish_request(payload,on_event,before_send):
                 else: await page.locator(SEL.input).press('Enter')
                 await wait_send_confirmation(page,prompt)
                 await forward(on_event,'publish.sent','Đã gửi yêu cầu đăng theo ID và tên video; đang chờ bằng chứng bài đăng.')
-                baseline=len(initial['texts']);deadline=asyncio.get_running_loop().time()+300
-                previous=None;stable=None;reply=''
-                while asyncio.get_running_loop().time()<deadline:
-                    await check_chat(page,payload['chat_url'])
-                    current=await snapshot(page)
-                    reply='\n'.join(current['texts'][baseline:])
-                    if reply and not current['busy']:
-                        if reply!=previous: previous=reply;stable=asyncio.get_running_loop().time()
-                        elif stable and asyncio.get_running_loop().time()-stable>=10:
-                            result=extract_result(reply,payload)
-                            if not result: return {'status':'dang_chua_ro','reply':reply,'detail':'Muse chưa trả bằng chứng bài đăng khớp ID, tên và trang đích.'}
+                result,reply=await wait_publish_json(page,payload,baseline=len(initial['texts']))
+                if result:
                             # A response from Muse alone is insufficient proof of publication.
                             verify=await context.new_page()
                             verified=False
@@ -110,7 +126,6 @@ async def send_publish_request(payload,on_event,before_send):
                             except Exception: verified=False
                             return {'status':'da_dang' if verified else 'dang_chua_ro','url':result['post_url'],
                                 'reply':reply,'detail':'' if verified else 'Muse trả link bài đăng; chưa đọc đủ bằng chứng từ Facebook. Cần xác nhận thủ công.'}
-                    await asyncio.sleep(2)
                 return {'status':'dang_chua_ro','reply':reply,'detail':'Hết giờ sau khi gửi yêu cầu đăng; không tự gửi lại.'}
             finally: await browser.close()
     if sys.platform=='win32':

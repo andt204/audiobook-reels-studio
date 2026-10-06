@@ -34,3 +34,27 @@ async def test_never_accepts_empty_wrong_or_ambiguous_history(monkeypatch,state)
     monkeypatch.setattr(muse_publish,'check_chat',AsyncMock())
     with pytest.raises(MuseError,match='Chưa gửi yêu cầu đăng'):
         await muse_publish.wait_approved_history(None,PAYLOAD,timeout=.015,settle_s=.002,poll_s=.001)
+
+
+@pytest.mark.asyncio
+async def test_progress_message_does_not_end_json_wait(monkeypatch):
+    import json
+    from backend.app.services.publish_identity import extract_result
+    payload={**PAYLOAD,'publish_request_id':'publish-17','page':'Sách Nói - Bạn Nghe'}
+    result={**payload,'status':'published','post_id':'12345','post_url':'https://www.facebook.com/reel/12345'}
+    states=[{'texts':['Mình đã bắt đầu đăng'], 'videos':[],'busy':False}]*8
+    final={'texts':['Mình đã bắt đầu đăng',json.dumps(result)],'videos':[],'busy':False}
+    async def read(page): return states.pop(0) if states else final
+    monkeypatch.setattr(muse_publish,'snapshot',read)
+    monkeypatch.setattr(muse_publish,'check_chat',AsyncMock())
+    found,reply=await muse_publish.wait_publish_json(None,payload,timeout=.2,settle_s=.002,poll_s=.001)
+    assert found==result and extract_result(reply,payload)==result
+
+
+@pytest.mark.asyncio
+async def test_wrong_json_times_out_without_success(monkeypatch):
+    payload={**PAYLOAD,'publish_request_id':'publish-17','page':'Sách Nói - Bạn Nghe'}
+    monkeypatch.setattr(muse_publish,'snapshot',AsyncMock(return_value={'texts':['{"status":"published","video_id":"wrong"}'],'videos':[],'busy':False}))
+    monkeypatch.setattr(muse_publish,'check_chat',AsyncMock())
+    result,_=await muse_publish.wait_publish_json(None,payload,timeout=.015,settle_s=.002,poll_s=.001)
+    assert result is None
