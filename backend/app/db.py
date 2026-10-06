@@ -240,7 +240,8 @@ async def init_db(db_path: Path | str = DB_PATH) -> None:
         new_columns = {'muse_reply_text':'TEXT', 'muse_chat_url':'TEXT',
                        'chat_url':'TEXT', 'warnings_json':"TEXT DEFAULT '[]'",
                        'width':'INTEGER', 'height':'INTEGER', 'source_video_url':'TEXT',
-                       'gemini_retry_at':'TEXT', 'gemini_retry_count':'INTEGER DEFAULT 0'}
+                       'gemini_retry_at':'TEXT', 'gemini_retry_count':'INTEGER DEFAULT 0',
+                       'gemini_draft_json':'TEXT'}
         for name, declaration in new_columns.items():
             if name not in names:
                 await conn.execute(f'ALTER TABLE videos ADD COLUMN {name} {declaration}')
@@ -789,7 +790,7 @@ class Repository:
         allowed = {
             "status", "phan_doan", "caption", "hashtags", "path_video",
             "duration_sec", "resolution", "fps", "file_size_bytes",
-            "review_note", "full_prompt_text", "started_at", "finished_at",
+            "review_note", "full_prompt_text", "gemini_draft_json", "started_at", "finished_at",
             "error_type", "error_message", "muse_reply_text", "muse_chat_url"
         }
         filtered = {k: v for k, v in updates.items() if k in allowed}

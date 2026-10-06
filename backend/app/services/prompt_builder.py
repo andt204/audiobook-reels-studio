@@ -4,6 +4,7 @@ from typing import Dict, Any
 
 PROMPT_FORMAT = "[Global Style & Audio-Visual Flow]"
 BOOK_SOURCE_RULE = "- Quy tắc dẫn chứng sách:"
+BOOK_REVIEW_RULE = "- Tên sách tương đương:"
 
 class PromptBuilder:
     """Compose continuous narration with flexible visual timing."""
@@ -39,15 +40,6 @@ class PromptBuilder:
     def build_muse_prompt(prompt_data: Dict[str, Any], config: Dict[str, Any]) -> str:
         scenes=PromptBuilder.normalize_scenes(prompt_data)
         source=str(prompt_data.get('sach_tham_khao') or '').strip()
-        if source:
-            title, separator, author=source.rpartition(' - ')
-            names=[title.strip(),author.strip()] if separator else [source]
-            opening=' '.join(scene['loi_thoai'] for scene in scenes[:2]).casefold()
-            if any(name.casefold() not in opening for name in names):
-                raise ValueError('Tên sách và tác giả phải có trong lời thoại cảnh 1 hoặc 2.')
-            visual=' '.join(scene['animation'] for scene in scenes[:2]).casefold()
-            if any(name.casefold() not in visual for name in names):
-                raise ValueError('Tên sách và tác giả phải có trong hình ảnh cảnh 1 hoặc 2.')
         background=config.get('boi_canh') or config.get('fixed_background') or 'Mặt bảng đen mờ vân xước tự nhiên, bụi phấn li ti bay nhẹ, gam tối tương phản cao (High Contrast).'
         topic=config.get('chu_de_co_dinh') or config.get('fixed_topic','')
         tone=config.get('giong_van') or 'ấm áp, chân thành, gần gũi'
@@ -58,6 +50,7 @@ class PromptBuilder:
 - Phong cách vẽ & Phụ đề: Phác thảo phấn trắng nét vẽ tay (white chalk line-art), nhân vật tối giản ẩn mặt (faceless), phủ hạt phim nhẹ (film grain). Phụ đề Montserrat in đậm chữ trắng viền đen xuất hiện mượt theo cụm từ, đúng chính tả tiếng Việt và đồng bộ lời đọc.
 - Quy tắc dựng & Lồng tiếng: Luồng thoại chảy liền mạch (Continuous Stream of Consciousness), không ngắt cơ học theo từng cảnh. Câu thoại vắt ngang các điểm chuyển cảnh; một giọng đọc nhất quán, {tone}, như đang tâm sự với một người thật. Thở nhẹ, nhấn từ khóa và đổi tốc độ theo cảm xúc; không giọng đều đều, không cường điệu, không tăng tốc để nhồi lời.
 {BOOK_SOURCE_RULE} Nguồn đã duyệt: {source or 'Chưa có nguồn sách; không tự đặt tên sách hay tác giả'}. Mở bằng nỗi đau, không đọc tên sách ngay câu đầu. Nhắc tên sách và tác giả một lần ở cuối cảnh 1 hoặc đầu cảnh 2, như một chỗ dựa cho câu chuyện. Đồng thời hiện hình cuốn sách phác thảo và tên sách – tác giả bằng nét phấn ở góc bảng, chính xác theo nguồn, không che phụ đề. Diễn giải ý tưởng, không trình bày như trích dẫn nguyên văn hay khẳng định đã nghiên cứu nếu chưa có dẫn chứng. Giữ câu dẫn ngắn, không quảng cáo hay đọc báo cáo.
+{BOOK_REVIEW_RULE} Giữ cách dẫn nguồn trong lời thoại đã cho; cho phép tên dịch hoặc tên gọi tương đương cùng một cuốn sách. Không tự thay sách hay tác giả, không bắt buộc đọc tên theo đúng từng ký tự của nhãn nguồn.
 - Ngắt nhịp: Dấu ba chấm là khoảng ngừng tự nhiên hoặc nối ý, không đọc tên dấu câu. Chỉ đọc phần lời thoại trong ngoặc kép; không đọc tiêu đề hay chỉ dẫn dựng. Khoảng lặng dành cho hình ảnh tự kể chuyện, không chèn lời mới.
 - Nhạc nền: Piano nhẹ, thấp hơn lời thoại, chuyển nhịp mượt; tại khoảng im lặng hoàn toàn thì tắt cả lời và nhạc. Giữ giọng và không khí nhất quán xuyên suốt.
 - Tổng thời lượng dự kiến: {scenes[-1]['end_s']:g} giây. Ưu tiên lời đọc tự nhiên và đúng khoảng lặng.

@@ -214,6 +214,43 @@ Trả về DUY NHẤT JSON thuần:
             return data
         return await self._generate_json(prompt_text,0.6,validate,max_retries,on_retry)
 
+    async def review_full_prompt(self, draft, summary, profile, max_retries=5, on_retry=None):
+        """One semantic review stage; transport retries reuse the same draft."""
+        if not self.api_key:
+            raise ValueError('Chưa cấu hình GEMINI_API_KEY')
+        source=str(summary.get('sach_tham_khao') or '').strip()
+        review_input=json.dumps({'nguon_sach_goc':source,
+            'y_tuong_da_duyet':summary,'giong_van':profile.get('giong_van',''),
+            'kich_ban_nhap':draft},ensure_ascii=False)
+        instructions="""Bạn là biên tập viên review kịch bản Reels, đánh giá nội dung theo ngữ nghĩa.
+Review và sửa trực tiếp kịch bản nháp sau đây trong MỘT phản hồi, không yêu cầu một lượt viết lại riêng.
+- Giữ thông điệp, đúng sách và tác giả theo nguon_sach_goc. Chấp nhận tên dịch tiếng Việt, tên rút gọn rõ nghĩa, cách viết/phát âm tương đương nếu chắc chắn là cùng sách/tác giả. Không đối chiếu từng ký tự. Khi không chắc tên tương đương, sửa thành tên từ nguồn gốc thay vì tự đoán.
+- Mở bằng nỗi đau, nhắc tên sách và tác giả tự nhiên cuối cảnh 1 hoặc đầu cảnh 2, cùng hình cuốn sách nét phấn và nhãn nguồn ở góc bảng. Nếu thiếu, thêm hoặc viết lại ngắn gọn; không chuyển sang sách khác. Nếu nguồn trống, không tự thêm nguồn.
+- Kiểm tra cả nhịp kể, ngữ điệu, tính chân thật, độ khớp lời thoại và hình ảnh. Diễn giải ý sách, không bịa trích dẫn nguyên văn, nghiên cứu hoặc lời tác giả chưa có dẫn chứng.
+- Giữ đúng 4 cảnh chalkboard 9:16, tổng 16–26 giây, ưu tiên khoảng 16 giây, câu nối mượt; 1 giây lặng cuối cảnh 2, 1.5 giây hình ảnh cuối cảnh 4. Rút gọn lời để đọc tự nhiên, tối đa 4.5 đơn vị tách bởi khoảng trắng/giây có thoại. Không thay chỉ dẫn hình ảnh bằng nhận xét review.
+Trả DUY NHẤT JSON gồm approved (boolean), review_notes (danh sách nhận xét ngắn), prompt_data (toàn bộ kịch bản đã sửa, gồm phan_doan, caption, hashtags).
+Trong phan_doan mỗi cảnh có title, duration_s, animation, loi_thoai, voice_label, voice_direction, silence_tail_s.
+approved=true khi bản đã sửa đáp ứng yêu cầu. Chỉ approved=false khi không thể sửa do thiếu nguồn thiết yếu hoặc mâu thuẫn không thể giải quyết; giải thích trong review_notes.
+Dữ liệu để review:
+"""+review_input
+        def validate_review(response):
+            if not isinstance(response,dict) or not isinstance(response.get('approved'),bool):
+                raise ValueError('Phản hồi review thiếu approved dạng boolean.')
+            notes=response.get('review_notes',[])
+            if not isinstance(notes,list) or any(not isinstance(note,str) for note in notes):
+                raise ValueError('review_notes phải là danh sách văn bản.')
+            if not response['approved']:
+                raise RuntimeError('Gemini review chưa duyệt kịch bản: '+'; '.join(notes))
+            result=response.get('prompt_data')
+            if not isinstance(result,dict): raise ValueError('Review thiếu kịch bản đã sửa.')
+            from backend.app.services.prompt_builder import PromptBuilder
+            result['phan_doan']=PromptBuilder.normalize_scenes(result)
+            result['sach_tham_khao']=source
+            result['gemini_review_notes']=notes
+            PromptBuilder.build_muse_prompt(result,profile)
+            return result
+        return await self._generate_json(instructions,0.2,validate_review,max_retries,on_retry)
+
     async def _generate_json(self, text, temperature, validate, max_retries=5, on_retry=None):
         last_error='Gemini chưa trả nội dung.'
         transient=False
@@ -253,7 +290,7 @@ Trả về DUY NHẤT JSON thuần:
                     try:
                         data=json.loads(response.json()['candidates'][0]['content']['parts'][0]['text'])
                         result=validate(data)
-                        if on_retry: await on_retry(f'Gemini đã sinh prompt bằng {model}.')
+                        if on_retry: await on_retry(f'Gemini đã trả nội dung bằng {model}.')
                         return result
                     except (ValueError,KeyError,IndexError,TypeError) as error:
                         invalid_content=True

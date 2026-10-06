@@ -40,6 +40,13 @@ def test_book_source_is_in_voice_and_visual_before_scene_three():
     assert 'Nguồn đã duyệt: Essentialism - Greg McKeown' in prompt
     assert 'không trình bày như trích dẫn nguyên văn' in prompt
     value['phan_doan'][1]['animation']='Cuốn sách trống'
-    with pytest.raises(ValueError,match='hình ảnh'): PromptBuilder.build_muse_prompt(value,{})
+    PromptBuilder.build_muse_prompt(value,{})  # Semantic source checks belong to Gemini review.
     value['phan_doan'][1]['loi_thoai']='Hãy chọn điều cần thiết.'
-    with pytest.raises(ValueError,match='lời thoại'): PromptBuilder.build_muse_prompt(value,{})
+    PromptBuilder.build_muse_prompt(value,{})
+
+
+def test_translated_book_name_is_not_rejected_by_string_matching():
+    value=data();value['sach_tham_khao']='Essentialism - Greg McKeown'
+    value['phan_doan'][1]['loi_thoai']='Trong Chủ nghĩa tối giản, Greg McKeown gợi nhắc: hãy chậm lại.'
+    prompt=PromptBuilder.build_muse_prompt(value,{})
+    assert 'Chủ nghĩa tối giản' in prompt and 'Tên sách tương đương:' in prompt

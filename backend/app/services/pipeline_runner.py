@@ -5,7 +5,7 @@ from pathlib import Path
 from backend.app.config import VIDEOS_DIR,TELEGRAM_BOT_TOKEN,TELEGRAM_CHAT_ID
 from backend.app.db import get_db_repo,now_utc_iso
 from backend.app.services.gemini_client import gemini_client,GeminiUnavailable
-from backend.app.services.prompt_builder import PromptBuilder,BOOK_SOURCE_RULE
+from backend.app.services.prompt_builder import PromptBuilder,BOOK_SOURCE_RULE,BOOK_REVIEW_RULE
 from backend.app.services.muse_types import MuseJob,MuseConfig,MuseError,MuseResult
 from backend.app.services.muse_result import safe_detail
 from backend.app.services.notifier import TelegramNotifier
@@ -60,18 +60,31 @@ async def _run_pipeline_step(repo,retry_only=False):
         if not await repo.claim_muse_job(video['id']): continue
         try:
             prompt=video.get('full_prompt_text')
-            if not prompt or not prompt.startswith('[Global Style & Audio-Visual Flow]') or BOOK_SOURCE_RULE not in prompt:
+            if not prompt or not prompt.startswith('[Global Style & Audio-Visual Flow]') or BOOK_SOURCE_RULE not in prompt or BOOK_REVIEW_RULE not in prompt:
                 idea=await repo.get_idea(video['idea_id'])
                 profile=await repo.get_profile(video['profile_id'])
                 async def progress(message):
                     await event(video['id'],'gemini.retry','info',message)
                     await repo.conn.execute("UPDATE videos SET error_message=?,updated_at=? WHERE id=? AND status='dang_tao'",(message,now_utc_iso(),video['id']))
-                data=await gemini_client.generate_full_prompt(summary=idea,profile=profile,reject_note=video.get('review_note'),on_retry=progress)
+                draft=video.get('gemini_draft_json')
+                if draft:
+                    data=json.loads(draft)
+                elif prompt and prompt.startswith('[Global Style & Audio-Visual Flow]') and BOOK_SOURCE_RULE in prompt:
+                    scenes=video.get('phan_doan',[])
+                    data={'phan_doan':json.loads(scenes) if isinstance(scenes,str) else scenes,
+                          'caption':video.get('caption',''),'hashtags':video.get('hashtags',[]),
+                          'sach_tham_khao':idea.get('sach_tham_khao','')}
+                else:
+                    data=await gemini_client.generate_full_prompt(summary=idea,profile=profile,reject_note=video.get('review_note'),on_retry=progress)
+                await repo.update_video(video['id'],{'gemini_draft_json':json.dumps(data,ensure_ascii=False)})
+                await progress('Đang gọi Gemini review cách dẫn nguồn, nhịp kể và sửa kịch bản nếu cần.')
+                data=await gemini_client.review_full_prompt(data,idea,profile,on_retry=progress)
+                await event(video['id'],'gemini.reviewed','info','Gemini đã review và trả kịch bản hoàn chỉnh.')
                 prompt=PromptBuilder.build_muse_prompt(data,profile)
                 hashtags=data.get('hashtags',[])
                 if isinstance(hashtags,str): hashtags=[tag for tag in hashtags.split() if tag.startswith('#')]
                 await repo.update_video(video['id'],{'full_prompt_text':prompt,'phan_doan':json.dumps(data.get('phan_doan',[])),
-                    'caption':data.get('caption',''),'hashtags':json.dumps(hashtags)})
+                    'caption':data.get('caption',''),'hashtags':json.dumps(hashtags),'gemini_draft_json':None})
             await repo.conn.execute('UPDATE videos SET error_message=NULL,gemini_retry_at=NULL,gemini_retry_count=0 WHERE id=?',(video['id'],))
             jobs.append(MuseJob(video['id'],prompt,VIDEOS_DIR/f"{video['id']}.mp4"))
         except GeminiUnavailable as error:

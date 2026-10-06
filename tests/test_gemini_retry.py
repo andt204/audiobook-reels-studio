@@ -60,11 +60,11 @@ async def test_pipeline_defers_overload_without_launching_muse(repo,monkeypatch)
 async def test_cached_prompt_skips_gemini(repo,monkeypatch):
     from backend.app.services import pipeline_runner
     from backend.app.services.muse_worker import muse_worker
-    from backend.app.services.prompt_builder import BOOK_SOURCE_RULE
+    from backend.app.services.prompt_builder import BOOK_SOURCE_RULE,BOOK_REVIEW_RULE
     profile=await repo.create_profile({'name':'cache','prompt_mau':'{topic} {message} {outline} {closing_line} {used_topics} {keywords}'})
     idea=await repo.create_idea({'profile_id':profile['id'],'chu_de':'topic','thong_diep':'message'})
     _,video=await repo.atomic_approve_idea(idea['id'])
-    prompt='[Global Style & Audio-Visual Flow]\n'+BOOK_SOURCE_RULE
+    prompt='[Global Style & Audio-Visual Flow]\n'+BOOK_SOURCE_RULE+'\n'+BOOK_REVIEW_RULE
     await repo.update_video(video['id'],{'full_prompt_text':prompt})
     generation=AsyncMock();worker=AsyncMock(return_value=[])
     monkeypatch.setattr(pipeline_runner.gemini_client,'generate_full_prompt',generation)
