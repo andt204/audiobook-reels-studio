@@ -158,7 +158,7 @@ async def test_atomic_approve_video_and_post(repo):
     )
     assert updated_video["status"] == "da_duyet"
     assert post["status"] == "cho_dang"
-    assert post["idempotency_key"].startswith(f"post-vid-{video_id}-")
+    assert post["idempotency_key"] == f"publish-legacy-{video_id}"
 
 @pytest.mark.asyncio
 async def test_confirm_post_status(repo):

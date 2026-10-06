@@ -30,9 +30,14 @@ async def lifespan(app: FastAPI):
     await recover_muse_jobs()
     from backend.app.services.pipeline_runner import retry_gemini_loop
     retry_task=asyncio.create_task(retry_gemini_loop())
+    from backend.app.services.publisher import publisher_loop
+    publish_task=asyncio.create_task(publisher_loop())
     try:
         yield
     finally:
+        publish_task.cancel()
+        try: await publish_task
+        except asyncio.CancelledError: pass
         retry_task.cancel()
         try: await retry_task
         except asyncio.CancelledError: pass

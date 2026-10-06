@@ -48,8 +48,8 @@ export function useApproveVideo() {
         `/videos/${id}/approve`,
         payload
       ),
-    onSuccess: () => {
-      showToast('Đã duyệt video thành công! Chuẩn bị đăng lên Reels.', 'success');
+    onSuccess: (data) => {
+      showToast(data.message, 'success');
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });

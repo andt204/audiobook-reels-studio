@@ -241,10 +241,21 @@ async def init_db(db_path: Path | str = DB_PATH) -> None:
                        'chat_url':'TEXT', 'warnings_json':"TEXT DEFAULT '[]'",
                        'width':'INTEGER', 'height':'INTEGER', 'source_video_url':'TEXT',
                        'gemini_retry_at':'TEXT', 'gemini_retry_count':'INTEGER DEFAULT 0',
-                       'gemini_draft_json':'TEXT'}
+                       'gemini_draft_json':'TEXT', 'muse_video_id':'TEXT', 'muse_video_name':'TEXT',
+                       'muse_revision':'INTEGER DEFAULT 0', 'muse_identity_ack':'INTEGER DEFAULT 0',
+                       'muse_message_id':'TEXT', 'muse_video_index':'INTEGER DEFAULT 0', 'video_sha256':'TEXT'}
         for name, declaration in new_columns.items():
             if name not in names:
                 await conn.execute(f'ALTER TABLE videos ADD COLUMN {name} {declaration}')
+        for table, additions in {
+            'profiles':{'facebook_page_target':"TEXT DEFAULT ''"},
+            'posts':{'publish_requested':'INTEGER DEFAULT 0','publish_payload':'TEXT',
+                     'publish_sent_at':'TEXT','publish_reply':'TEXT'}
+        }.items():
+            columns=await conn.execute(f'PRAGMA table_info({table})')
+            existing={column[1] for column in await columns.fetchall()}
+            for name,declaration in additions.items():
+                if name not in existing: await conn.execute(f'ALTER TABLE {table} ADD COLUMN {name} {declaration}')
         await conn.execute("UPDATE videos SET chat_url=muse_chat_url WHERE chat_url IS NULL AND muse_chat_url IS NOT NULL")
         await conn.execute(f'PRAGMA user_version = {TARGET_SCHEMA_VERSION}')
     finally:
@@ -330,6 +341,7 @@ class Repository:
             ),
         )
         new_id = cursor.lastrowid
+        await self.conn.execute("UPDATE profiles SET facebook_page_target=? WHERE id=?",(data.get("facebook_page_target", ""),new_id))
         created = await self.get_profile(new_id)
         if not created:
             raise EntityNotFoundError(f"Không thể tạo hồ sơ kênh #{new_id}")
@@ -344,7 +356,7 @@ class Repository:
         fields = []
         params = []
 
-        for key in ["name", "chu_de_co_dinh", "boi_canh", "giong_van", "prompt_mau", "so_tu_min", "so_tu_max", "han_muc_ngay"]:
+        for key in ["name", "chu_de_co_dinh", "boi_canh", "giong_van", "prompt_mau", "so_tu_min", "so_tu_max", "han_muc_ngay", "facebook_page_target"]:
             if key in data and data[key] is not None:
                 fields.append(f"{key} = ?")
                 params.append(data[key])
@@ -885,6 +897,17 @@ class Repository:
         await self.fail_muse_job(video_id,MuseError('gemini_tam_thoi','Gemini vẫn quá tải sau 5 vòng chờ tự động. Nhấn Thử lại khi dịch vụ ổn định.'))
         return False
 
+    async def reserve_muse_identity(self, video_id):
+        async with self.transaction():
+            cursor=await self.conn.execute("SELECT v.profile_id,v.muse_revision,i.chu_de FROM videos v JOIN ideas i ON i.id=v.idea_id WHERE v.id=? AND v.status='dang_tao'",(video_id,))
+            row=await cursor.fetchone()
+            if not row: raise InvalidStateTransitionError('Job không còn đang tạo.')
+            revision=(row['muse_revision'] or 0)+1
+            label=f"ARS-P{row['profile_id']}-J{video_id}-R{revision}"
+            name=row['chu_de']
+            await self.conn.execute('UPDATE videos SET muse_video_id=?,muse_video_name=?,muse_revision=?,muse_identity_ack=0,muse_message_id=NULL,video_sha256=NULL WHERE id=?',(label,name,revision,video_id))
+            return label,name
+
     async def complete_muse_job(self, video_id: int, result) -> bool:
         meta = result.meta
         async with self.transaction():
@@ -902,6 +925,11 @@ class Repository:
                   now_utc_iso(), now_utc_iso(), video_id))
             if cursor.rowcount != 1:
                 return False
+            identity_cursor=await self.conn.execute('SELECT muse_video_id FROM videos WHERE id=?',(video_id,))
+            identity_row=await identity_cursor.fetchone()
+            label=identity_row[0] if identity_row else None
+            acknowledged=bool(label and label in result.muse_reply_text)
+            await self.conn.execute('UPDATE videos SET muse_identity_ack=?,muse_message_id=?,muse_video_index=?,video_sha256=? WHERE id=?',(int(acknowledged),meta.get('message_id'),meta.get('video_index',0),meta.get('sha256'),video_id))
             await self.log_event(event_type='video_ready',level='success',
                 message=f'Video #{video_id} đã tải và kiểm chứng. Sẵn sàng duyệt.',
                 ref_type='video',ref_id=video_id)
@@ -945,7 +973,13 @@ class Repository:
         now = now_utc_iso()
         final_caption = caption if caption is not None else video.get("caption", "")
         final_hashtags = hashtags if hashtags is not None else video.get("hashtags", [])
-        idempotency_key = f"post-vid-{video_id}-{int(datetime.now().timestamp())}"
+        idempotency_key = 'publish-'+(video.get('muse_video_id') or f'legacy-{video_id}')
+        from backend.app.services.publish_identity import freeze_payload
+        profile=await self.get_profile(video['profile_id'])
+        publish_payload, publish_error=freeze_payload(video,profile,final_caption,final_hashtags,idempotency_key)
+        existing_post=await self.get_post_by_video_id(video_id)
+        if existing_post and existing_post['status'] in ('da_dang','dang_dang','dang_chua_ro'):
+            raise InvalidStateTransitionError('Bài này đã đăng hoặc chưa xác minh; không tự đăng lại.')
 
         async with self.transaction():
             cursor = await self.conn.execute(
@@ -983,6 +1017,7 @@ class Repository:
                 {"video_id": video_id, "key": idempotency_key, "now": now},
             )
             post_id = post_cursor.lastrowid
+            await self.conn.execute("UPDATE posts SET publish_requested=?,publish_payload=?,publish_sent_at=NULL,publish_reply=NULL,error_type=?,error_message=? WHERE video_id=?",(int(publish_payload is not None),json.dumps(publish_payload,ensure_ascii=False) if publish_payload else None,'thieu_du_lieu_dang' if publish_error else None,publish_error,video_id))
 
             await self.log_event(
                 event_type="approve",
@@ -1191,6 +1226,8 @@ class Repository:
                 f"Bài đăng đang ở trạng thái '{post['status']}'. Chỉ có thể xác nhận khi ở trạng thái 'dang_chua_ro' hoặc 'loi'."
             )
 
+        if result == "retry_publish" and post.get("publish_sent_at"):
+            raise InvalidStateTransitionError("Yêu cầu đăng đã hoặc có thể đã gửi. Kiểm tra trang và xác nhận kết quả; không gửi lại để tránh đăng trùng.")
         now = now_utc_iso()
         async with self.transaction():
             if result == "posted":
@@ -1356,10 +1393,10 @@ class Repository:
             """
             SELECT created_at, level, message
             FROM events
-            WHERE ref_type = 'video' AND ref_id = ?
+            WHERE (ref_type = 'video' AND ref_id = ?) OR (ref_type='post' AND ref_id=?)
             ORDER BY created_at ASC
             """,
-            (video_id,),
+            (video_id,d.get("post_id")),
         )
         logs = await logs_cursor.fetchall()
         d["logs"] = [f"[{format_utc_to_vn_time(r['created_at'])}] [{r['level'].upper()}] {r['message']}" for r in logs]

@@ -38,6 +38,7 @@ export interface Profile {
   so_tu_min: number;
   so_tu_max: number;
   han_muc_ngay: number;
+  facebook_page_target?: string;
   active: boolean;
   reject_streak: number;
   is_paused: boolean;

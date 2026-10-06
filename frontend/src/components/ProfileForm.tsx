@@ -27,6 +27,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
   onResume,
   onCancel,
 }) => {
+  const [facebookPage, setFacebookPage] = useState(profile?.facebook_page_target || '');
   const [name, setName] = useState(profile?.name || '');
   const [chuDeCoDinh, setChuDeCoDinh] = useState(profile?.chu_de_co_dinh || '');
   const [boiCanh, setBoiCanh] = useState(profile?.boi_canh || '');
@@ -44,6 +45,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
   useEffect(() => {
     if (profile) {
       setName(profile.name);
+      setFacebookPage(profile.facebook_page_target || '');
       setChuDeCoDinh(profile.chu_de_co_dinh);
       setBoiCanh(profile.boi_canh);
       setGiongVan(profile.giong_van);
@@ -81,7 +83,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
     e.preventDefault();
     onSave({
       name,
-      chu_de_co_dinh: chuDeCoDinh,
+      facebook_page_target: facebookPage.trim(),      chu_de_co_dinh: chuDeCoDinh,
       boi_canh: boiCanh,
       giong_van: giongVan,
       prompt_mau: promptMau,
@@ -158,6 +160,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
           placeholder="VD: Tủ Sách Tri Thức (Kênh chính)"
           className="w-full px-3 py-2 text-sm border border-outline-variant/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
         />
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label className="text-xs font-bold text-on-surface">Trang Facebook nhận Reels</label>
+        <input type="text" value={facebookPage} onChange={(e) => setFacebookPage(e.target.value)}
+          placeholder="Sách Nói - Bạn Nghe (hoặc URL/Page ID)"
+          className="w-full px-3 py-2 text-sm border border-outline-variant/40 rounded-lg" />
+        <p className="text-[11px] text-on-surface-variant">Muse sẽ đăng video đã duyệt lên đúng trang này; nếu trùng tên phải hỏi lại.</p>
       </div>
 
       {/* 2. Chủ đề kênh cố định */}

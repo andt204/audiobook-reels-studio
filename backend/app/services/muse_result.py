@@ -57,7 +57,8 @@ async def snapshot(page):
             source=player.locator('source')
             if not src and await source.count():
                 src=await source.last.get_attribute('src')
-            group.append({'message_index':i,'video_index':j,'src':src or ''})
+            group.append({'message_index':i,'video_index':j,'src':src or '',
+                          'message_id':await message.get_attribute('data-message-id')})
         videos.append(group)
     busy=False
     if SEL.busy_indicator:

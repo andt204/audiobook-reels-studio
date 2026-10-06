@@ -71,4 +71,7 @@ async def test_cached_prompt_skips_gemini(repo,monkeypatch):
     monkeypatch.setattr(muse_worker,'run_jobs',worker)
     await pipeline_runner._run_pipeline_step(repo)
     assert not generation.called
-    assert worker.await_args.args[0][0].prompt_text==prompt
+    sent=worker.await_args.args[0][0].prompt_text
+    assert sent.startswith(prompt)
+    assert f"ARS-P{profile['id']}-J{video['id']}-R1" in sent
+    assert 'không phải nội dung video' in sent

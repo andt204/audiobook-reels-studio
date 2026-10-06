@@ -1,56 +1,61 @@
+"""Persistent publishing dispatcher. Only newly approved, armed posts are eligible."""
+import asyncio
+import json
 import logging
-from typing import Dict, Any
+from backend.app.db import get_db_repo,now_utc_iso
+from backend.app.services.muse_publish import send_publish_request
 
-class Publisher:
-    """Handles publishing generated videos to destination platforms."""
+logger=logging.getLogger(__name__)
+_lock=asyncio.Lock()
 
-    def __init__(self, config: Dict[str, Any], db: Any, logger: logging.Logger):
-        """Initialize the Publisher.
-        
-        Args:
-            config: Application configuration.
-            db: Database connection/client.
-            logger: Logger instance.
-        """
-        self.config = config
-        self.db = db
-        self.logger = logger
 
-    async def publish_reel(self, video_id: int) -> Dict[str, Any]:
-        """Publish a completed video reel.
-        
-        Args:
-            video_id: The ID of the video to publish.
-            
-        Returns:
-            Dictionary containing publish result (e.g., post URL).
-        """
-        self.logger.info(f"Publishing video {video_id}...")
-        
-        # TODO: Implement publishing logic:
-        # 1. Check idempotency (is it already published?)
-        # 2. Retrieve video file path and metadata from DB
-        # 3. Call destination API (e.g. Meta Graph API, or Muse API if platform-internal)
-        # 4. Handle uploading video and caption
-        # 5. Take screenshot of published post (optional/if applicable)
-        # 6. Verify AI label is applied
-        
-        mock_result = {
-            "status": "success",
-            "post_url": f"https://example.com/reels/{video_id}"
-        }
-        
-        return mock_result
+async def dispatch_publish_once(db_path=None):
+    if _lock.locked(): return
+    async with _lock:
+        args=[db_path] if db_path is not None else []
+        async with get_db_repo(*args) as repo:
+            if await repo.get_setting('pipeline_paused','false')=='true': return
+            cursor=await repo.conn.execute("SELECT p.* FROM posts p JOIN videos v ON v.id=p.video_id JOIN profiles f ON f.id=v.profile_id WHERE p.status='cho_dang' AND p.publish_requested=1 AND p.publish_sent_at IS NULL AND f.active=1 AND f.is_paused=0 ORDER BY p.id LIMIT 1")
+            row=await cursor.fetchone()
+            if not row: return
+            post=dict(row)
+            claim=await repo.conn.execute("UPDATE posts SET status='dang_dang',updated_at=? WHERE id=? AND status='cho_dang' AND publish_requested=1 AND publish_sent_at IS NULL",(now_utc_iso(),post['id']))
+            if claim.rowcount!=1: return
+        async def event(kind,message):
+            async with get_db_repo(*args) as current:
+                await current.log_event(kind,'info',f"Video #{post['video_id']}: {message}",ref_type='post',ref_id=post['id'])
+        async def before_send():
+            async with get_db_repo(*args) as current:
+                if await current.get_setting('pipeline_paused','false')=='true': return False
+                cursor=await current.conn.execute("UPDATE posts SET publish_sent_at=?,updated_at=? WHERE id=? AND status='dang_dang' AND publish_sent_at IS NULL AND EXISTS (SELECT 1 FROM videos v JOIN profiles f ON f.id=v.profile_id WHERE v.id=posts.video_id AND f.active=1 AND f.is_paused=0)",(now_utc_iso(),now_utc_iso(),post['id']))
+                return cursor.rowcount==1
+        try:
+            payload=json.loads(post['publish_payload'])
+            result=await send_publish_request(payload,event,before_send)
+            state=result['status']
+            if state not in ('da_dang','dang_chua_ro'): raise ValueError('Kết quả xuất bản không hợp lệ.')
+            async with get_db_repo(*args) as current:
+                await current.conn.execute("UPDATE posts SET status=?,platform_post_url=?,publish_reply=?,error_type=?,error_message=?,posted_at=?,updated_at=? WHERE id=? AND status='dang_dang'",(state,result.get('url'),result.get('reply',''),'can_xac_minh_dang' if state=='dang_chua_ro' else None,result.get('detail') or None,now_utc_iso() if state=='da_dang' else None,now_utc_iso(),post['id']))
+                await current.log_event('publish.result','success' if state=='da_dang' else 'warning',f"Video #{post['video_id']}: "+('Đã xác minh bài đăng.' if state=='da_dang' else result.get('detail','Chưa xác minh kết quả đăng.')),ref_type='post',ref_id=post['id'])
+        except asyncio.CancelledError: raise
+        except Exception as error:
+            async with get_db_repo(*args) as current:
+                cursor=await current.conn.execute('SELECT publish_sent_at FROM posts WHERE id=?',(post['id'],))
+                sent=(await cursor.fetchone())[0]
+                state='dang_chua_ro' if sent else 'cho_dang' if getattr(error,'error_type','')=='publish_paused' else 'loi'
+                detail='Đã hoặc có thể đã gửi yêu cầu đăng; không tự gửi lại. ' if sent else 'Chưa gửi yêu cầu đăng. '
+                # Never log raw Playwright errors that may include credentials in URLs.
+                detail+=getattr(error,'detail',type(error).__name__)
+                await current.conn.execute("UPDATE posts SET status=?,error_type=?,error_message=?,updated_at=? WHERE id=? AND status='dang_dang'",(state,'publish_chua_ro' if sent else 'publish_loi',detail,now_utc_iso(),post['id']))
+                await current.log_event('publish.error','warning' if sent else 'error',f"Video #{post['video_id']}: {detail}",ref_type='post',ref_id=post['id'])
 
-    async def verify_post(self, post_url: str) -> Dict[str, Any]:
-        """Verify a published post.
-        
-        Args:
-            post_url: The URL of the published post.
-            
-        Returns:
-            Verification result data.
-        """
-        self.logger.info(f"Verifying post at {post_url}...")
-        # TODO: Implement verification (screenshot, checking status)
-        return {"verified": True, "screenshot_path": "data/screenshots/mock.png"}
+
+async def publisher_loop():
+    async with get_db_repo() as repo:
+        # Never resend an interrupted request whose journal indicates possible submission.
+        await repo.conn.execute("UPDATE posts SET status=CASE WHEN publish_sent_at IS NULL THEN 'cho_dang' ELSE 'dang_chua_ro' END,error_message='Worker đăng bị gián đoạn; cần kiểm tra nếu yêu cầu đã gửi.',updated_at=? WHERE status='dang_dang'",(now_utc_iso(),))
+    while True:
+        try: await dispatch_publish_once()
+        except asyncio.CancelledError: raise
+        except Exception: logger.exception('Publisher dispatcher failed')
+        await asyncio.sleep(5)

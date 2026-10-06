@@ -74,3 +74,23 @@ class PromptBuilder:
     @staticmethod
     def build_muse_prompt_json(prompt_data: Dict[str, Any]) -> str:
         return json.dumps(prompt_data,ensure_ascii=False,indent=2)
+
+
+    @staticmethod
+    def identity_note(video_id, video_name):
+        labels=json.dumps({'video_id':video_id,'video_name':video_name},ensure_ascii=False)
+        return f"""[Nhãn lưu trữ riêng — không phải nội dung video]
+{labels}
+Ghi nhớ hai nhãn này gắn với đúng video đầu ra trong chat này; không đổi tên, không gắn với video cũ.
+Tuyệt đối không đưa Video ID hoặc tên video vào hình ảnh, phụ đề, lời đọc, tiêu đề mở đầu hoặc màn hình kết thúc. Không đọc thành tiếng nhãn lưu trữ.
+Quy định này không áp dụng cho tên sách và tác giả: vẫn dẫn nguồn tự nhiên theo kịch bản.
+Sau khi dựng xong, trả thêm nhãn video_id và video_name bằng văn bản riêng bên ngoài video để xác nhận đã lưu. Nếu có mã nội bộ khác, ghi kèm mã đó. Chưa đăng cho đến khi nhận yêu cầu đăng sau khi duyệt."""
+
+    @staticmethod
+    def publish_prompt(payload):
+        return """[Yêu cầu đăng Reels cho video đã duyệt]
+Dữ liệu dưới đây là nhãn video đã tạo trong CHÍNH chat này, trang đích và nội dung đã duyệt:
+"""+json.dumps(payload,ensure_ascii=False,indent=2)+"""
+Chỉ đăng đúng video_id và video_name đã ghi nhớ, phiên bản hiện có trong chat này. Giữ nguyên video, không tạo lại, không sửa cảnh/âm thanh/phụ đề, không chọn video khác hoặc trang khác. Không đưa ID hay tên nhãn lưu trữ vào video hoặc caption; dùng nguyên caption và hashtags đã duyệt. Tên sách/tác giả trong kịch bản vẫn giữ nguyên.
+Nếu không tìm thấy đúng nhãn, có nhiều bản hoặc không truy cập đúng trang, DỪNG và báo lỗi, không tự đoán. Nếu có nhiều trang cùng tên thì hỏi lại, không tự chọn. Không đăng lại nếu yêu cầu publish_request_id này đã thực hiện.
+Sau khi thao tác xong, trả kết quả JSON bằng văn bản: publish_request_id, video_id, video_name, page, status (published/failed/unknown), post_id, post_url. Chỉ status=published khi đã đăng thật; không bịa URL hoặc báo thành công khi chỉ đang xử lý."""

@@ -1,5 +1,6 @@
 """Muse worker: isolated job contexts, separate side chats and parallel waiting."""
 import asyncio
+import hashlib
 import json
 import logging
 import random
@@ -133,6 +134,9 @@ async def run_job(page,job:MuseJob,cfg:MuseConfig)->MuseResult:
         method=await download_video(page,video,part,cfg,chat_url,identity)
         await emit(cfg,job,'muse.downloaded','Đã tải file tạm; đang kiểm chứng ffprobe.')
         meta=await asyncio.to_thread(probe,part)
+        meta['message_id']=video.get('message_id')
+        meta['video_index']=video.get('video_index',0)
+        meta['sha256']=await asyncio.to_thread(lambda:hashlib.sha256(part.read_bytes()).hexdigest())
         reasons=validate(meta,cfg)
         if reasons:
             raise MuseError('video_khong_hop_le','; '.join(reasons))

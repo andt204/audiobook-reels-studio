@@ -86,7 +86,10 @@ async def _run_pipeline_step(repo,retry_only=False):
                 await repo.update_video(video['id'],{'full_prompt_text':prompt,'phan_doan':json.dumps(data.get('phan_doan',[])),
                     'caption':data.get('caption',''),'hashtags':json.dumps(hashtags),'gemini_draft_json':None})
             await repo.conn.execute('UPDATE videos SET error_message=NULL,gemini_retry_at=NULL,gemini_retry_count=0 WHERE id=?',(video['id'],))
-            jobs.append(MuseJob(video['id'],prompt,VIDEOS_DIR/f"{video['id']}.mp4"))
+            label,name=await repo.reserve_muse_identity(video['id'])
+            outgoing=prompt+'\n\n'+PromptBuilder.identity_note(label,name)
+            await event(video['id'],'muse.identity','info',f'Nhãn lưu Muse: {label} — {name}; nhãn không xuất hiện trong video.')
+            jobs.append(MuseJob(video['id'],outgoing,VIDEOS_DIR/f"{video['id']}.mp4"))
         except GeminiUnavailable as error:
             await repo.defer_gemini_job(video['id'],str(error))
         except Exception as error:

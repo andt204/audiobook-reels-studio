@@ -22,6 +22,7 @@ class ProfileBase(BaseModel):
     so_tu_max: int = 15
     han_muc_ngay: int = 5
     active: bool = True
+    facebook_page_target: str = ""
 
     @field_validator("prompt_mau")
     @classmethod
@@ -46,6 +47,7 @@ class ProfileUpdate(BaseModel):
     so_tu_max: Optional[int] = None
     han_muc_ngay: Optional[int] = None
     active: Optional[bool] = None
+    facebook_page_target: Optional[str] = None
     is_paused: Optional[bool] = None
 
     @field_validator("prompt_mau")

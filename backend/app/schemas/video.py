@@ -52,6 +52,9 @@ class VideoResponse(BaseModel):
     duration_sec: float = 20.0
     resolution: str = "1080x1920"
     fps: float = 60
+    muse_video_id: Optional[str] = None
+    muse_video_name: Optional[str] = None
+    muse_identity_ack: bool = False
     muse_reply_text: Optional[str] = None
     muse_chat_url: Optional[str] = None
     chat_url: Optional[str] = None
