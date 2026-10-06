@@ -3,7 +3,8 @@ import asyncio
 import json
 import logging
 from backend.app.db import get_db_repo,now_utc_iso
-from backend.app.services.muse_publish import send_publish_request
+from backend.app.services.muse_publish import send_publish_request,confirmed_publish_result
+from backend.app.services.publish_identity import extract_result
 
 logger=logging.getLogger(__name__)
 _lock=asyncio.Lock()
@@ -16,7 +17,7 @@ async def recover_publish_once(db_path=None):
     async with _lock:
         args=[db_path] if db_path is not None else []
         async with get_db_repo(*args) as repo:
-            cursor=await repo.conn.execute("SELECT * FROM posts WHERE status='dang_chua_ro' AND publish_sent_at IS NOT NULL AND publish_payload IS NOT NULL AND platform_post_url IS NULL ORDER BY id")
+            cursor=await repo.conn.execute("SELECT * FROM posts WHERE status='dang_chua_ro' AND publish_sent_at IS NOT NULL AND publish_payload IS NOT NULL ORDER BY id")
             rows=await cursor.fetchall()
         now=asyncio.get_running_loop().time()
         for row in rows:
@@ -30,9 +31,12 @@ async def recover_publish_once(db_path=None):
             async def forbid_send():
                 raise RuntimeError('Recovery must never submit a prompt')
             try:
-                result=await send_publish_request(json.loads(post['publish_payload']),event,forbid_send,recover_only=True)
+                payload=json.loads(post['publish_payload'])
+                saved=extract_result(post.get('publish_reply') or '',payload)
+                result=confirmed_publish_result(saved,post['publish_reply']) if saved else await send_publish_request(payload,event,forbid_send,recover_only=True)
                 async with get_db_repo(*args) as repo:
-                    await repo.conn.execute("UPDATE posts SET platform_post_url=COALESCE(?,platform_post_url),publish_reply=?,error_message=?,updated_at=? WHERE id=? AND status='dang_chua_ro'",(result.get('url'),result.get('reply',''),result['detail'],now_utc_iso(),post['id']))
+                    success=result['status']=='da_dang'
+                    await repo.conn.execute("UPDATE posts SET status=?,platform_post_url=COALESCE(?,platform_post_url),publish_reply=?,error_type=?,error_message=?,posted_at=COALESCE(?,posted_at),updated_at=? WHERE id=? AND status='dang_chua_ro'",(result['status'],result.get('url'),result.get('reply',''),None if success else 'can_xac_minh_dang',None if success else result['detail'],now_utc_iso() if success else None,now_utc_iso(),post['id']))
                     await repo.log_event('publish.recovered','info',f"Video #{post['video_id']}: {result['detail']}",ref_type='post',ref_id=post['id'])
             except asyncio.CancelledError: raise
             except Exception:

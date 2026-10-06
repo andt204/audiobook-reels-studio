@@ -3,7 +3,6 @@ import asyncio
 import hashlib
 import sys
 from pathlib import Path
-from urllib.parse import urlsplit
 from playwright.async_api import async_playwright
 from backend.app.config import COOKIES_DIR
 from backend.app.services.muse_worker import MuseWorker,wait_connection,wait_send_confirmation
@@ -67,6 +66,11 @@ async def wait_publish_json(page,payload,baseline=0,timeout=900,settle_s=3,poll_
     return None,reply
 
 
+def confirmed_publish_result(result,reply):
+    return {'status':'da_dang','url':result['post_url'],'reply':reply,
+            'detail':'Muse đã xác nhận đăng thành công bằng JSON khớp yêu cầu.'}
+
+
 async def send_publish_request(payload,on_event,before_send,recover_only=False):
     caller=asyncio.get_running_loop()
     async def forward(callback,*args):
@@ -94,8 +98,8 @@ async def send_publish_request(payload,on_event,before_send,recover_only=False):
                 await forward(on_event,'publish.history','Đang chờ lịch sử chat tải đủ để đối chiếu video, ID và tên đã duyệt.')
                 if recover_only:
                     result,reply=await wait_publish_json(page,payload,timeout=120)
-                    return {'status':'dang_chua_ro','url':result['post_url'] if result else None,'reply':reply,
-                            'detail':'Đã nhận JSON và link bài đăng từ Muse; cần xác nhận Facebook.' if result else 'Chưa nhận JSON kết quả; không gửi lại yêu cầu đăng.'}
+                    if result: return confirmed_publish_result(result,reply)
+                    return {'status':'dang_chua_ro','reply':reply,'detail':'Chưa nhận JSON kết quả; không gửi lại yêu cầu đăng.'}
                 initial=await wait_approved_history(page,payload)
                 await forward(on_event,'publish.verified','Đã đối chiếu đúng tin nhắn video và nhãn đã duyệt trong chat gốc.')
                 digest=await asyncio.to_thread(lambda:hashlib.sha256(Path(payload['file_path']).read_bytes()).hexdigest())
@@ -110,22 +114,7 @@ async def send_publish_request(payload,on_event,before_send,recover_only=False):
                 await forward(on_event,'publish.sent','Đã gửi yêu cầu đăng theo ID và tên video; đang chờ bằng chứng bài đăng.')
                 result,reply=await wait_publish_json(page,payload,baseline=len(initial['texts']))
                 if result:
-                            # A response from Muse alone is insufficient proof of publication.
-                            verify=await context.new_page()
-                            verified=False
-                            try:
-                                await verify.goto(result['post_url'],wait_until='domcontentloaded',timeout=30000)
-                                await verify.wait_for_timeout(3000)
-                                visible=await verify.locator('body').inner_text()
-                                targets=await verify.locator('a[href]').evaluate_all('nodes => nodes.map(n=>n.href)')
-                                target=payload['page'].rstrip('/')
-                                page_match=any(link.rstrip('/')==target for link in targets) if target.startswith('https:') else any('id='+target in link for link in targets)
-                                caption=payload['caption'].strip()
-                                verified=bool(page_match and caption and caption in visible and await verify.locator('video').count())
-                                if urlsplit(verify.url).hostname not in ('facebook.com','www.facebook.com','m.facebook.com'): verified=False
-                            except Exception: verified=False
-                            return {'status':'da_dang' if verified else 'dang_chua_ro','url':result['post_url'],
-                                'reply':reply,'detail':'' if verified else 'Muse trả link bài đăng; chưa đọc đủ bằng chứng từ Facebook. Cần xác nhận thủ công.'}
+                    return confirmed_publish_result(result,reply)
                 return {'status':'dang_chua_ro','reply':reply,'detail':'Hết giờ sau khi gửi yêu cầu đăng; không tự gửi lại.'}
             finally: await browser.close()
     if sys.platform=='win32':

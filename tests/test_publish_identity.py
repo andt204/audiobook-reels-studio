@@ -75,3 +75,15 @@ async def test_dispatch_never_resends_uncertain_post(repo,test_db_path,monkeypat
     from backend.app.db import InvalidStateTransitionError
     with pytest.raises(InvalidStateTransitionError):
         await repo.confirm_post_status(post_id,'retry_publish')
+    # A saved matching Muse JSON can resolve the state without browser submission.
+    payload={'publish_request_id':'publish-17','video_id':'ARS-P1-J17-R1',
+             'video_name':'test','page':'Sách Nói - Bạn Nghe'}
+    response={**payload,'status':'published','post_id':'12345','post_url':'https://www.facebook.com/reel/12345'}
+    await repo.conn.execute('UPDATE posts SET publish_payload=?,publish_reply=? WHERE id=?',
+                            (json.dumps(payload),json.dumps(response),post_id))
+    await publisher.recover_publish_once(test_db_path)
+    assert len(calls)==1
+    post=await repo.get_post_by_video_id(video['id'])
+    assert post['status']=='da_dang' and post['posted_at']
+    assert post['platform_post_url']==response['post_url']
+    assert post['error_message'] is None
