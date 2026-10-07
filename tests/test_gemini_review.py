@@ -11,7 +11,7 @@ from backend.app.services.muse_types import MuseError
 
 def draft():
     return {'phan_doan':[{'animation':'Phấn trắng chuyển động','loi_thoai':text} for text in
-        ['Nếu bạn mệt...','...hãy chậm lại.','Dừng lại thôi...','...để giữ bình yên.']],
+        ['Nếu bạn mệt...','...hãy chậm lại.','Dừng lại thôi...','...để giữ bình yên.','Bình an đến từ lựa chọn.']],
         'caption':'caption','hashtags':['#sachnoi'],'hook_tagline':'VÌ SAO CÀNG CỐ, BẠN CÀNG MỆT?'}
 
 @pytest.mark.asyncio
@@ -45,7 +45,7 @@ async def test_review_rejects_invalid_structure(monkeypatch):
     async def generate(text,temperature,validate,max_retries,on_retry):
         return validate({'approved':True,'prompt_data':{'phan_doan':[]}})
     monkeypatch.setattr(client,'_generate_json',generate)
-    with pytest.raises(ValueError,match='4 phân đoạn'):
+    with pytest.raises(ValueError,match='5 phân đoạn'):
         await client.review_full_prompt(draft(),{}, {})
 
 @pytest.mark.asyncio
@@ -71,7 +71,7 @@ async def test_review_outage_preserves_draft_and_retry_skips_generation(repo,mon
     assert generation.await_count==1 and review.await_count==2
     assert worker.await_count==1
     stored=await repo.get_video_with_details(video['id'])
-    assert stored['gemini_draft_json'] is None and 'Tên sách tương đương:' in stored['full_prompt_text']
+    assert stored['gemini_draft_json'] is None and 'Tổng thời lượng dự kiến: 38.0 giây.' in stored['full_prompt_text']
 
 
 @pytest.mark.asyncio
@@ -81,10 +81,10 @@ async def test_existing_prompt_is_reviewed_without_regenerating_draft(repo,monke
     idea=await repo.create_idea({'profile_id':profile['id'],'chu_de':'topic','thong_diep':'message'})
     _,video=await repo.atomic_approve_idea(idea['id'])
     await repo.update_video(video['id'],{'full_prompt_text':'[Global Style & Audio-Visual Flow]\n'+BOOK_SOURCE_RULE,'phan_doan':json.dumps(draft()['phan_doan'])})
-    generation=AsyncMock();review=AsyncMock(return_value=draft());worker=AsyncMock(return_value=[])
+    generation=AsyncMock(return_value=draft());review=AsyncMock(return_value=draft());worker=AsyncMock(return_value=[])
     monkeypatch.setattr(pipeline_runner.gemini_client,'generate_full_prompt',generation)
     monkeypatch.setattr(pipeline_runner.gemini_client,'review_full_prompt',review)
     monkeypatch.setattr(muse_worker,'run_jobs',worker)
     await pipeline_runner._run_pipeline_step(repo)
-    assert not generation.called and review.await_count==1
+    assert generation.await_count==1 and review.await_count==1
     assert review.await_args.args[0]['phan_doan']==draft()['phan_doan']

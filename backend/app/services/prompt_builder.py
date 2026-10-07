@@ -1,10 +1,15 @@
 import json
 import math
+import re
+from pathlib import Path
 from typing import Dict, Any
 
 PROMPT_FORMAT = "[Global Style & Audio-Visual Flow]"
 BOOK_SOURCE_RULE = "- Quy tắc dẫn chứng sách:"
 BOOK_REVIEW_RULE = "- Tên sách tương đương:"
+SUBTITLE_TIMING_RULE = '[QUY TẮC PHỤ ĐỀ NGHIÊM NGẶT]'
+TEMPLATE_PATH = Path(__file__).resolve().parent.parent / 'templates' / 'muse_video_prompt.txt'
+
 HOOK_LAYOUT_RULE = "- Bố cục 2 tầng phụ đề (BẮT BUỘC — Top Header):"
 
 class PromptBuilder:
@@ -12,15 +17,19 @@ class PromptBuilder:
     @staticmethod
     def normalize_scenes(data):
         scenes=data.get('phan_doan',[])
-        if not isinstance(scenes,list) or len(scenes)!=4:
-            raise ValueError('Cần đúng 4 phân đoạn.')
-        defaults=[3.5,4,3.5,5.5]
+        if not isinstance(scenes,list) or len(scenes) not in (4,5):
+            raise ValueError('Cần 4 phân đoạn cũ hoặc 5 phân đoạn 38 giây.')
+        long_form=len(scenes)==5
+        defaults=[6.5,8,8.5,7.5,7.5] if long_form else [3.5,4,3.5,5.5]
         titles=['Mở đầu dồn nén','Cạn kiệt & Hạ nhịp','Cú bẻ ngoặt dứt khoát','Không gian mở & Lắng đọng']
+        if long_form: titles=['Khởi đầu trăn trở','Dẫn chứng từ trang sách','Sự thật & Điểm nghẽn tâm lý','Bước ngoặt hành động','Đúc kết & Không gian chữa lành']
         normalized=[]; cursor=0
         for i,scene in enumerate(scenes):
             scene=dict(scene)
             duration=float(scene.get('duration_s',defaults[i]))
-            silence=float(scene.get('silence_tail_s',1 if i==1 else 1.5 if i==3 else 0))
+            silence=float(scene.get('silence_tail_s',([0,0,.8,0,2.5][i] if long_form else 0.6 if i==1 else 1.5 if i==3 else 0)))
+            if long_form and (abs(duration-defaults[i])>.001 or abs(silence-[0,0,.8,0,2.5][i])>.001):
+                raise ValueError('5 phân đoạn phải giữ đúng mốc thời gian và khoảng lặng của mẫu 38 giây.')
             if not math.isfinite(duration) or duration<=0 or not math.isfinite(silence) or not 0<=silence<duration:
                 raise ValueError('Thời lượng hoặc khoảng lặng phân đoạn không hợp lệ.')
             if not str(scene.get('animation','')).strip() or not str(scene.get('loi_thoai','')).strip():
@@ -30,8 +39,8 @@ class PromptBuilder:
                 time_range=f'{cursor:04.1f} - {end:04.1f} giây',silence_tail_s=silence,
                 title=scene.get('title') or titles[i],word_count=len(scene['loi_thoai'].split()))
             normalized.append(scene);cursor=end
-        if not 16<=cursor<=26:
-            raise ValueError('Tổng thời lượng kịch bản phải từ 16 đến 26 giây.')
+        if not (abs(cursor-38)<.001 if long_form else 16<=cursor<=26):
+            raise ValueError('Tổng thời lượng phải 38 giây cho 5 cảnh hoặc 16–26 giây cho mẫu cũ.')
         spoken=cursor-sum(scene['silence_tail_s'] for scene in normalized)
         if sum(scene['word_count'] for scene in normalized)>4.5*spoken:
             raise ValueError('Lời thoại quá dày; cần rút gọn hoặc tăng thời lượng để đọc tự nhiên.')
@@ -40,44 +49,49 @@ class PromptBuilder:
     @staticmethod
     def build_muse_prompt(prompt_data: Dict[str, Any], config: Dict[str, Any]) -> str:
         scenes=PromptBuilder.normalize_scenes(prompt_data)
-        source=str(prompt_data.get('sach_tham_khao') or '').strip()
-        background=config.get('boi_canh') or config.get('fixed_background') or 'Mặt bảng đen mờ vân xước tự nhiên, bụi phấn li ti bay nhẹ, gam tối tương phản cao (High Contrast).'
-        topic=config.get('chu_de_co_dinh') or config.get('fixed_topic','')
-        tone=config.get('giong_van') or 'ấm áp, chân thành, gần gũi'
-        hook=' '.join(str(prompt_data.get('hook_tagline') or '').split()).upper()
-        layout=f'''{HOOK_LAYOUT_RULE}
-  1. Curiosity Hook Tagline cố định: "{hook}". Ghim cùng một câu từ giây 00 đến hết video, kể cả chuyển cảnh, khoảng lặng và fade-out; không đọc câu hook thành tiếng. Sans-serif IN HOA đậm, màu vàng phấn nhạt viền đen hoặc nền mờ nhẹ, tối đa 2 dòng. Đặt ở góc trên cùng màn hình (Top Header), cách mép trên khoảng 15–20% chiều cao khung hình trong vùng an toàn; chừa lề hai bên, không cắt chữ.
-  2. Dynamic Voiceover Subtitles: Montserrat đậm trắng viền đen, hiện theo cụm từ đồng bộ lời đọc ở Center-Lower phía dưới hook. Hai vùng không chồng lên nhau hoặc che mặt nhân vật; nhãn sách–tác giả ở góc bảng riêng, không chồng lên Top Header.
-- Câu hook là lớp chữ biên tập riêng, không phải tên lưu trữ video hay Video ID. Dựng chữ bằng lớp text chính xác tiếng Việt; không nhờ nét vẽ AI tạo chữ. Không thêm tiền tố "CHỦ ĐỀ:".''' if hook else ''
-        parts=[f"""{PROMPT_FORMAT}
-- Thể loại: Minimalist Chalkboard Line-Art Animation, khung hình dọc 9:16.
-- Chủ đề xuyên suốt: {topic}
-- Bối cảnh xuyên suốt: {background}
-- Phong cách vẽ & Phụ đề: Phác thảo phấn trắng nét vẽ tay (white chalk line-art), nhân vật tối giản ẩn mặt (faceless), phủ hạt phim nhẹ (film grain). Phụ đề Montserrat in đậm chữ trắng viền đen xuất hiện mượt theo cụm từ, đúng chính tả tiếng Việt và đồng bộ lời đọc.
-{layout}
-- Quy tắc dựng & Lồng tiếng: Luồng thoại chảy liền mạch (Continuous Stream of Consciousness), không ngắt cơ học theo từng cảnh. Câu thoại vắt ngang các điểm chuyển cảnh; một giọng đọc nhất quán, {tone}, như đang tâm sự với một người thật. Thở nhẹ, nhấn từ khóa và đổi tốc độ theo cảm xúc; không giọng đều đều, không cường điệu, không tăng tốc để nhồi lời.
-{BOOK_SOURCE_RULE} Nguồn đã duyệt: {source or 'Chưa có nguồn sách; không tự đặt tên sách hay tác giả'}. Mở bằng nỗi đau, không đọc tên sách ngay câu đầu. Nhắc tên sách và tác giả một lần ở cuối cảnh 1 hoặc đầu cảnh 2, như một chỗ dựa cho câu chuyện. Đồng thời hiện hình cuốn sách phác thảo và tên sách – tác giả bằng nét phấn ở góc bảng, chính xác theo nguồn, không che phụ đề. Diễn giải ý tưởng, không trình bày như trích dẫn nguyên văn hay khẳng định đã nghiên cứu nếu chưa có dẫn chứng. Giữ câu dẫn ngắn, không quảng cáo hay đọc báo cáo.
-{BOOK_REVIEW_RULE} Giữ cách dẫn nguồn trong lời thoại đã cho; cho phép tên dịch hoặc tên gọi tương đương cùng một cuốn sách. Không tự thay sách hay tác giả, không bắt buộc đọc tên theo đúng từng ký tự của nhãn nguồn.
-- Ngắt nhịp: Dấu ba chấm là khoảng ngừng tự nhiên hoặc nối ý, không đọc tên dấu câu. Chỉ đọc phần lời thoại trong ngoặc kép; không đọc tiêu đề hay chỉ dẫn dựng. Khoảng lặng dành cho hình ảnh tự kể chuyện, không chèn lời mới.
-- Nhạc nền: Piano nhẹ, thấp hơn lời thoại, chuyển nhịp mượt; tại khoảng im lặng hoàn toàn thì tắt cả lời và nhạc. Giữ giọng và không khí nhất quán xuyên suốt.
-- Tổng thời lượng dự kiến: {scenes[-1]['end_s']:g} giây. Ưu tiên lời đọc tự nhiên và đúng khoảng lặng.
-"""]
-        labels=['Vế đầu câu mở - Treo lửng','Nối tiếp câu mở - Hạ nhịp','Câu ngắn dứt khoát - Kết thúc sớm','Nối ý từ cảnh 3 - Ngắt nhịp chữa lành']
-        directions=['Mở lời gần gũi, dồn nén nhẹ; không kết câu máy móc ở điểm chuyển cảnh.','Hạ giọng, nhấn vào ý cạn kiệt; hoàn thành câu trước khoảng lặng.','Dứt khoát nhưng không quát; để chuyển động hình ảnh tiếp tục sau câu ngắn.','Chậm và dịu dần; kết câu như một lời nhắn chân thành, không lên giọng quảng cáo.']
+        if len(scenes)==5:
+            return PromptBuilder.build_long_prompt(prompt_data,config,scenes)
+        template=TEMPLATE_PATH.read_text(encoding='utf-8').split('[Nhãn lưu trữ riêng — không phải nội dung video]')[0]
+        # Keep the supplied template verbatim; substitute only its placeholders.
+        template=template.rsplit('\n---',1)[0]
+        values={
+            '[Chủ đề cố định của hồ sơ]': config.get('chu_de_co_dinh') or config.get('fixed_topic',''),
+            '[Bối cảnh trong hồ sơ]': config.get('boi_canh') or config.get('fixed_background',''),
+            '[Giọng văn của hồ sơ]': config.get('giong_van') or 'ấm áp, chân thành, gần gũi',
+            '[HOOK CỦA VIDEO]': ' '.join(str(prompt_data.get('hook_tagline') or '').split()).upper(),
+            '[Tên sách – Tác giả]': str(prompt_data.get('sach_tham_khao') or ''),
+            '[Tổng thời lượng 4 cảnh]': f"{scenes[-1]['end_s']:g}",
+        }
+        chunks=re.split(r'(?=Phân đoạn [1-4] \()',template)
+        rendered=[chunks[0]]
+        for scene,chunk in zip(scenes,chunks[1:]):
+            chunk=chunk.replace('[Mốc thời gian]',scene['time_range'])
+            chunk=re.sub(r'\[Tên cảnh[^\]]*\]',lambda _:scene['title'],chunk)
+            chunk=re.sub(r'\[Số giây[^\]]*\]',lambda _:f"{scene['duration_s']:g} giây",chunk)
+            chunk=re.sub(r'\[Mô tả chuyển động do Gemini viết[^\]]*\]',lambda _:scene['animation'],chunk)
+            chunk=re.sub(r'\[(?:\.\.\.)?Lời thoại cảnh[^\]]*\]',lambda _:scene['loi_thoai'],chunk)
+            rendered.append(chunk)
+        output=''.join(rendered)
+        # One pass prevents injected placeholders in generated text being substituted.
+        return re.sub('|'.join(re.escape(key) for key in values),lambda m:str(values[m.group()]),output)
+
+    @staticmethod
+    def build_long_prompt(data,config,scenes):
+        template=Path(__file__).with_name('muse_prompt_38s.txt').read_text(encoding='utf-8')
+        values={
+            '[Chủ đề cố định của hồ sơ]': config.get('chu_de_co_dinh') or config.get('fixed_topic',''),
+            '[Bối cảnh trong hồ sơ]': config.get('boi_canh') or config.get('fixed_background',''),
+            '[HOOK CỦA VIDEO]': ' '.join(str(data.get('hook_tagline','')).split()).upper(),
+            '[Tên sách – Tác giả]': str(data.get('sach_tham_khao','')),
+        }
+        # Replace template slots in one pass: generated content is never interpreted as a template.
+        parts=template.split('---')
+        parts[0]=re.sub(r'\[[^\]\n]+\]',lambda match:values.get(match.group(),match.group()),parts[0])
         for i,scene in enumerate(scenes):
-            silence=scene['silence_tail_s']
-            pause=''
-            if silence:
-                stop=scene['end_s']-silence
-                pause=f"\n  (Thoại kết thúc trước giây {stop:g}; dành {silence:g} giây cuối cảnh " + ('im lặng hoàn toàn.' if i==1 else 'để hình ảnh tiếp tục, không thêm lời; cảnh cuối tối dần.') + ')'
-            parts.append(f"""Phân đoạn {i+1} ({scene['time_range']}): {scene['title']}
-- Thời lượng: {scene['duration_s']:g} giây.
-- Phụ đề hook cố định: "{hook}" (giữ nguyên vị trí và nội dung đến hết cảnh; không đọc thành tiếng).
-- Hình ảnh: {scene['animation']}
-- Kịch bản lồng tiếng & Phụ đề ({scene.get('voice_label') or labels[i]}):
-  "{scene['loi_thoai']}"
-- Ngữ điệu: {scene.get('voice_direction') or directions[i]}{pause}""")
-        return '\n---\n\n'.join(parts)
+            slots=re.findall(r'\[[^\]\n]+\]',parts[i+1])
+            mapping={slots[0]:values['[HOOK CỦA VIDEO]'],slots[1]:scene['animation'],slots[2]:scene['loi_thoai']}
+            parts[i+1]=re.sub(r'\[[^\]\n]+\]',lambda match:mapping.get(match.group(),match.group()),parts[i+1])
+        return '---'.join(parts).rstrip()
 
     @staticmethod
     def build_muse_prompt_json(prompt_data: Dict[str, Any]) -> str:
@@ -86,14 +100,10 @@ class PromptBuilder:
 
     @staticmethod
     def identity_note(video_id, video_name):
-        labels=json.dumps({'video_id':video_id,'video_name':video_name},ensure_ascii=False)
-        return f"""[Nhãn lưu trữ riêng — không phải nội dung video]
-{labels}
-Ghi nhớ hai nhãn này gắn với đúng video đầu ra trong chat này; không đổi tên, không gắn với video cũ.
-Tuyệt đối không đưa Video ID hoặc tên video vào hình ảnh, phụ đề, lời đọc, tiêu đề mở đầu hoặc màn hình kết thúc. Không đọc thành tiếng nhãn lưu trữ.
-Quy định này không áp dụng cho tên sách và tác giả: vẫn dẫn nguồn tự nhiên theo kịch bản.
-Quy định này không cấm câu hook_tagline biên tập đã chỉ định: vẫn hiển thị hook xuyên suốt video, nhưng không dùng ID hoặc tên lưu trữ làm hook.
-Sau khi dựng xong, trả thêm nhãn video_id và video_name bằng văn bản riêng bên ngoài video để xác nhận đã lưu. Nếu có mã nội bộ khác, ghi kèm mã đó. Chưa đăng cho đến khi nhận yêu cầu đăng sau khi duyệt."""
+        template=TEMPLATE_PATH.read_text(encoding='utf-8')
+        note='[Nhãn lưu trữ riêng — không phải nội dung video]'+template.split('[Nhãn lưu trữ riêng — không phải nội dung video]',1)[1]
+        note=note.replace('"[ID video]"',json.dumps(video_id,ensure_ascii=False))
+        return note.replace('"[Tên video]"',json.dumps(video_name,ensure_ascii=False)).rstrip('\n')
 
     @staticmethod
     def publish_prompt(payload):

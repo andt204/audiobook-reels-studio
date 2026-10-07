@@ -5,7 +5,7 @@ from pathlib import Path
 from backend.app.config import VIDEOS_DIR,TELEGRAM_BOT_TOKEN,TELEGRAM_CHAT_ID
 from backend.app.db import get_db_repo,now_utc_iso
 from backend.app.services.gemini_client import gemini_client,GeminiUnavailable
-from backend.app.services.prompt_builder import PromptBuilder,BOOK_SOURCE_RULE,BOOK_REVIEW_RULE,HOOK_LAYOUT_RULE
+from backend.app.services.prompt_builder import PromptBuilder,BOOK_SOURCE_RULE,BOOK_REVIEW_RULE,HOOK_LAYOUT_RULE,SUBTITLE_TIMING_RULE
 from backend.app.services.muse_types import MuseJob,MuseConfig,MuseError,MuseResult
 from backend.app.services.muse_result import safe_detail
 from backend.app.services.notifier import TelegramNotifier
@@ -27,7 +27,7 @@ async def _run_pipeline_step(repo,retry_only=False):
     cfg=MuseConfig(max_concurrent=values['max_concurrent'],video_timeout_s=values.get('video_timeout_s') or values['video_timeout_min']*60,
         settle_s=values.get('settle_s',10),text_only_grace_s=values.get('text_only_grace_s',180),
         poll_interval_s=values.get('poll_interval_s',2),duration_min_s=values.get('duration_min_s',18),
-        duration_max_s=values.get('duration_max_s',26),max_file_mb=values.get('max_file_mb',300),
+        duration_max_s=values.get('duration_max_s',45),max_file_mb=values.get('max_file_mb',300),
         download_retries=values.get('download_retries',2),action_delay_min=values['action_delay_min'],
         action_delay_max=values['action_delay_max'])
     notifier=TelegramNotifier(TELEGRAM_BOT_TOKEN,await repo.get_setting('telegram_chat_id',TELEGRAM_CHAT_ID) or TELEGRAM_CHAT_ID)
@@ -60,16 +60,16 @@ async def _run_pipeline_step(repo,retry_only=False):
         if not await repo.claim_muse_job(video['id']): continue
         try:
             prompt=video.get('full_prompt_text')
-            if not prompt or not prompt.startswith('[Global Style & Audio-Visual Flow]') or BOOK_SOURCE_RULE not in prompt or BOOK_REVIEW_RULE not in prompt or HOOK_LAYOUT_RULE not in prompt:
+            if not prompt or 'Tổng thời lượng dự kiến: 38.0 giây.' not in prompt:
                 idea=await repo.get_idea(video['idea_id'])
                 profile=await repo.get_profile(video['profile_id'])
                 async def progress(message):
                     await event(video['id'],'gemini.retry','info',message)
                     await repo.conn.execute("UPDATE videos SET error_message=?,updated_at=? WHERE id=? AND status='dang_tao'",(message,now_utc_iso(),video['id']))
                 draft=video.get('gemini_draft_json')
-                if draft:
+                if draft and len(json.loads(draft).get('phan_doan',[]))==5:
                     data=json.loads(draft)
-                elif prompt and prompt.startswith('[Global Style & Audio-Visual Flow]') and BOOK_SOURCE_RULE in prompt:
+                elif prompt and 'Tổng thời lượng dự kiến: 38.0 giây.' in prompt:
                     scenes=video.get('phan_doan',[])
                     data={'phan_doan':json.loads(scenes) if isinstance(scenes,str) else scenes,
                           'caption':video.get('caption',''),'hashtags':video.get('hashtags',[]),

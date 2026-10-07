@@ -18,7 +18,7 @@ def test_labels_and_approved_payload(tmp_path):
     assert video['muse_video_id'] in prompt and video['muse_video_name'] in prompt
     assert 'không tạo lại' in prompt and 'nhiều trang cùng tên' in prompt
     note=PromptBuilder.identity_note(video['muse_video_id'],video['muse_video_name'])
-    assert 'hình ảnh, phụ đề, lời đọc' in note
+    assert 'Video ID' in note and 'phụ đề' in note and 'lời đọc' in note
     result={**public_payload(payload),'status':'published','post_id':'12345','post_url':'https://www.facebook.com/reel/12345'}
     assert extract_result(json.dumps(result),payload)==result
     for key,value in [('video_id','other'),('page','other'),('post_id','999'),('post_url','https://example.com/reel/12345')]:

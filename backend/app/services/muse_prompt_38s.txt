@@ -1,0 +1,99 @@
+[Global Style & Audio-Visual Flow]
+
+- Thể loại: Minimalist Chalkboard Line-Art Animation, khung hình dọc 9:16.
+- Chủ đề xuyên suốt: [Chủ đề cố định của hồ sơ]
+- Bối cảnh xuyên suốt: [Bối cảnh trong hồ sơ]
+
+- Phong cách vẽ & Phụ đề:
+  Phác thảo phấn trắng nét vẽ tay (white chalk line-art),
+  nhân vật tối giản ẩn mặt (faceless), phủ hạt phim nhẹ (film grain).
+  Phụ đề Montserrat in đậm chữ trắng viền đen xuất hiện mượt
+  theo cụm từ, đúng chính tả tiếng Việt và đồng bộ lời đọc.
+
+- Bố cục 2 tầng phụ đề (BẮT BUỘC — Top Header):
+  1. Curiosity Hook Tagline cố định: "[HOOK CỦA VIDEO]".
+     Ghim cùng một câu từ giây 00 đến hết video, kể cả chuyển cảnh,
+     khoảng lặng và fade-out; không đọc câu hook thành tiếng.
+     Sans-serif IN HOA đậm, màu vàng phấn nhạt viền đen hoặc nền
+     mờ nhẹ, tối đa 2 dòng.
+     Đặt ở góc trên cùng màn hình (Top Header), cách mép trên
+     khoảng 15–20% chiều cao khung hình trong vùng an toàn;
+     chừa lề hai bên, không cắt chữ.
+
+  2. Dynamic Voiceover Subtitles:
+     Montserrat đậm trắng viền đen, hiện theo cụm từ đồng bộ
+     lời đọc ở Center-Lower phía dưới hook.
+     Hai vùng không chồng lên nhau hoặc che mặt nhân vật;
+     nhãn sách–tác giả ở góc bảng riêng, không chồng lên Top Header.
+     [QUY TẮC PHỤ ĐỀ NGHIÊM NGẶT]: Phụ đề của phân đoạn nào chỉ được
+     hiển thị trong đúng thời lượng phân đoạn đó; tuyệt đối KHÔNG để
+     phụ đề cảnh sau xuất hiện sớm hay đè lên chữ của cảnh trước.
+
+- Câu hook là lớp chữ biên tập riêng, không phải tên lưu trữ video
+  hay Video ID. Dựng chữ bằng lớp text chính xác tiếng Việt;
+  không nhờ nét vẽ AI tạo chữ. Không thêm tiền tố "CHỦ ĐỀ:".
+
+- Quy tắc dựng & Lồng tiếng:
+  Luồng thoại thư thả, sâu lắng, chiêm nghiệm theo phong cách podcast/tâm sự.
+  Các câu thoại có độ dài phong phú (xen kẽ câu ngắn và câu dài uốn lượn),
+  nhịp thở tự nhiên, có khoảng ngưng 0.5s giữa các ý lớn để thấm thía.
+  Không đọc vội vã, không ép tốc độ.
+
+- Quy tắc dẫn chứng sách:
+  Nguồn đã duyệt: [Tên sách – Tác giả].
+  Mở bằng sự trăn trở của người xem. Đưa tên sách/tác giả vào Cảnh 2
+  như một điểm tựa trí tuệ vững chắc.
+  Hình vẽ phác thảo cuốn sách xuất hiện tinh tế ở góc bảng.
+
+- Tổng thời lượng dự kiến: 38.0 giây.
+
+---
+
+Phân đoạn 1 (00.0 - 06.5 giây): Khởi đầu trăn trở
+- Thời lượng: 6.5 giây.
+- Phụ đề hook cố định: "[HOOK CỦA VIDEO]" (Ghim cố định ở Top Header).
+- Hình ảnh: [Mô tả bối cảnh và mâu thuẫn nội tâm của nhân vật bằng nét phấn trắng]
+- Kịch bản lồng tiếng & Phụ đề:
+  "[Câu thoại gợi mở sự đồng cảm, mô tả nỗi đau thực tế...]"
+- Ngữ điệu: Trầm ấm, mở đầu chậm rãi, khơi gợi suy ngẫm.
+
+---
+
+Phân đoạn 2 (06.5 - 14.5 giây): Dẫn chứng từ trang sách
+- Thời lượng: 8.0 giây.
+- Phụ đề hook cố định: "[HOOK CỦA VIDEO]" (Ghim cố định ở Top Header).
+- Hình ảnh: [Phác họa hình cuốn sách và tác giả ở góc bảng, hình ảnh minh họa cho nguyên nhân sâu xa]
+- Kịch bản lồng tiếng & Phụ đề:
+  "[Dẫn tên sách + Tác giả, giải thích vì sao chúng ta lại rơi vào bế tắc đó...]"
+- Ngữ điệu: Điềm tĩnh, phân tích sâu sắc, như một người bạn đang cùng trò chuyện.
+
+---
+
+Phân đoạn 3 (14.5 - 23.0 giây): Sự thật & Điểm nghẽn tâm lý
+- Thời lượng: 8.5 giây.
+- Phụ đề hook cố định: "[HOOK CỦA VIDEO]" (Ghim cố định ở Top Header).
+- Hình ảnh: [Nét phấn đặc tả cảm giác ngột ngạt hoặc sự giằng xé nội tâm khi nhận ra sự thật]
+- Kịch bản lồng tiếng & Phụ đề:
+  "[Một câu phức uốn lượn chỉ ra nghịch lý và cái giá phải trả nếu tiếp tục duy trì thói quen cũ...]"
+- Ngữ điệu: Hạ giọng, có chút day dứt; chừa 0.8s im lặng cuối cảnh để ý niệm ngấm sâu.
+
+---
+
+Phân đoạn 4 (23.0 - 30.5 giây): Bước ngoặt hành động
+- Thời lượng: 7.5 giây.
+- Phụ đề hook cố định: "[HOOK CỦA VIDEO]" (Ghim cố định ở Top Header).
+- Hình ảnh: [Chuyển động dứt khoát: xóa bỏ nét cũ, quay đầu, mở rộng vòng tay, nét vẽ bắt đầu sáng lên]
+- Kịch bản lồng tiếng & Phụ đề:
+  "[Lời khuyên hành động cụ thể từ sách, câu từ dứt khoát nhưng ấm áp...]"
+- Ngữ điệu: Tươi sáng hơn, tiếp thêm can đảm và năng lượng tích cực.
+
+---
+
+Phân đoạn 5 (30.5 - 38.0 giây): Đúc kết & Không gian chữa lành
+- Thời lượng: 7.5 giây.
+- Phụ đề hook cố định: "[HOOK CỦA VIDEO]" (Ghim cố định ở Top Header).
+- Hình ảnh: [Toàn cảnh rộng mở, vòng hào quang phấn sáng hoặc ánh sáng bao quanh nhân vật, giữ tĩnh lặng 2s cuối]
+- Kịch bản lồng tiếng & Phụ đề:
+  "[Câu đúc kết triết lý sâu lắng, vỗ về tâm hồn...]"
+  (Thoại dứt điểm ở giây 35.5; dành 2.5 giây cuối hoàn toàn cho hình ảnh và tiếng piano ngân nga fade-out).
+- Ngữ điệu: Chậm rãi, ngân vang, mang lại sự bình an tuyệt đối.

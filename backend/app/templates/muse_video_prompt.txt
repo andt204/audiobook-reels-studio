@@ -1,0 +1,149 @@
+[Global Style & Audio-Visual Flow]
+
+- Thể loại: Minimalist Chalkboard Line-Art Animation, khung hình dọc 9:16.
+- Chủ đề xuyên suốt: [Chủ đề cố định của hồ sơ]
+- Bối cảnh xuyên suốt: [Bối cảnh trong hồ sơ]
+
+- Phong cách vẽ & Phụ đề:
+  Phác thảo phấn trắng nét vẽ tay (white chalk line-art),
+  nhân vật tối giản ẩn mặt (faceless), phủ hạt phim nhẹ (film grain).
+  Phụ đề Montserrat in đậm chữ trắng viền đen xuất hiện mượt
+  theo cụm từ, đúng chính tả tiếng Việt và đồng bộ lời đọc.
+
+- Bố cục 2 tầng phụ đề (BẮT BUỘC — Top Header):
+  1. Curiosity Hook Tagline cố định: "[HOOK CỦA VIDEO]".
+     Ghim cùng một câu từ giây 00 đến hết video, kể cả chuyển cảnh,
+     khoảng lặng và fade-out; không đọc câu hook thành tiếng.
+     Sans-serif IN HOA đậm, màu vàng phấn nhạt viền đen hoặc nền
+     mờ nhẹ, tối đa 2 dòng.
+     Đặt ở góc trên cùng màn hình (Top Header), cách mép trên
+     khoảng 15–20% chiều cao khung hình trong vùng an toàn;
+     chừa lề hai bên, không cắt chữ.
+
+  2. Dynamic Voiceover Subtitles:
+     Montserrat đậm trắng viền đen, hiện theo cụm từ đồng bộ
+     lời đọc ở Center-Lower phía dưới hook.
+     Hai vùng không chồng lên nhau hoặc che mặt nhân vật;
+     nhãn sách–tác giả ở góc bảng riêng, không chồng lên Top Header.
+     [QUY TẮC PHỤ ĐỀ NGHIÊM NGẶT]: Phụ đề của phân đoạn nào chỉ được
+     hiển thị trong đúng thời lượng phân đoạn đó; tuyệt đối KHÔNG để
+     phụ đề cảnh sau xuất hiện sớm hay đè lên chữ của cảnh trước.
+
+- Câu hook là lớp chữ biên tập riêng, không phải tên lưu trữ video
+  hay Video ID. Dựng chữ bằng lớp text chính xác tiếng Việt;
+  không nhờ nét vẽ AI tạo chữ. Không thêm tiền tố "CHỦ ĐỀ:".
+
+- Quy tắc dựng & Lồng tiếng:
+  Luồng thoại chảy liền mạch (Continuous Stream of Consciousness),
+  chia thành 2 dòng cảm xúc lớn:
+  + Dòng 1 (Cảnh 1 & 2): Nỗi đau - Dồn nén & Cạn kiệt.
+  + Dòng 2 (Cảnh 3 & 4): Thức tỉnh - Mở lối & Chữa lành (Thoại Cảnh 3 làm bàn đạp dẫn dắt êm đềm sang Cảnh 4, không ngắt cụt lốc, không gắt gỏng).
+  Một giọng đọc nhất quán, [Giọng văn của hồ sơ], như đang tâm sự với một người thật.
+  Thở nhẹ, nhấn từ khóa và đổi tốc độ theo cảm xúc;
+  không giọng đều đều, không cường điệu, không ngắt quãng âm thanh vô lý.
+
+- Quy tắc dẫn chứng sách:
+  Nguồn đã duyệt: [Tên sách – Tác giả].
+  Mở bằng nỗi đau, không đọc tên sách ngay câu đầu.
+  Nhắc tên sách và tác giả một lần ở cuối cảnh 1 hoặc đầu cảnh 2,
+  như một chỗ dựa cho câu chuyện.
+  Đồng thời hiện hình cuốn sách phác thảo và tên sách – tác giả
+  bằng nét phấn ở góc bảng, chính xác theo nguồn, không che phụ đề.
+  Diễn giải ý tưởng, không trình bày như trích dẫn nguyên văn
+  hay khẳng định đã nghiên cứu nếu chưa có dẫn chứng.
+  Giữ câu dẫn ngắn, không quảng cáo hay đọc báo cáo.
+
+- Tên sách tương đương:
+  Giữ cách dẫn nguồn trong lời thoại đã cho; cho phép tên dịch
+  hoặc tên gọi tương đương cùng một cuốn sách.
+  Không tự thay sách hay tác giả, không bắt buộc đọc tên
+  theo đúng từng ký tự của nhãn nguồn.
+
+- Ngắt nhịp & Nhạc nền:
+  Dấu ba chấm là khoảng ngừng tự nhiên nhẹ (0.3s - 0.5s) hoặc nối ý,
+  không đọc tên dấu câu.
+  Chỉ đọc phần lời thoại trong ngoặc kép;
+  không đọc tiêu đề hay chỉ dẫn dựng.
+  Piano nhẹ xuyên suốt, âm lượng thấp hơn lời thoại;
+  tại cảnh cuối, nhạc kéo dài êm dịu cùng hình ảnh sau khi dứt lời thoại.
+
+- Tổng thời lượng dự kiến: [Tổng thời lượng 4 cảnh] giây (~15 đến 17 giây).
+  Ưu tiên lời đọc tự nhiên và đúng khoảng lặng.
+
+---
+
+Phân đoạn 1 ([Mốc thời gian]): [Tên cảnh mở đầu]
+- Thời lượng: [Số giây: ví dụ 3.5s].
+- Phụ đề hook cố định: "[HOOK CỦA VIDEO]"
+  (giữ nguyên vị trí và nội dung đến hết cảnh; không đọc thành tiếng).
+- Hình ảnh: [Mô tả chuyển động do Gemini viết]
+- Kịch bản lồng tiếng & Phụ đề (Vế đầu câu mở - Nêu thực trạng/treo lửng):
+  "[Lời thoại cảnh 1...]"
+- Ngữ điệu: Mở lời gần gũi, trầm tư, hơi nghẹn nhẹ ở cuối câu;
+  kéo dài cảm xúc lơ lửng sang cảnh tiếp theo.
+
+---
+
+Phân đoạn 2 ([Mốc thời gian]): [Tên cảnh đè nặng / dẫn chứng]
+- Thời lượng: [Số giây: ví dụ 4.0s].
+- Phụ đề hook cố định: "[HOOK CỦA VIDEO]"
+  (giữ nguyên vị trí và nội dung đến hết cảnh; không đọc thành tiếng).
+- Hình ảnh: [Mô tả chuyển động do Gemini viết: hiện hình sách góc bảng]
+- Kịch bản lồng tiếng & Phụ đề (Nối tiếp câu 1 - Dẫn nguồn & Chạm đáy):
+  "[...Lời thoại cảnh 2]"
+- Ngữ điệu: Hạ giọng, sâu lắng, nhấn vào sự cạn kiệt;
+  thoại dứt điểm tự nhiên trước khi hết cảnh 0.5s - 0.8s,
+  chuyển nhịp êm đềm sang cảnh 3, không để khoảng im lặng chết quá dài.
+
+---
+
+Phân đoạn 3 ([Mốc thời gian]): [Tên cảnh bẻ nhịp / chuyển hóa]
+- Thời lượng: [Số giây: ví dụ 3.5s - 4.0s].
+- Phụ đề hook cố định: "[HOOK CỦA VIDEO]"
+  (giữ nguyên vị trí và nội dung đến hết cảnh; không đọc thành tiếng).
+- Hình ảnh: [Mô tả chuyển động do Gemini viết: hành động chủ động, xóa bỏ/chạm tay]
+- Kịch bản lồng tiếng & Phụ đề (Câu bắc cầu chuyển tiếp - Ấm áp, mở lối):
+  "[Lời thoại cảnh 3...]"
+  *(LƯU Ý KỊCH BẢN: Viết câu có độ dài vừa vặn khoảng 7-10 từ, ngữ điệu dịu dàng/thức tỉnh, đóng vai trò làm vế mở đầu dẫn sang cảnh 4; TUYỆT ĐỐI KHÔNG dùng câu mệnh lệnh cụt ngủn 3-4 chữ gây hụt nhịp).*
+- Ngữ điệu: Giọng ấm lại, nhịp điệu nâng lên nhẹ nhàng, tiếp thêm động lực;
+  kết thúc câu thoại vừa vặn với chuyển động của hình ảnh.
+
+---
+
+Phân đoạn 4 ([Mốc thời gian]): [Tên cảnh giải thoát / lắng đọng]
+- Thời lượng: [Số giây: ví dụ 5.0s - 5.5s].
+- Phụ đề hook cố định: "[HOOK CỦA VIDEO]"
+  (giữ nguyên vị trí và nội dung đến hết cảnh; không đọc thành tiếng).
+- Hình ảnh: [Mô tả chuyển động do Gemini viết: ánh sáng lan tỏa, không gian rộng mở]
+- Kịch bản lồng tiếng & Phụ đề (Vế kết chữa lành & Bài học cốt lõi):
+  "[...Lời thoại cảnh 4]"
+- Ngữ điệu: Chậm rãi, sâu lắng, mang lại cảm giác bình yên và thức tỉnh;
+  lời thoại kết thúc trước 1.5 giây cuối để nhường trọn vẹn không gian cho
+  hình ảnh phát sáng và nhạc piano ngân vang trước khi mờ dần.
+
+---
+
+[Nhãn lưu trữ riêng — không phải nội dung video]
+{
+  "video_id": "[ID video]",
+  "video_name": "[Tên video]"
+}
+
+Ghi nhớ hai nhãn này gắn với đúng video đầu ra trong chat này;
+không đổi tên, không gắn với video cũ.
+
+Tuyệt đối không đưa Video ID hoặc tên video vào hình ảnh, phụ đề,
+lời đọc, tiêu đề mở đầu hoặc màn hình kết thúc.
+Không đọc thành tiếng nhãn lưu trữ.
+
+Quy định này không áp dụng cho tên sách và tác giả:
+vẫn dẫn nguồn tự nhiên theo kịch bản.
+
+Quy định này không cấm câu hook_tagline biên tập đã chỉ định:
+vẫn hiển thị hook xuyên suốt video,
+nhưng không dùng ID hoặc tên lưu trữ làm hook.
+
+Sau khi dựng xong, trả thêm nhãn video_id và video_name bằng văn bản
+riêng bên ngoài video để xác nhận đã lưu.
+Nếu có mã nội bộ khác, ghi kèm mã đó.
+Chưa đăng cho đến khi nhận yêu cầu đăng sau khi duyệt.

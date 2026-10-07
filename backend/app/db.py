@@ -1541,7 +1541,7 @@ class Repository:
                 "video_timeout_s": int(merged['pipeline.video_timeout_s']) if merged.get('pipeline.video_timeout_s') not in (None, '', 'None', 'null') else None,
                 **{key: float(merged.get('pipeline.' + key, default)) for key, default in
                    [('settle_s', 10), ('text_only_grace_s', 180), ('poll_interval_s', 2),
-                    ('duration_min_s', 16), ('duration_max_s', 26), ('max_file_mb', 300)]},
+                    ('duration_min_s', 16), ('duration_max_s', 45), ('max_file_mb', 300)]},
                 "download_retries": int(merged.get('pipeline.download_retries', 2)),
             },
             "review": {

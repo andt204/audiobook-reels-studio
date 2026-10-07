@@ -4,6 +4,7 @@ Hỗ trợ sinh bản tóm tắt ý tưởng kịch bản (Phase 1) và sinh pro
 """
 
 import json
+from pathlib import Path
 import asyncio
 import random
 import logging
@@ -178,7 +179,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy theo định dạng sau:
         on_retry=None,
     ) -> Dict[str, Any]:
         """
-        Gemini lần 2: Sinh prompt chi tiết 4 phân cảnh (animation + lời thoại) cho Muse AI.
+        Gemini lần 2: Sinh prompt chi tiết 5 phân cảnh 38 giây (animation + lời thoại) cho Muse AI.
         Nhịp thoại liên tục, thời lượng linh hoạt, khoảng lặng và câu kết tự nhiên.
         """
         if not self.api_key:
@@ -206,22 +207,23 @@ Dựa trên bản tóm tắt ý tưởng đã duyệt:
 {note_clause}
 
 Yêu cầu chi tiết:
-1. Tạo đúng 4 phân đoạn. Chất liệu xuyên suốt: Minimalist Chalkboard Line-Art Animation dọc 9:16, bảng đen vân xước, phấn trắng vẽ tay, faceless, film grain nhẹ. Không dùng 2D vector màu hoặc đổi phong cách sang cinematic.
-2. Viết MỘT mạch thoại chân thành, tự nhiên, rồi chia các vế theo hình ảnh; không viết 4 câu độc lập máy móc. Cảnh 1 treo lửng, cảnh 2 nối câu và hạ nhịp; cảnh 3 là câu ngắn dứt khoát; cảnh 4 nối ý, lắng đọng và chứa tinh thần câu chốt: "{cau_chot}". Không ép số từ bằng nhau giữa các cảnh.
-3. Tổng thời lượng 16–26 giây, phân bổ linh hoạt (tham khảo 3.5 / 4 / 3.5 / 5.5 giây). Nếu lời dài thì rút gọn hoặc tăng thời lượng trong giới hạn, không đọc dồn để nhồi câu. Mục tiêu 2.5–4 đơn vị tách bởi khoảng trắng/giây trong thời gian có thoại, kiểm tra cả câu nối xuyên cảnh. Cảnh 3 ít lời hơn các cảnh khác.
-4. Cảnh 2 để 1 giây cuối im lặng hoàn toàn; cảnh 4 giữ hình ảnh thêm 1.5 giây sau câu kết rồi fade-out. Tránh khoảng lặng ở điểm nối câu giữa cảnh 1 và 2. Giọng đọc nhất quán, có hơi thở, đổi tốc độ và nhấn từ theo cảm xúc; không diễn quá mức.
-5. Mỗi phân đoạn gồm title, duration_s (số), animation, loi_thoai, voice_label, voice_direction, silence_tail_s (số). silence_tail_s phải nhỏ hơn duration_s; mặc định các cảnh lần lượt 0, 1, 0, 1.5. Mô tả camera và chuyển động cụ thể, có chuyển cảnh nối mượt.
-6. Dẫn nguồn sách đã duyệt: {summary.get('sach_tham_khao')}. Mở đầu bằng nỗi đau/thực trạng, không mở bằng tên sách. Cuối cảnh 1 hoặc đầu cảnh 2 nhắc đầy đủ tên sách và tác giả đúng nguồn trong loi_thoai, duy nhất một lần, tự nhiên như "Trong [tên sách], [tác giả] gợi nhắc...". Tiếp nối bằng luận điểm liên quan, diễn giải ý tưởng, không bịa trích dẫn nguyên văn, nghiên cứu hoặc câu "từng cảnh báo" nếu không xác minh. Nếu nguồn trống, không tự thêm sách/tác giả.
-7. Trong animation cảnh dẫn nguồn, mô tả cuốn sách phác thảo bằng phấn và ghi rõ tên sách – tác giả đúng nguồn hiển thị ở góc bảng, xuất hiện đồng thời khi đọc tên sách; chữ nét phấn được dựng chính xác, không che nhân vật/phụ đề. Không thêm chữ tùy tiện khác. caption: mô tả bài đăng; hashtags: danh sách. Phụ đề tiếng Việt Montserrat đậm trắng viền đen theo cụm từ.
-8. Ưu tiên tổng 16 giây (3.5 / 4 / 3.5 / 5), kể cả phần dẫn sách. Rút ngắn câu còn khoảng 35–45 đơn vị tách bởi khoảng trắng, không nhồi lời hoặc đọc nhanh để đủ 16 giây; nếu tên sách/tác giả dài có thể tăng trong giới hạn 26 giây. Kiểm tra từng cảnh có đủ thời gian đọc sau khi trừ khoảng lặng.
+1. Chuyển 4 ý diễn biến đã duyệt thành đúng 5 phân đoạn theo mẫu 38 giây dưới đây. Giữ đúng phong cách và bố cục của mẫu; không rút về 16 giây.
+2. Nhịp thoại podcast/tâm sự thư thả, sâu lắng, câu ngắn xen câu dài, ngưng tự nhiên 0.5 giây giữa ý lớn. Không đọc vội hoặc nhồi lời; tối đa 4.5 đơn vị tách bởi khoảng trắng/giây có thoại.
+3. duration_s lần lượt 6.5, 8, 8.5, 7.5, 7.5; silence_tail_s lần lượt 0, 0, 0.8, 0, 2.5. Tổng đúng 38 giây, lời cuối dứt ở giây 35.5.
+4. Dẫn tên sách và tác giả trong cảnh 2 cùng hình cuốn sách ở góc bảng. Giữ nguồn đã duyệt, diễn giải có căn cứ, không bịa trích dẫn.
+5. Mỗi cảnh gồm title, duration_s, animation, loi_thoai, voice_label, voice_direction, silence_tail_s. Điền nội dung cụ thể thay các mô tả trong ngoặc vuông; không trả placeholder.
+6. hook_tagline IN HOA riêng cho video, khơi tò mò, không dùng ID/tên lưu trữ làm hook. caption và hashtags phù hợp chủ đề.
+Mẫu bắt buộc:
+{Path(__file__).with_name('muse_prompt_38s.txt').read_text(encoding='utf-8')}
 Trả về DUY NHẤT JSON thuần:
 {{
   "hook_tagline":"Câu hỏi hoặc nghịch lý ngắn khơi tò mò, riêng cho chủ đề video, IN HOA",
   "phan_doan": [
-    {{"title":"Mở đầu dồn nén","duration_s":3.5,"animation":"...","loi_thoai":"...","voice_label":"Vế đầu câu 1 - Treo lửng","voice_direction":"...","silence_tail_s":0}},
-    {{"title":"Cạn kiệt & Hạ nhịp","duration_s":4,"animation":"...","loi_thoai":"...","voice_label":"Nối tiếp câu 1","voice_direction":"...","silence_tail_s":1}},
-    {{"title":"Cú bẻ ngoặt dứt khoát","duration_s":3.5,"animation":"...","loi_thoai":"...","voice_label":"Câu ngắn - Kết thúc sớm","voice_direction":"...","silence_tail_s":0}},
-    {{"title":"Không gian mở & Lắng đọng","duration_s":5.5,"animation":"...","loi_thoai":"...","voice_label":"Nối ý cảnh 3 - Chữa lành","voice_direction":"...","silence_tail_s":1.5}}
+    {{"title":"Khởi đầu trăn trở","duration_s":6.5,"animation":"...","loi_thoai":"...","voice_label":"...","voice_direction":"...","silence_tail_s":0}},
+    {{"title":"Dẫn chứng từ trang sách","duration_s":8,"animation":"...","loi_thoai":"...","voice_label":"...","voice_direction":"...","silence_tail_s":0}},
+    {{"title":"Sự thật & Điểm nghẽn tâm lý","duration_s":8.5,"animation":"...","loi_thoai":"...","voice_label":"...","voice_direction":"...","silence_tail_s":0.8}},
+    {{"title":"Bước ngoặt hành động","duration_s":7.5,"animation":"...","loi_thoai":"...","voice_label":"...","voice_direction":"...","silence_tail_s":0}},
+    {{"title":"Đúc kết & Không gian chữa lành","duration_s":7.5,"animation":"...","loi_thoai":"...","voice_label":"...","voice_direction":"...","silence_tail_s":2.5}}
   ],
   "caption":"...",
   "hashtags":["#sachnoi","#phattrienbanthan"]
@@ -230,6 +232,7 @@ Trả về DUY NHẤT JSON thuần:
 
         def validate(data):
             from backend.app.services.prompt_builder import PromptBuilder
+            if len(data.get('phan_doan',[]))!=5: raise ValueError('Mẫu mới cần đúng 5 phân đoạn 38 giây.')
             data['phan_doan']=PromptBuilder.normalize_scenes(data)
             data['sach_tham_khao']=str(summary.get('sach_tham_khao') or '').strip()
             PromptBuilder.build_muse_prompt(data,profile)
@@ -247,10 +250,10 @@ Trả về DUY NHẤT JSON thuần:
         instructions="""Bạn là biên tập viên review kịch bản Reels, đánh giá nội dung theo ngữ nghĩa.
 Review và sửa trực tiếp kịch bản nháp sau đây trong MỘT phản hồi, không yêu cầu một lượt viết lại riêng.
 - Giữ thông điệp, đúng sách và tác giả theo nguon_sach_goc. Chấp nhận tên dịch tiếng Việt, tên rút gọn rõ nghĩa, cách viết/phát âm tương đương nếu chắc chắn là cùng sách/tác giả. Không đối chiếu từng ký tự. Khi không chắc tên tương đương, sửa thành tên từ nguồn gốc thay vì tự đoán.
-- Mở bằng nỗi đau, nhắc tên sách và tác giả tự nhiên cuối cảnh 1 hoặc đầu cảnh 2, cùng hình cuốn sách nét phấn và nhãn nguồn ở góc bảng. Nếu thiếu, thêm hoặc viết lại ngắn gọn; không chuyển sang sách khác. Nếu nguồn trống, không tự thêm nguồn.
+- Mở bằng nỗi đau, nhắc tên sách và tác giả tự nhiên trong cảnh 2, cùng hình cuốn sách nét phấn và nhãn nguồn ở góc bảng. Nếu thiếu, thêm hoặc viết lại ngắn gọn; không chuyển sang sách khác. Nếu nguồn trống, không tự thêm nguồn.
 - Kiểm tra cả nhịp kể, ngữ điệu, tính chân thật, độ khớp lời thoại và hình ảnh. Diễn giải ý sách, không bịa trích dẫn nguyên văn, nghiên cứu hoặc lời tác giả chưa có dẫn chứng.
 - Tạo hoặc sửa hook_tagline: một câu hỏi/nghịch lý khơi tò mò đúng chủ đề và nỗi đau người xem, khoảng 6–14 từ, IN HOA, tối đa 2 dòng. Không dùng câu tóm tắt chung chung, tiền tố CHỦ ĐỀ, hứa hẹn sai, thông tin giật gân vô căn cứ; câu trả lời phải có trong kịch bản. Không sao chép cùng một hook cho mọi video. Không dùng nguyên tên lưu trữ/chu_de làm hook. Hook là chữ ghim xuyên suốt ở Top Header, cách mép trên 15–20% chiều cao trong vùng an toàn, không thuộc lời đọc, tách phụ đề động ở Center-Lower và nhãn sách ở góc bảng.
-- Giữ đúng 4 cảnh chalkboard 9:16, tổng 16–26 giây, ưu tiên khoảng 16 giây, câu nối mượt; 1 giây lặng cuối cảnh 2, 1.5 giây hình ảnh cuối cảnh 4. Rút gọn lời để đọc tự nhiên, tối đa 4.5 đơn vị tách bởi khoảng trắng/giây có thoại. Không thay chỉ dẫn hình ảnh bằng nhận xét review.
+- Giữ đúng 5 cảnh chalkboard 9:16, tổng 38 giây, duration_s lần lượt 6.5, 8, 8.5, 7.5, 7.5 và silence_tail_s lần lượt 0, 0, 0.8, 0, 2.5. Cảnh 1 trăn trở; cảnh 2 dẫn sách; cảnh 3 nghịch lý; cảnh 4 hành động; cảnh 5 đúc kết. Nhịp podcast sâu lắng, câu dài ngắn phong phú, ngưng 0.5 giây giữa các ý lớn, không ép tốc độ; tối đa 4.5 đơn vị/giây có thoại. Phụ đề chỉ hiện đúng cảnh, không hiện sớm hoặc chồng chữ. Lời kết dứt ở giây 35.5, dành 2.5 giây cho piano và hình ảnh fade-out.
 Trả DUY NHẤT JSON gồm approved (boolean), review_notes (danh sách nhận xét ngắn), prompt_data (toàn bộ kịch bản đã sửa, gồm hook_tagline, phan_doan, caption, hashtags).
 Trong phan_doan mỗi cảnh có title, duration_s, animation, loi_thoai, voice_label, voice_direction, silence_tail_s.
 approved=true khi bản đã sửa đáp ứng yêu cầu. Chỉ approved=false khi không thể sửa do thiếu nguồn thiết yếu hoặc mâu thuẫn không thể giải quyết; giải thích trong review_notes.
@@ -267,6 +270,7 @@ Dữ liệu để review:
             result=response.get('prompt_data')
             if not isinstance(result,dict): raise ValueError('Review thiếu kịch bản đã sửa.')
             from backend.app.services.prompt_builder import PromptBuilder
+            if len(result.get('phan_doan',[]))!=5: raise ValueError('Review cần đúng 5 phân đoạn 38 giây.')
             result['phan_doan']=PromptBuilder.normalize_scenes(result)
             if not isinstance(result.get('hook_tagline'),str) or not result['hook_tagline'].strip():
                 raise ValueError('Review thiếu câu hook_tagline ghim xuyên suốt.')
