@@ -59,6 +59,37 @@ class FakeMuse:
         return result
 
 @pytest.mark.asyncio
+async def test_ui_schedule_receipt_without_id_is_saved_and_not_resent(repo,test_db_path,fixed):
+    pid,cfg=await setup(repo,count=1)
+    class UiMuse(FakeMuse):
+        async def execute(self,*args):
+            result=await super().execute(*args)
+            for item in result['items']:
+                item.update(schedule_id=None,schedule_url='https://business.facebook.com/latest/posts/scheduled_posts?asset_id=123',reason='Verified correct Reel, Page and time in Content > Scheduled.')
+            return result
+    client=UiMuse()
+    await service.handoff_profile(test_db_path,pid,client)
+    posts=await service.profile_posts(repo,pid)
+    assert posts[0]['status']=='da_len_lich' and posts[0]['muse_schedule_id'] is None
+    assert posts[0]['muse_schedule_url'].startswith('https://business.facebook.com/')
+    assert json.loads(posts[0]['schedule_receipt_json'])['status']=='accepted'
+    await service.handoff_profile(test_db_path,pid,client)
+    assert len(client.calls)==1
+    # Query and cancellation preserve the actual URL without inventing an ID.
+    item=service.item_payload(posts[0],cfg)
+    assert item['schedule_url']==posts[0]['muse_schedule_url'] and item['schedule_id'] is None
+
+def test_ui_receipts_require_identity_time_and_real_meta_url():
+    payload={'request_id':'r','batch_id':3,'page':'Page','action':'schedule','items':[{'schedule_key':'v27:g1','video_id':'ARS27','video_name':'Name','scheduled_at':'2026-10-07T20:38+07:00'}]}
+    item={**payload['items'][0],'status':'accepted','schedule_id':None,'schedule_url':'https://business.facebook.com/latest/posts/scheduled_posts?asset_id=123','reason':'Verified in scheduled content'}
+    response={**payload,'items':[item]}
+    assert receipt_items(response,payload)
+    # Equivalent time zone represents the same absolute minute.
+    assert receipt_items({**response,'items':[{**item,'scheduled_at':'2026-10-07T13:38Z'}]},payload)
+    for change in [{'schedule_url':'https://evil.example/latest/posts/scheduled_posts'}, {'reason':''}, {'video_id':'OTHER'}, {'scheduled_at':'2026-10-07T20:39+07:00'}]:
+        assert not receipt_items({**response,'items':[{**item,**change}]},payload)
+
+@pytest.mark.asyncio
 async def test_six_videos_one_command_and_persisted_slots(repo,test_db_path,fixed):
     pid,cfg=await setup(repo);client=FakeMuse()
     await asyncio.gather(service.handoff_profile(test_db_path,pid,client),service.handoff_profile(test_db_path,pid,client))

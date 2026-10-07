@@ -58,7 +58,7 @@ async def calendar(profile_id:Optional[int]=None,days:int=30,repo:Repository=Dep
     args=(end,start,profile_id) if profile_id else (end,start)
     batches=await service.rows(repo,'SELECT b.*,f.name AS profile_name FROM schedule_batches b JOIN profiles f ON f.id=b.profile_id'+where+' ORDER BY b.id DESC LIMIT 30',args)
     for batch in batches:
-        batch['slots']=await service.rows(repo,'SELECT s.*,p.status AS post_status,p.video_id,p.generation,p.error_message,p.muse_schedule_id,v.muse_video_name FROM schedule_slots s LEFT JOIN posts p ON p.id=s.post_id LEFT JOIN videos v ON v.id=p.video_id WHERE s.batch_id=? ORDER BY s.planned_at',(batch['id'],))
+        batch['slots']=await service.rows(repo,'SELECT s.*,p.status AS post_status,p.video_id,p.generation,p.error_message,p.muse_schedule_id,p.muse_schedule_url,v.muse_video_name FROM schedule_slots s LEFT JOIN posts p ON p.id=s.post_id LEFT JOIN videos v ON v.id=p.video_id WHERE s.batch_id=? ORDER BY s.planned_at',(batch['id'],))
     waiting=await service.rows(repo,"SELECT p.*,v.muse_video_name,v.profile_id FROM posts p JOIN videos v ON v.id=p.video_id WHERE p.schedule_owner='scheduled_muse' AND p.status NOT IN ('da_dang','da_huy')"+(' AND v.profile_id=?' if profile_id else '')+' ORDER BY p.approved_at,p.id',(profile_id,) if profile_id else ())
     alerts=await service.rows(repo,"SELECT created_at,message FROM events WHERE event_type LIKE 'schedule.%' AND level IN ('warning','error')"+(' AND ref_type=\'profile\' AND ref_id=?' if profile_id else '')+' ORDER BY id DESC LIMIT 15',(profile_id,) if profile_id else ())
     return {'batches':batches,'waiting':waiting,'alerts':alerts}

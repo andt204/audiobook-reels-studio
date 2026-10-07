@@ -252,7 +252,8 @@ async def init_db(db_path: Path | str = DB_PATH) -> None:
             'posts':{'publish_requested':'INTEGER DEFAULT 0','publish_payload':'TEXT',
                      'publish_sent_at':'TEXT','publish_reply':'TEXT',
                      'scheduled_at':'TEXT','slot_key':'TEXT','window_end':'TEXT',
-                     'schedule_state':"TEXT DEFAULT 'waiting'"}
+                     'schedule_state':"TEXT DEFAULT 'waiting'",
+                     'muse_schedule_url':'TEXT','schedule_receipt_json':'TEXT'}
         }.items():
             columns=await conn.execute(f'PRAGMA table_info({table})')
             existing={column[1] for column in await columns.fetchall()}

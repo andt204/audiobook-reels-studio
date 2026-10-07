@@ -139,7 +139,7 @@ async def assign_batch(repo,pid,batch,cfg,at):
         if await row(repo,"SELECT id FROM post_schedule_history WHERE post_id=? AND outcome IN ('unknown','accepted')",(p['id'],)): continue
         generation=p['generation']
         if await row(repo,'SELECT id FROM post_schedule_history WHERE post_id=? AND generation=?',(p['id'],generation)): generation+=1
-        cursor=await repo.conn.execute("UPDATE posts SET status='da_xep_gio',schedule_owner='scheduled_muse',batch_id=?,generation=?,scheduled_at=?,publish_sent_at=NULL,muse_schedule_id=NULL,cancel_attempts=0,updated_at=? WHERE id=? AND status='cho_xep_lich'",(batch['id'],generation,s['planned_at'],stamp(),p['id']))
+        cursor=await repo.conn.execute("UPDATE posts SET status='da_xep_gio',schedule_owner='scheduled_muse',batch_id=?,generation=?,scheduled_at=?,publish_sent_at=NULL,muse_schedule_id=NULL,muse_schedule_url=NULL,schedule_receipt_json=NULL,cancel_attempts=0,updated_at=? WHERE id=? AND status='cho_xep_lich'",(batch['id'],generation,s['planned_at'],stamp(),p['id']))
         if cursor.rowcount!=1: continue
         await repo.conn.execute("UPDATE schedule_slots SET status='assigned',post_id=? WHERE id=? AND status='open'",(p['id'],s['id']))
         await repo.conn.execute("INSERT INTO post_schedule_history(post_id,generation,batch_id,scheduled_at,outcome,created_at) VALUES (?,?,?,?,'never_accepted',?)",(p['id'],generation,batch['id'],s['planned_at'],stamp()))
@@ -150,7 +150,7 @@ def item_payload(post,cfg):
     saved=json.loads(post['publish_payload'])
     return {'post_id':post['id'],'schedule_key':f"v{post['video_id']}:g{post['generation']}",'video_id':saved['video_id'],'video_name':saved['video_name'],
             'chat_url':saved['chat_url'],'message_id':saved.get('message_id'),'video_index':saved.get('video_index',0),'scheduled_at':instant(post['scheduled_at']).astimezone(VN).isoformat(timespec='minutes'),
-            'schedule_id':post.get('muse_schedule_id'),'caption':saved['caption'],'hashtags':saved['hashtags'],'ai_label':cfg.ai_label}
+            'schedule_id':post.get('muse_schedule_id'),'schedule_url':post.get('muse_schedule_url'),'caption':saved['caption'],'hashtags':saved['hashtags'],'ai_label':cfg.ai_label}
 
 async def prepare_command(repo,pid,action,posts,cfg,batch_id=None,run_id=None):
     payload={'request_id':str(uuid.uuid4()),'action':action,'page':cfg.page_name,'timezone':'Asia/Ho_Chi_Minh','batch_id':batch_id,
@@ -175,10 +175,10 @@ async def set_outcome(repo,p,receipt,action):
         await repo.conn.execute("UPDATE posts SET status='da_dang',platform_post_url=?,posted_at=COALESCE(posted_at,?),error_type=NULL,error_message=NULL,updated_at=? WHERE id=? AND generation=?",(receipt['post_url'],at,at,*key))
         outcome='posted';slot='done'
     elif status in ('accepted','scheduled'):
-        await repo.conn.execute("UPDATE posts SET status='da_len_lich',muse_schedule_id=?,error_type=NULL,error_message=NULL,last_checked_at=?,updated_at=? WHERE id=? AND generation=?",(receipt['schedule_id'],at,at,*key))
+        await repo.conn.execute("UPDATE posts SET status='da_len_lich',muse_schedule_id=?,muse_schedule_url=COALESCE(?,muse_schedule_url),schedule_receipt_json=?,error_type=NULL,error_message=NULL,last_checked_at=?,updated_at=? WHERE id=? AND generation=?",(receipt.get('schedule_id'),receipt.get('schedule_url'),json.dumps(receipt,ensure_ascii=False),at,at,*key))
         outcome='accepted';slot='assigned'
     elif status in ('cancelled','not_found'):
-        await repo.conn.execute("UPDATE posts SET status='cho_xep_lich',muse_schedule_id=NULL,publish_sent_at=NULL,scheduled_at=NULL,batch_id=NULL,error_type=NULL,error_message=NULL,updated_at=? WHERE id=? AND generation=?",(at,*key))
+        await repo.conn.execute("UPDATE posts SET status='cho_xep_lich',muse_schedule_id=NULL,muse_schedule_url=NULL,schedule_receipt_json=NULL,publish_sent_at=NULL,scheduled_at=NULL,batch_id=NULL,error_type=NULL,error_message=NULL,updated_at=? WHERE id=? AND generation=?",(at,*key))
         outcome='cancelled' if status=='cancelled' else 'never_accepted';slot='retired'
     elif status in ('rejected','unsupported'):
         await repo.conn.execute("UPDATE posts SET status='loi',error_type='muse_lich_khong_ho_tro',error_message=?,updated_at=? WHERE id=? AND generation=?",(receipt.get('reason') or 'Muse từ chối hoặc không hỗ trợ lên lịch.',at,*key))
@@ -188,7 +188,7 @@ async def set_outcome(repo,p,receipt,action):
         await repo.conn.execute("UPDATE posts SET status=?,error_type='lich_chua_ro',error_message='Chưa có xác nhận hợp lệ; bài và slot bị khóa, không giao lại.',last_checked_at=?,updated_at=? WHERE id=? AND generation=?",(target,at,at,*key))
         outcome='unknown';slot='locked'
     await repo.conn.execute('UPDATE post_schedule_history SET outcome=?,muse_schedule_id=COALESCE(?,muse_schedule_id) WHERE post_id=? AND generation=?',(outcome,receipt.get('schedule_id') if receipt else None,*key))
-    await repo.conn.execute("UPDATE schedule_slots SET status=? WHERE post_id=? AND status IN ('assigned','locked')",(slot,p['id']))
+    await repo.conn.execute("UPDATE schedule_slots SET status=? WHERE post_id=? AND (status IN ('assigned','locked') OR (status='retired' AND ?='assigned' AND batch_id=?))",(slot,p['id'],slot,p['batch_id']))
 
 async def execute_command(db_path,cid,client=None):
     client=client or MuseScheduleClient()
@@ -418,7 +418,9 @@ async def resolve_post(repo,post_id,resolution,url=None,generation=None,schedule
             if not url or urlsplit(url).hostname not in ('facebook.com','www.facebook.com','m.facebook.com'): raise ValueError('Cần URL Facebook của bài đã đăng.')
             receipt['post_url']=url
         if resolution=='still_scheduled':
-            if not schedule_id and not p['muse_schedule_id']: raise ValueError('Thiếu schedule_id; cần đối chiếu trên Muse trước.')
+            if not schedule_id and not p['muse_schedule_id'] and not p.get('muse_schedule_url'): raise ValueError('Thiếu xác nhận lịch; cần đối chiếu trên Muse trước.')
+            receipt['schedule_url']=p.get('muse_schedule_url')
+            receipt['reason']='Người dùng xác nhận lịch vẫn tồn tại trên Meta Business Suite.'
             receipt['schedule_id']=schedule_id or p['muse_schedule_id']
         await set_outcome(repo,p,receipt,'query')
         await repo.log_event('schedule.manual_resolve','info',f'Người dùng xác nhận: {resolution}',ref_type='post',ref_id=p['id'])

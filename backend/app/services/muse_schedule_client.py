@@ -41,7 +41,16 @@ def receipt_items(response,payload):
         if payload['action']=='schedule':
             if item.get('video_id')!=wanted['video_id'] or item.get('video_name')!=wanted['video_name']: continue
         if item['status'] in ('accepted','scheduled'):
-            if not isinstance(item.get('schedule_id'),str) or not item['schedule_id'].strip(): continue
+            has_id=isinstance(item.get('schedule_id'),str) and bool(item['schedule_id'].strip())
+            if not has_id:
+                # A real Business Suite receipt may expose only the Page's scheduled list.
+                # Trust Muse's per-video confirmation, never invent a remote ID.
+                try: link=urlsplit(item.get('schedule_url') or '')
+                except (ValueError,TypeError): continue
+                if link.scheme!='https' or link.hostname!='business.facebook.com' or link.username or link.password: continue
+                if not link.path.startswith('/latest/') or not isinstance(item.get('reason'),str) or not item['reason'].strip(): continue
+                if item.get('video_id')!=wanted['video_id'] or item.get('video_name')!=wanted['video_name']: continue
+                item={**item,'schedule_id':None}
             try:
                 actual=instant(item['scheduled_at']);planned=instant(wanted['scheduled_at'])
                 if actual.replace(second=0,microsecond=0)!=planned.replace(second=0,microsecond=0): continue
@@ -59,10 +68,17 @@ def receipt_items(response,payload):
 def build_prompt(payload):
     rules={
       'schedule':'LÊN LỊCH cho toàn bộ danh sách video trong một đợt. Không đăng ngay; đăng từng video đúng scheduled_at (UTC+7), lên đúng page, caption/hashtags và nhãn AI theo ai_label (true bật, false tắt). Giữ nguyên video, không tạo lại. Dùng link chat gốc để tìm đúng video. Nếu lỡ giờ hoặc ra ngoài khung, không đăng bù, không đăng dồn; báo lại lỗi. Không thêm bài khác, không đưa mã hoặc tên lưu trữ vào video/caption. Nếu không thể tự thực thi đúng giờ thì trả unsupported, không giả accepted. Mỗi mục trả schedule_key, video_id, video_name, status accepted/rejected/unsupported, scheduled_at, schedule_id, reason.',
-      'cancel':'HỦY lịch của các mục được liệt kê nếu CHƯA đăng. Không xóa bài đã đăng. Mỗi mục trả schedule_key, status cancelled/already_posted/not_found/failed, post_url, reason. Không giả xác nhận. Chỉ nhắm đúng schedule_id và thế hệ, không hủy lịch khác.',
+      'cancel':'HỦY lịch của các mục được liệt kê nếu CHƯA đăng. Không xóa bài đã đăng. Mỗi mục trả schedule_key, status cancelled/already_posted/not_found/failed, post_url, reason. Không giả xác nhận. Chỉ nhắm đúng thế hệ và schedule_id nếu có; nếu thiếu ID thì đối chiếu duy nhất đúng bài trên giao diện theo hướng dẫn bên dưới, không hủy lịch khác.',
       'query':'CHỈ ĐỌC, không đăng, hủy hoặc sửa gì. Liệt kê tất cả lịch đang chờ và bài đã đăng trong 72 giờ qua của page, đồng thời tra cứu riêng toàn bộ schedule_key được yêu cầu kể cả ngoài 72 giờ. Mỗi mục trả schedule_key, schedule_id, scheduled_at, status scheduled/posted/cancelled/not_found, post_url. Nếu không tra cứu chắc chắn không có lịch đang hiệu lực thì không trả not_found. Thêm complete=true chỉ khi danh sách toàn trang đầy đủ; false nếu thiếu hoặc không hỗ trợ.'
     }
-    return rules[payload['action']]+'\nTrả đúng một khối JSON gồm request_id, batch_id (nếu có), page, items (một kết quả mỗi mục), complete (cho query). Chưa làm được phải báo rõ, không bịa ID/lịch/link.\nDữ liệu:\n'+json.dumps(payload,ensure_ascii=False,indent=2)
+    ui_rules='''
+Ưu tiên lên lịch gốc của Facebook bằng trình duyệt trong Meta Business Suite; nếu connector lỗi 403, vẫn thử đường giao diện. Không dùng cron hoặc đăng ngay thay thế.
+Chỉ accepted/scheduled khi thấy đúng Reel trong Content > Scheduled, đúng Page và thời điểm thực tế (UTC+7). Kiểm tra đã đăng/đã hẹn để tránh trùng trước khi tạo lịch.
+Nếu giao diện không cung cấp schedule_id, trả null, kèm schedule_url thật và reason mô tả việc đối chiếu đúng video, Page, ngày giờ và caption. Mỗi mục luôn trả video_id và video_name. Không bịa ID hoặc coi link danh sách lịch là ID riêng của bài.
+Khi tra cứu hoặc hủy mà schedule_id=null: mở schedule_url, tìm đúng video theo video_id/video_name, giờ đã hẹn và caption, dùng chat_url để đối chiếu nguồn. Nếu không xác định duy nhất được thì báo không chắc chắn/failed, không thao tác nhầm bài. Không xóa bài đã đăng.
+Nhãn AI chỉ theo ai_label; false nghĩa là không bật.
+'''
+    return rules[payload['action']]+ui_rules+'\nTrả đúng một khối JSON gồm request_id, batch_id (nếu có), page, items (một kết quả mỗi mục), complete (cho query). Chưa làm được phải báo rõ, không bịa ID/lịch/link.\nDữ liệu:\n'+json.dumps(payload,ensure_ascii=False,indent=2)
 
 class MuseScheduleClient:
     async def execute(self,payload,chat_url,before_send,on_chat):
