@@ -1,5 +1,5 @@
 """One prompt per batch; structured receipts, no inferred success from prose."""
-import asyncio,json,sys
+import asyncio,json,sys,logging
 from urllib.parse import urlsplit
 from playwright.async_api import async_playwright
 from backend.app.config import COOKIES_DIR,MUSE_AI_URL
@@ -103,6 +103,7 @@ class MuseScheduleClient:
                     await page.locator(SEL.input).press('Enter')
                     if '/thread/' in page.url and not page.url.endswith('/new'): await callback(on_chat,page.url)
                     await wait_send_confirmation(page,prompt)
+                    logging.getLogger('uvicorn.error.schedule').info('[LỊCH MUSE] Giao diện xác nhận gửi lệnh %s; chờ JSON tối đa 15 phút.',payload['action'])
                     if '/thread/' not in page.url or page.url.endswith('/new'): raise RuntimeError('Không đọc được URL chat điều phối.')
                     await callback(on_chat,page.url)
                     url=page.url;deadline=asyncio.get_running_loop().time()+900

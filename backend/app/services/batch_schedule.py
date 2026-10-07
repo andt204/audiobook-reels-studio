@@ -1,10 +1,14 @@
 """Batch handoff, per-generation receipts, durable replan and read-only recovery."""
-import asyncio,json,random,uuid
+import asyncio,json,random,uuid,logging
 from datetime import datetime,timedelta
 from backend.app.db import get_db_repo
 from backend.app.exceptions import EntityNotFoundError,InvalidStateTransitionError
 from backend.app.services.schedule_models import ScheduleConfig,LIVE_FIELDS,LOCKED,VN,now,stamp,instant,clock
 from backend.app.services.muse_schedule_client import MuseScheduleClient,receipt_items
+
+logger=logging.getLogger('uvicorn.error.schedule')
+def terminal(message,*args):
+    logger.info('[LỊCH MUSE %s VN] '+message,now().astimezone(VN).strftime('%H:%M:%S'),*args)
 
 async def rows(repo,sql,args=()):
     cursor=await repo.conn.execute(sql,args);return [dict(r) for r in await cursor.fetchall()]
@@ -193,6 +197,7 @@ async def execute_command(db_path,cid,client=None):
         if cursor.rowcount!=1: return
         cmd=await row(repo,'SELECT * FROM schedule_commands WHERE id=?',(cid,));payload=json.loads(cmd['payload_json'])
         profile=await repo.get_profile(cmd['profile_id'])
+    terminal('Lệnh #%s: %s cho %s video; đang mở chat điều phối.',cid,cmd['action'],len(payload['items']))
     async def before_send():
         async with get_db_repo(db_path) as repo:
             async with repo.transaction():
@@ -209,6 +214,7 @@ async def execute_command(db_path,cid,client=None):
                 cursor=await repo.conn.execute("UPDATE schedule_commands SET sent_at=? WHERE id=? AND state='sending' AND sent_at IS NULL",(stamp(),cid))
                 if cursor.rowcount==1 and cmd['action']=='schedule':
                     await repo.conn.execute('UPDATE posts SET publish_sent_at=? WHERE id IN (SELECT post_id FROM schedule_command_items WHERE command_id=?)',(stamp(),cid))
+                if cursor.rowcount==1: terminal('Lệnh #%s: đã ghi journal trước khi gửi Enter.',cid)
                 return cursor.rowcount==1
     async def on_chat(url):
         async with get_db_repo(db_path) as repo: await repo.conn.execute('UPDATE profiles SET schedule_chat_url=? WHERE id=?',(url,cmd['profile_id']))
@@ -237,6 +243,7 @@ async def execute_command(db_path,cid,client=None):
             state='done' if sent and len(valid)==len(payload['items']) else 'unknown' if sent else 'failed'
             await repo.conn.execute('UPDATE schedule_commands SET state=?,reply_json=?,finished_at=? WHERE id=?',(state,json.dumps(response,ensure_ascii=False) if response else None,stamp(),cid))
             await repo.log_event('schedule.receipt','info' if state=='done' else 'warning',f"Đợt {cmd['batch_id'] or '-'}: {len(payload['items'])} bài, {len(valid)} phản hồi hợp lệ, {len(payload['items'])-len(valid)} chưa rõ/chưa gửi.",ref_type='profile',ref_id=cmd['profile_id'])
+    terminal('Lệnh #%s kết thúc: %s; %s/%s phản hồi hợp lệ.',cid,state,len(valid),len(payload['items']))
     if cmd['action']!='query' or state!='done':
         await notify(db_path,f"Lịch Muse · {payload['page']} · {cmd['action']}: {len(valid)}/{len(payload['items'])} kết quả hợp lệ. Trạng thái: {state}.")
 
@@ -265,12 +272,18 @@ async def handoff_profile(db_path,pid,client=None,force=False,run_id=None):
     async with get_db_repo(db_path) as repo:
         async with repo.transaction():
             profile,cfg=await config(repo,pid)
-            if not cfg.schedule_enabled or cfg.publish_mode!='scheduled_muse' or not profile['active'] or profile['is_paused']: return
+            if not cfg.schedule_enabled or cfg.publish_mode!='scheduled_muse' or not profile['active'] or profile['is_paused']:
+                terminal('Hồ sơ #%s: bỏ qua (chế độ=%s, bật lịch=%s, hoạt động=%s, tạm dừng=%s).',pid,cfg.publish_mode,cfg.schedule_enabled,bool(profile['active']),bool(profile['is_paused']))
+                return
             running=await row(repo,"SELECT id FROM replan_runs WHERE profile_id=? AND status='running'",(pid,))
-            if running and running['id']!=run_id: return
-            if await row(repo,"SELECT id FROM schedule_commands WHERE profile_id=? AND state IN ('prepared','sending')",(pid,)): return
+            if running and running['id']!=run_id:
+                terminal('Hồ sơ #%s: chờ tiến trình áp dụng #%s hoàn tất.',pid,running['id']);return
+            if await row(repo,"SELECT id FROM schedule_commands WHERE profile_id=? AND state IN ('prepared','sending')",(pid,)):
+                terminal('Hồ sơ #%s: đã có lệnh chuẩn bị/đang gửi; không gửi thêm.',pid);return
             at=now();start,end,handoff=period(cfg,at)
-            if not force and at<handoff: return
+            queued=await row(repo,"SELECT COUNT(*) AS n FROM posts p JOIN videos v ON v.id=p.video_id WHERE v.profile_id=? AND p.status='cho_xep_lich' AND p.publish_requested=1",(pid,))
+            if not force and at<handoff:
+                terminal('Hồ sơ #%s: %s video hợp lệ chờ lịch; chờ giờ giao %s cho đợt %s–%s.',pid,queued['n'],handoff.astimezone(VN).strftime('%d/%m/%Y %H:%M'),start,end);return
             # An unsent reservation from a previous period must return to FIFO,
             # never get dispatched late or disappear behind the next batch.
             for expired in await rows(repo,"SELECT p.* FROM posts p JOIN videos v ON v.id=p.video_id WHERE v.profile_id=? AND p.status='da_xep_gio' AND p.publish_sent_at IS NULL AND p.scheduled_at<?",(pid,stamp(at+timedelta(minutes=cfg.min_lead_minutes)))):
@@ -281,11 +294,14 @@ async def handoff_profile(db_path,pid,client=None,force=False,run_id=None):
             await assign_batch(repo,pid,batch,cfg,at)
             posts=await rows(repo,"SELECT * FROM posts WHERE batch_id=? AND status='da_xep_gio' AND schedule_owner='scheduled_muse' ORDER BY scheduled_at,id",(batch['id'],))
             if not posts:
+                available=await row(repo,"SELECT COUNT(*) AS n FROM schedule_slots WHERE batch_id=? AND status='open'",(batch['id'],))
+                terminal('Hồ sơ #%s, đợt #%s: chưa gửi; %s video chờ, %s khung trống, chính sách=%s.',pid,batch['id'],queued['n'],available['n'],cfg.partial_batch_policy)
                 if not batch['last_wait_notice'] or now()-instant(batch['last_wait_notice'])>=timedelta(hours=1):
                     await repo.log_event('schedule.wait','warning' if cfg.partial_batch_policy=='wait' else 'info','Chưa đủ video/slot để giao đợt; chờ video được duyệt.',ref_type='profile',ref_id=pid)
                     await repo.conn.execute('UPDATE schedule_batches SET last_wait_notice=? WHERE id=?',(stamp(),batch['id']))
                 return
             cid=await prepare_command(repo,pid,'schedule',posts,cfg,batch['id'],run_id)
+            terminal('Hồ sơ #%s, đợt #%s: giao %s video bằng một prompt, lệnh #%s.',pid,batch['id'],len(posts),cid)
     await execute_command(db_path,cid,client)
     async with get_db_repo(db_path) as repo:
         await repo.conn.execute("UPDATE schedule_batches SET status='active' WHERE id=? AND status='planning'",(batch['id'],))
@@ -409,8 +425,10 @@ async def resolve_post(repo,post_id,resolution,url=None,generation=None,schedule
         return await row(repo,'SELECT * FROM posts WHERE id=?',(post_id,))
 
 async def schedule_tick(db_path,client=None):
+    terminal('Bắt đầu quét lịch.')
     async with get_db_repo(db_path) as repo:
-        if await repo.get_setting('pipeline_paused','false')=='true': return
+        if await repo.get_setting('pipeline_paused','false')=='true':
+            terminal('Pipeline đang tạm dừng; chưa giao lịch.');return
         runs=await rows(repo,"SELECT id FROM replan_runs WHERE status='running' ORDER BY id")
     for run in runs: await advance_replan(db_path,run['id'],client)
     async with get_db_repo(db_path) as repo:
@@ -428,14 +446,15 @@ async def schedule_tick(db_path,client=None):
                 if late['schedule_owner']=='scheduled_muse' and late['status'] in LOCKED|{'da_len_lich'} and late['scheduled_at'] and now()>=instant(late['scheduled_at'])+timedelta(minutes=cfg.late_tolerance_min) and late['error_type']!='lich_tre':
                     await repo.conn.execute("UPDATE posts SET error_type='lich_tre',error_message='Quá ngưỡng trễ mà chưa có xác nhận đã đăng; giữ khóa, không đăng bù.',updated_at=? WHERE id=?",(stamp(),late['id']))
                     await repo.log_event('schedule.late','warning',f"Bài #{late['id']} quá ngưỡng trễ; cần đối chiếu.",ref_type='post',ref_id=late['id'])
+    terminal('Quét xong: %s hồ sơ; chờ 15 giây đến vòng tiếp theo.',len(profiles))
 
 async def schedule_loop():
     from backend.app.config import DB_PATH
     async with get_db_repo(DB_PATH) as repo: await recover_commands(repo)
+    terminal('Worker lịch đã khởi động; nghỉ 15 giây giữa các vòng quét.')
     while True:
         try: await schedule_tick(DB_PATH)
         except asyncio.CancelledError: raise
         except Exception:
-            import logging
-            logging.getLogger(__name__).exception('Batch scheduler error')
+            logger.exception('Batch scheduler error')
         await asyncio.sleep(15)
