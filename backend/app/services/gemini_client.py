@@ -90,7 +90,7 @@ class GeminiClient:
         used_topics = used_topics or []
         keywords = keywords or []
         profile_name = profile.get("name", "Kênh Sách Nói")
-        chu_de_co_dinh = profile.get("chu_de_co_dinh", "Sách kinh điển, phát triển bản thân")
+        chu_de_co_dinh = profile.get("chu_de_co_dinh") or "Bài học từ sách trên thế giới, không giới hạn chủ đề."
         boi_canh = profile.get("boi_canh", "Không gian đọc sách ấm cúng, thư viện tối giản")
         giong_van = profile.get("giong_van", "Chiêm nghiệm, truyền cảm hứng, điềm tĩnh")
 
@@ -125,15 +125,22 @@ Góp ý biên tập từ những ý tưởng bị từ chối gần đây của 
 
         system_instruction = f"""
 Bạn là biên kịch video ngắn chuyên nghiệp hàng đầu cho kênh "{profile_name}".
-Hãy sáng tạo 1 kịch bản video ngắn (Reels/TikTok/Shorts, tỉ lệ 9:16) đúc kết 1 bài học cuộc sống hoặc triết lý sâu sắc từ một cuốn sách kinh điển.
+Hãy sáng tạo 1 kịch bản video ngắn (Reels/TikTok/Shorts, tỉ lệ 9:16) đúc kết 1 bài học hoặc góc nhìn sâu sắc từ một cuốn sách có thật trên thế giới, kinh điển hoặc đương đại.
 
 Thông tin định hướng kênh:
-- Chủ đề cố định: {chu_de_co_dinh}
+- Định hướng chủ đề của hồ sơ: {chu_de_co_dinh}
 - Bối cảnh visual: {boi_canh}
 - Giọng văn kịch bản: {giong_van}
 {avoid_clause}
 {kw_clause}
 {reject_clause}
+
+Phạm vi sáng tạo mở, không giới hạn ở phát triển bản thân và nội tâm:
+- Có thể khai thác tình cảm đôi lứa, hôn nhân, gia đình, nuôi dạy con, bạn bè, đồng nghiệp, đối nhân xử thế, học tập, làm việc, tài chính, văn hóa, lịch sử, khoa học, triết học và mọi lĩnh vực khác có bài học đáng chia sẻ từ sách.
+- Danh sách trên chỉ là ví dụ, không phải giới hạn. Có thể chọn sách thuộc bất kỳ quốc gia, thời kỳ hoặc thể loại nào, kể cả tiểu thuyết và hồi ký.
+- Chủ động đa dạng hóa lĩnh vực, nguồn sách và góc nhìn giữa các lần tạo; dùng danh sách chủ đề gần đây để tránh lặp lại cùng một nỗi đau hoặc bài học với tên khác.
+- Chọn một luận điểm cụ thể, gần gũi với đời sống và chuyển thành câu chuyện trực quan; không biến mọi chủ đề thành lời khuyên phát triển bản thân chung chung.
+- Ghi đúng tên sách và tác giả. Không bịa sách, tác giả, trích dẫn hoặc gán cho sách luận điểm không có căn cứ; diễn giải bằng lời của mình thay vì giả làm trích dẫn nguyên văn.
 
 Yêu cầu cấu trúc kịch bản (BẮT BUỘC):
 1. chu_de: Tên chủ đề / tiêu đề video ngắn gọn, gợi tò mò (dưới 15 từ).
