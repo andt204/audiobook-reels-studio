@@ -1,7 +1,6 @@
 # Stitch Audiobook Reels Studio — Automation Config
 auto_mode: false
 max_concurrent: 2
-daily_video_limit: 5
 max_reject_streak: 3
 summary_remind_hours: 12
 summary_expire_days: 3

@@ -39,7 +39,6 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
   const [newKeyword, setNewKeyword] = useState('');
   const [soTuMin, setSoTuMin] = useState(profile?.so_tu_min || 12);
   const [soTuMax, setSoTuMax] = useState(profile?.so_tu_max || 15);
-  const [hanMucNgay, setHanMucNgay] = useState(profile?.han_muc_ngay || 5);
   const [active, setActive] = useState(profile?.active ?? true);
 
   useEffect(() => {
@@ -53,7 +52,6 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
       setTuKhoa(profile.tu_khoa || []);
       setSoTuMin(profile.so_tu_min);
       setSoTuMax(profile.so_tu_max);
-      setHanMucNgay(profile.han_muc_ngay);
       setActive(profile.active);
     }
   }, [profile]);
@@ -90,7 +88,6 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
       tu_khoa: tuKhoa,
       so_tu_min: Number(soTuMin),
       so_tu_max: Number(soTuMax),
-      han_muc_ngay: Number(hanMucNgay),
       active,
     });
   };
@@ -324,8 +321,8 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
         </div>
       </div>
 
-      {/* 7. Giới hạn số từ & Hạn mức */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 bg-surface-container-low/50 rounded-xl border border-outline-variant/20">
+      {/* 7. Giới hạn số từ */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-surface-container-low/50 rounded-xl border border-outline-variant/20">
         <div className="flex flex-col gap-1">
           <label className="text-[11px] font-semibold text-on-surface-variant">
             Số từ tối thiểu (mỗi đoạn 5s)
@@ -350,17 +347,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label className="text-[11px] font-semibold text-on-surface-variant">
-            Hạn mức Reels / ngày
-          </label>
-          <input
-            type="number"
-            value={hanMucNgay}
-            onChange={(e) => setHanMucNgay(Number(e.target.value))}
-            className="px-2.5 py-1.5 text-xs bg-white border border-outline-variant/40 rounded-lg focus:outline-none"
-          />
-        </div>
+
       </div>
 
       {/* Active toggle */}

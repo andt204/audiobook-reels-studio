@@ -220,10 +220,7 @@ export const Profiles: React.FC = () => {
                       </span>
                     )}
 
-                    <span className="text-[11px] text-on-surface-variant flex items-center gap-0.5 ml-auto">
-                      <span className="material-symbols-outlined text-[13px]">bolt</span>
-                      {p.han_muc_ngay} reels/ngày
-                    </span>
+
                   </div>
                 </div>
               );

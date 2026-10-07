@@ -24,13 +24,13 @@ async def test_result_commit_is_conditional_and_idempotent(repo):
     assert (await cursor.fetchone())[0]==1
 
 @pytest.mark.asyncio
-async def test_pause_and_quota_block_claim(repo):
+async def test_pause_blocks_claim_but_legacy_quota_does_not(repo):
     video=await queued(repo)
     await repo.set_setting('pipeline_paused','true')
     assert not await repo.claim_muse_job(video['id'])
     await repo.set_setting('pipeline_paused','false')
     await repo.conn.execute('UPDATE profiles SET han_muc_ngay=0 WHERE id=?',(video['profile_id'],))
-    assert not await repo.claim_muse_job(video['id'])
+    assert await repo.claim_muse_job(video['id'])
 
 @pytest.mark.asyncio
 async def test_interface_error_pauses_worker_and_preserves_reply(repo):
@@ -59,18 +59,13 @@ async def test_migration_preserves_v1_data(tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_two_jobs_claim_when_quota_allows_and_explain_when_full(repo):
+async def test_two_jobs_claim_despite_legacy_daily_quota(repo):
     first=await queued(repo)
     profile_id=first['profile_id']
     idea=await repo.create_idea({'profile_id':profile_id,'chu_de':'second topic','thong_diep':'message'})
     _,second=await repo.atomic_approve_idea(idea['id'])
     await repo.conn.execute('UPDATE profiles SET han_muc_ngay=1 WHERE id=?',(profile_id,))
     assert await repo.claim_muse_job(first['id'])
-    assert not await repo.claim_muse_job(second['id'])
-    cursor=await repo.conn.execute("SELECT message FROM events WHERE event_type='muse.queue_blocked' AND ref_id=?",(second['id'],))
-    assert '1/1' in (await cursor.fetchone())[0]
-    assert (await repo.get_video_with_details(second['id']))['status']=='cho_tao'
-    await repo.conn.execute('UPDATE profiles SET han_muc_ngay=2 WHERE id=?',(profile_id,))
     assert await repo.claim_muse_job(second['id'])
 
 

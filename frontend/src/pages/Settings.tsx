@@ -9,7 +9,6 @@ import {
 import { SettingsResponse } from '../api/types';
 import { showToast } from '../hooks/useToast';
 import { ScheduleWorkspace } from '../components/ScheduleWorkspace';
-import { DailyVideoLimits } from '../components/DailyVideoLimits';
 
 const DEFAULT_SETTINGS_STATE: SettingsResponse = {
   pipeline: {
@@ -197,7 +196,6 @@ export const Settings: React.FC = () => {
                 </span>
               </div>
 
-              <DailyVideoLimits />
 
               {/* Video Timeout */}
               <div className="flex flex-col gap-1.5">
