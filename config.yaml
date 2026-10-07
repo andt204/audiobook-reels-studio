@@ -14,6 +14,5 @@ words_per_segment:
 action_delay_sec:
   min: 2
   max: 6
-fixed_topic: "Trích dẫn sách nói phát triển bản thân và nội tâm (Audiobook insights)"
 fixed_background: "Mặt bảng đen cổ điển có vân xước mờ và bụi phấn trắng li ti, tỉ lệ khung dọc 9:16 tối giản không chi tiết thừa"
 scheduler_interval_sec: 30

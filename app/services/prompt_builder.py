@@ -15,7 +15,7 @@ class PromptBuilder:
         Returns:
             The formatted text prompt string.
         """
-        fixed_topic = config.get("fixed_topic", "")
+        topic = config.get("chu_de_co_dinh") or "Bài học từ sách trên thế giới, không giới hạn chủ đề."
         fixed_background = config.get("fixed_background", "")
         
         prompt_parts = []
@@ -26,7 +26,7 @@ class PromptBuilder:
             end_time = f"{(idx + 1) * 5:02d}"
             
             section = f"Phân đoạn {idx + 1} ({start_time}-{end_time} giây):\n"
-            section += f"* Chủ đề video: {fixed_topic}\n"
+            section += f"* Chủ đề video: {topic}\n"
             section += f"* Bối cảnh background: {fixed_background}\n"
             section += f"* Phong cách nhân vật & Animation: {pd.get('animation')}\n"
             section += f'* Kịch bản lồng tiếng: "{pd.get("loi_thoai")}"\n'
