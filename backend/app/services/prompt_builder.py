@@ -42,7 +42,7 @@ class PromptBuilder:
         scenes=PromptBuilder.normalize_scenes(prompt_data)
         source=str(prompt_data.get('sach_tham_khao') or '').strip()
         background=config.get('boi_canh') or config.get('fixed_background') or 'Mặt bảng đen mờ vân xước tự nhiên, bụi phấn li ti bay nhẹ, gam tối tương phản cao (High Contrast).'
-        topic=config.get('chu_de_co_dinh') or 'Bài học từ sách trên thế giới, không giới hạn chủ đề.'
+        topic=config.get('chu_de_co_dinh') or config.get('fixed_topic','')
         tone=config.get('giong_van') or 'ấm áp, chân thành, gần gũi'
         hook=' '.join(str(prompt_data.get('hook_tagline') or '').split()).upper()
         layout=f'''{HOOK_LAYOUT_RULE}
