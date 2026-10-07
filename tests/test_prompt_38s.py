@@ -17,6 +17,9 @@ def test_exact_template_and_five_scene_timing():
     assert 'Mọi khoảng ngưng chỉ dừng lời thoại' in prompt
     assert 'ngưng lời thoại 0.8s' in prompt
     assert '0.8s im lặng' not in prompt
+    assert '[PHỤ ĐỀ KARAOKE THEO TỪ]' in prompt
+    assert 'giọng đọc đến từ nào, từ đó chuyển màu vàng' in prompt
+    assert 'không chia đều thời gian' in prompt
     assert 'Phân đoạn 5 (30.5 - 38.0 giây)' in prompt
     assert 'Thoại dứt điểm ở giây 35.5' in prompt
     assert 'Nguồn đã duyệt: Book - Author' in prompt

@@ -211,6 +211,7 @@ Yêu cầu chi tiết:
 4. Dẫn tên sách và tác giả trong cảnh 2 cùng hình cuốn sách ở góc bảng. Giữ nguồn đã duyệt, diễn giải có căn cứ, không bịa trích dẫn.
 5. Mỗi cảnh gồm title, duration_s, animation, loi_thoai, voice_label, voice_direction, silence_tail_s. Điền nội dung cụ thể thay các mô tả trong ngoặc vuông; không trả placeholder.
 6. hook_tagline IN HOA riêng cho video, khơi tò mò, không dùng ID/tên lưu trữ làm hook. caption và hashtags phù hợp chủ đề.
+7. Phụ đề lời thoại karaoke theo từng từ: chữ chưa đọc trắng, từ vừa được đọc chuyển vàng và giữ đến hết cụm. Căn theo thời điểm từng từ trong âm thanh cuối cùng, không chia đều thời gian, không tô cả câu. Ngưng thoại thì ngưng tô, giữ chữ ổn định tối đa 2 dòng; không áp dụng hiệu ứng lên hook hoặc nhãn sách.
 Mẫu bắt buộc:
 {Path(__file__).with_name('muse_prompt_38s.txt').read_text(encoding='utf-8')}
 Trả về DUY NHẤT JSON thuần:
@@ -255,6 +256,7 @@ Review và sửa trực tiếp kịch bản nháp sau đây trong MỘT phản h
 Trả DUY NHẤT JSON gồm approved (boolean), review_notes (danh sách nhận xét ngắn), prompt_data (toàn bộ kịch bản đã sửa, gồm hook_tagline, phan_doan, caption, hashtags).
 Trong phan_doan mỗi cảnh có title, duration_s, animation, loi_thoai, voice_label, voice_direction, silence_tail_s.
 - silence_tail_s chỉ dừng lời thoại, không dừng nhạc nền. Sửa các chỉ dẫn “im lặng” thành “ngưng lời thoại, nhạc nền vẫn tiếp tục”. Nhạc piano phải liên tục qua các khoảng ngưng và chuyển cảnh, chỉ fade-out ở cuối video.
+- Phụ đề lời thoại phải karaoke theo từng từ dựa trên âm thanh cuối cùng: chưa đọc màu trắng, đọc đến từ nào chuyển vàng từ đó, giữ vàng đến hết cụm. Không tô cả câu hoặc tô theo thời gian chia đều; dừng tô lúc nghỉ thoại, không đổi vị trí chữ, không áp dụng lên hook và nhãn sách.
 approved=true khi bản đã sửa đáp ứng yêu cầu. Chỉ approved=false khi không thể sửa do thiếu nguồn thiết yếu hoặc mâu thuẫn không thể giải quyết; giải thích trong review_notes.
 Dữ liệu để review:
 """+review_input

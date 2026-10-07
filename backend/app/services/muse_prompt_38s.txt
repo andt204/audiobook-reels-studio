@@ -23,6 +23,16 @@
   2. Dynamic Voiceover Subtitles:
      Montserrat đậm trắng viền đen, hiện theo cụm từ đồng bộ
      lời đọc ở Center-Lower phía dưới hook.
+     [PHỤ ĐỀ KARAOKE THEO TỪ]: Trong cụm đang hiển thị, chữ chưa đọc
+     màu trắng; giọng đọc đến từ nào, từ đó chuyển màu vàng nổi bật
+     đúng lúc phát âm và giữ màu vàng đến khi cụm kết thúc.
+     Canh thời điểm từng từ theo bản âm thanh lời đọc cuối cùng,
+     không chia đều thời gian hoặc tô cả câu cùng lúc. Giữ cụm chữ
+     ổn định, tối đa 2 dòng; không nhảy vị trí khi đổi màu.
+     Khi lời thoại ngưng, dừng tiến trình tô màu, không tô trước từ
+     tiếp theo; nhạc nền vẫn tiếp tục. Chuyển sang cụm mới thì đặt
+     lại chữ màu trắng. Chỉ áp dụng karaoke cho phụ đề lời thoại,
+     không đổi màu hook cố định hoặc nhãn sách và tác giả.
      Hai vùng không chồng lên nhau hoặc che mặt nhân vật;
      nhãn sách–tác giả ở góc bảng riêng, không chồng lên Top Header.
      [QUY TẮC PHỤ ĐỀ NGHIÊM NGẶT]: Phụ đề của phân đoạn nào chỉ được
