@@ -51,7 +51,7 @@ async def test_gemini_prompt_contains_editor_feedback_without_changing_schema(mo
     assert 'Bớt sáo rỗng' in prompt and 'Old topic' in prompt
     assert 'ưu tiên góp ý mới nhất' in prompt
     assert 'Không đưa nhận xét của người duyệt' in prompt
-    assert 'Trả về DUY NHẤT' in prompt and 'ĐÚNG 4' in prompt
+    assert 'Trả về DUY NHẤT' in prompt and 'ĐÚNG 5' in prompt
     generate.reset_mock()
     await client.generate_idea_summary({'name':'fresh'},rejection_feedback=[])
     assert 'Góp ý biên tập từ những ý tưởng' not in generate.await_args.args[0]

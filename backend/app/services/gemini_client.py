@@ -83,7 +83,7 @@ class GeminiClient:
     ) -> Dict[str, Any]:
         """
         Gemini lần 1: Sinh bản tóm tắt kịch bản video sách nói ngắn 9:16 theo Profile.
-        Trả về JSON: chu_de, the_loai, thong_diep, dien_bien (4 cảnh), cau_chot (8-15 từ), sach_tham_khao.
+        Trả về JSON: chu_de, the_loai, thong_diep, dien_bien (5 cảnh, 38 giây), cau_chot (8-15 từ), sach_tham_khao.
         """
         if not self.api_key:
             raise ValueError("Chưa cấu hình GEMINI_API_KEY")
@@ -120,7 +120,7 @@ Góp ý biên tập từ những ý tưởng bị từ chối gần đây của 
 - Áp dụng góp ý có liên quan vào ý tưởng mới; nếu góp ý mâu thuẫn thì ưu tiên góp ý mới nhất.
 - Phân biệt lỗi riêng của ý tưởng cũ với sở thích chung; không áp đặt chi tiết không liên quan lên mọi chủ đề.
 - Không sao chép ý tưởng bị từ chối. Viết ý tưởng mới có cải tiến cụ thể, không chỉ đổi tiêu đề.
-- Góp ý chỉ hướng dẫn biên tập; vẫn giữ cấu trúc JSON, đúng 4 cảnh và các yêu cầu nguồn sách.
+- Góp ý chỉ hướng dẫn biên tập; vẫn giữ cấu trúc JSON, đúng 5 cảnh 38 giây và các yêu cầu nguồn sách.
 - Không đưa nhận xét của người duyệt hoặc phần tự đánh giá vào JSON đầu ra.
 """
 
@@ -147,7 +147,7 @@ Yêu cầu cấu trúc kịch bản (BẮT BUỘC):
 1. chu_de: Tên chủ đề / tiêu đề video ngắn gọn, gợi tò mò (dưới 15 từ).
 2. the_loai: Thể loại sách / nội dung (ví dụ: Phát triển bản thân, Tư duy tài chính, Tâm lý học ứng dụng).
 3. thong_diep: Thông điệp cốt lõi truyền tải cho người xem (1-2 câu sâu sắc).
-4. dien_bien: Mảng ĐÚNG 4 phân cảnh trực quan dẫn dắt câu chuyện (từ nêu nghịch lý đời sống -> phân tích nguyên nhân -> giải pháp thực tiễn -> chuyển hóa tư duy).
+4. dien_bien: Mảng ĐÚNG 5 phân cảnh trực quan, tổng 38 giây: cảnh 1 trăn trở (0–6.5s), cảnh 2 dẫn chứng sách và nguyên nhân (6.5–14.5s), cảnh 3 sự thật và điểm nghẽn tâm lý (14.5–23s), cảnh 4 bước ngoặt hành động (23–30.5s), cảnh 5 đúc kết và chữa lành (30.5–38s). Nhắc sách và tác giả trong cảnh 2; chừa 0.8 giây cuối cảnh 3 và 2.5 giây cuối cảnh 5. Nhịp kể thư thả, không nhồi lời.
 5. cau_chot: Câu kết thúc video thật đắt giá, truyền cảm hứng mạnh mẽ, độ dài BẮT BUỘC từ 8 đến 15 từ tiếng Việt.
 6. sach_tham_khao: Tên cuốn sách và tác giả gốc truyền cảm hứng (ví dụ: Atomic Habits - James Clear).
 
@@ -157,10 +157,11 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy theo định dạng sau:
   "the_loai": "Thể loại",
   "thong_diep": "Thông điệp cốt lõi",
   "dien_bien": [
-    "Cảnh 1 (0-5s): ...",
-    "Cảnh 2 (5-15s): ...",
-    "Cảnh 3 (15-25s): ...",
-    "Cảnh 4 (25-35s): ..."
+    "Cảnh 1 (0-6.5s): Khởi đầu trăn trở...",
+    "Cảnh 2 (6.5-14.5s): Dẫn chứng từ trang sách...",
+    "Cảnh 3 (14.5-23s): Sự thật và điểm nghẽn tâm lý...",
+    "Cảnh 4 (23-30.5s): Bước ngoặt hành động...",
+    "Cảnh 5 (30.5-38s): Đúc kết và không gian chữa lành..."
   ],
   "cau_chot": "Câu kết thúc đắt giá từ 8 đến 15 từ",
   "sach_tham_khao": "Tên sách - Tác giả"
@@ -199,15 +200,12 @@ Dựa trên bản tóm tắt ý tưởng đã duyệt:
 - Thông điệp: {summary.get('thong_diep')}
 - Câu chốt: {cau_chot}
 - Sách tham khảo: {summary.get('sach_tham_khao')}
-- 4 ý diễn biến:
-  1. {summary.get('dien_bien', [''])[0]}
-  2. {summary.get('dien_bien', ['', ''])[1]}
-  3. {summary.get('dien_bien', ['', '', ''])[2]}
-  4. {summary.get('dien_bien', ['', '', '', ''])[3]}
+- Các ý diễn biến đã duyệt:
+{json.dumps(summary.get('dien_bien', []), ensure_ascii=False)}
 {note_clause}
 
 Yêu cầu chi tiết:
-1. Chuyển 4 ý diễn biến đã duyệt thành đúng 5 phân đoạn theo mẫu 38 giây dưới đây. Giữ đúng phong cách và bố cục của mẫu; không rút về 16 giây.
+1. Phát triển các ý diễn biến đã duyệt thành đúng 5 phân đoạn theo mẫu 38 giây dưới đây. Giữ đúng phong cách và bố cục của mẫu; không rút về 16 giây. Nếu ý tưởng cũ chỉ có 4 cảnh, tách và mở rộng phù hợp thành 5 cảnh, giữ nguyên thông điệp và nguồn sách.
 2. Nhịp thoại podcast/tâm sự thư thả, sâu lắng, câu ngắn xen câu dài, ngưng tự nhiên 0.5 giây giữa ý lớn. Không đọc vội hoặc nhồi lời; tối đa 4.5 đơn vị tách bởi khoảng trắng/giây có thoại.
 3. duration_s lần lượt 6.5, 8, 8.5, 7.5, 7.5; silence_tail_s lần lượt 0, 0, 0.8, 0, 2.5. Tổng đúng 38 giây, lời cuối dứt ở giây 35.5.
 4. Dẫn tên sách và tác giả trong cảnh 2 cùng hình cuốn sách ở góc bảng. Giữ nguồn đã duyệt, diễn giải có căn cứ, không bịa trích dẫn.
@@ -342,8 +340,8 @@ Dữ liệu để review:
                 raise ValueError(f"Thiếu trường dữ liệu bắt buộc: {r}")
 
         dien_bien = data.get("dien_bien", [])
-        if not isinstance(dien_bien, list) or len(dien_bien) != 4:
-            raise ValueError(f"dien_bien phải chứa đúng 4 phân cảnh, nhận được {len(dien_bien) if isinstance(dien_bien, list) else 0}")
+        if not isinstance(dien_bien, list) or len(dien_bien) != 5:
+            raise ValueError(f"dien_bien phải chứa đúng 5 phân cảnh, nhận được {len(dien_bien) if isinstance(dien_bien, list) else 0}")
 
         # Kiểm tra trùng lặp chủ đề
         topic = str(data["chu_de"]).strip()
