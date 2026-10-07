@@ -17,9 +17,15 @@ async def test_reject_clears_cached_prompt_and_passes_note_to_gemini(repo,monkey
     generate=AsyncMock(return_value=draft());review=AsyncMock(return_value=draft())
     monkeypatch.setattr(pipeline_runner.gemini_client,'generate_full_prompt',generate)
     monkeypatch.setattr(pipeline_runner.gemini_client,'review_full_prompt',review)
-    monkeypatch.setattr(muse_worker,'run_jobs',AsyncMock(return_value=[]))
+    worker=AsyncMock(return_value=[])
+    monkeypatch.setattr(muse_worker,'run_jobs',worker)
     await pipeline_runner._run_pipeline_step(repo)
     assert generate.await_args.kwargs['reject_note']=='Giọng trầm hơn, bớt chữ.'
+    prompt=worker.await_args.args[0][0].prompt_text
+    assert '[YÊU CẦU TẠO LẠI — ĐÃ XÁC NHẬN]' in prompt
+    assert 'Giọng trầm hơn, bớt chữ.' in prompt
+    assert 'chấp nhận chi phí tạo lại' in prompt
+    assert 'Không hỏi lại lựa chọn' in prompt
 
 @pytest.mark.asyncio
 async def test_two_regenerations_allowed_then_rejection_is_terminal(repo):

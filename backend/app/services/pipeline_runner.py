@@ -88,6 +88,9 @@ async def _run_pipeline_step(repo,retry_only=False):
             await repo.conn.execute('UPDATE videos SET error_message=NULL,gemini_retry_at=NULL,gemini_retry_count=0 WHERE id=?',(video['id'],))
             label,name=await repo.reserve_muse_identity(video['id'])
             outgoing=prompt+'\n\n'+PromptBuilder.identity_note(label,name)
+            if video.get('regen_count',0)>0:
+                outgoing+='\n\n'+PromptBuilder.regeneration_note(label,video.get('review_note'))
+                await event(video['id'],'muse.regeneration','info','Đã thêm xác nhận dựng mới hoàn toàn và góp ý của người duyệt; không dùng lại bản cũ.')
             await event(video['id'],'muse.identity','info',f'Nhãn lưu Muse: {label} — {name}; nhãn không xuất hiện trong video.')
             jobs.append(MuseJob(video['id'],outgoing,VIDEOS_DIR/f"{video['id']}.mp4"))
         except GeminiUnavailable as error:

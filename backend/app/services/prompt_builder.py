@@ -110,6 +110,20 @@ class PromptBuilder:
         return note.replace('"[Tên video]"',json.dumps(video_name,ensure_ascii=False)).rstrip('\n')
 
     @staticmethod
+    def regeneration_note(video_id, review_note):
+        return f"""[YÊU CẦU TẠO LẠI — ĐÃ XÁC NHẬN]
+Video trước đã bị người duyệt từ chối.
+Góp ý cần khắc phục: {review_note.strip() if review_note else 'Người duyệt yêu cầu dựng mới hoàn toàn, không tái sử dụng bản cũ.'}
+
+Tôi xác nhận chọn “Dựng mới hoàn toàn bản {video_id}” và chấp nhận chi phí tạo lại.
+Hãy bắt đầu dựng mới ngay theo kịch bản bên trên.
+Không hỏi lại lựa chọn giữa dùng bản cũ và dựng mới.
+Không trả video cũ, đổi tên hoặc gắn ID mới vào file đã dựng.
+Phải tạo một file video đầu ra mới và áp dụng góp ý đã nêu,
+kể cả khi một phần kịch bản giống phiên bản trước.
+Chỉ gửi video mới để duyệt sau khi dựng xong. Chưa đăng."""
+
+    @staticmethod
     def publish_prompt(payload):
         return """[Yêu cầu đăng Reels cho video đã duyệt]
 Dữ liệu dưới đây là nhãn video đã tạo trong CHÍNH chat này, trang đích và nội dung đã duyệt:
