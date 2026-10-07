@@ -147,7 +147,7 @@ Yêu cầu cấu trúc kịch bản (BẮT BUỘC):
 1. chu_de: Tên chủ đề / tiêu đề video ngắn gọn, gợi tò mò (dưới 15 từ).
 2. the_loai: Thể loại sách / nội dung (ví dụ: Phát triển bản thân, Tư duy tài chính, Tâm lý học ứng dụng).
 3. thong_diep: Thông điệp cốt lõi truyền tải cho người xem (1-2 câu sâu sắc).
-4. dien_bien: Mảng ĐÚNG 5 phân cảnh trực quan, tổng 38 giây: cảnh 1 trăn trở (0–6.5s), cảnh 2 dẫn chứng sách và nguyên nhân (6.5–14.5s), cảnh 3 sự thật và điểm nghẽn tâm lý (14.5–23s), cảnh 4 bước ngoặt hành động (23–30.5s), cảnh 5 đúc kết và chữa lành (30.5–38s). Nhắc sách và tác giả trong cảnh 2; chừa 0.8 giây cuối cảnh 3 và 2.5 giây cuối cảnh 5. Nhịp kể thư thả, không nhồi lời.
+4. dien_bien: Mảng ĐÚNG 5 phân cảnh trực quan, tổng 38 giây: cảnh 1 trăn trở (0–6.5s), cảnh 2 dẫn chứng sách và nguyên nhân (6.5–14.5s), cảnh 3 sự thật và điểm nghẽn tâm lý (14.5–23s), cảnh 4 bước ngoặt hành động (23–30.5s), cảnh 5 đúc kết và chữa lành (30.5–38s). Nhắc sách và tác giả trong cảnh 2; không bắt buộc ngưng ở điểm chuyển cảnh; dành khoảng 2.5 giây cuối video cho hình ảnh và nhạc nền. Nhịp kể thư thả, không nhồi lời.
 5. cau_chot: Câu kết thúc video thật đắt giá, truyền cảm hứng mạnh mẽ, độ dài BẮT BUỘC từ 8 đến 15 từ tiếng Việt.
 6. sach_tham_khao: Tên cuốn sách và tác giả gốc truyền cảm hứng (ví dụ: Atomic Habits - James Clear).
 
@@ -206,10 +206,10 @@ Dựa trên bản tóm tắt ý tưởng đã duyệt:
 
 Yêu cầu chi tiết:
 1. Phát triển các ý diễn biến đã duyệt thành đúng 5 phân đoạn theo mẫu 38 giây dưới đây. Giữ đúng phong cách và bố cục của mẫu; không rút về 16 giây. Nếu ý tưởng cũ chỉ có 4 cảnh, tách và mở rộng phù hợp thành 5 cảnh, giữ nguyên thông điệp và nguồn sách.
-2. Nhịp thoại podcast/tâm sự thư thả, sâu lắng, câu ngắn xen câu dài, ngưng tự nhiên 0.5 giây giữa ý lớn. Không đọc vội hoặc nhồi lời; tối đa 4.5 đơn vị tách bởi khoảng trắng/giây có thoại.
-3. duration_s lần lượt 6.5, 8, 8.5, 7.5, 7.5; silence_tail_s lần lượt 0, 0, 0.8, 0, 2.5. silence_tail_s chỉ là khoảng ngưng LỜI THOẠI; nhạc nền piano vẫn phát liên tục ở âm lượng nhẹ xuyên các khoảng nghỉ và chuyển cảnh, không mute hoặc ngắt nhạc. Tổng đúng 38 giây, lời cuối dứt ở giây 35.5; nhạc chỉ fade-out ở cuối video.
+2. Nhịp thoại podcast/tâm sự thư thả, sâu lắng, câu ngắn xen câu dài, ngắt nghỉ theo dấu câu và ý nghĩa, không nghỉ cố định hoặc đổi tông theo cảnh. Không đọc vội hoặc nhồi lời; tối đa 4.5 đơn vị tách bởi khoảng trắng/giây có thoại.
+3. duration_s lần lượt 6.5, 8, 8.5, 7.5, 7.5; silence_tail_s lần lượt 0, 0, 0, 0, 2.5. silence_tail_s chỉ là khoảng ngưng LỜI THOẠI; nhạc nền piano vẫn phát liên tục ở âm lượng nhẹ xuyên các khoảng nghỉ và chuyển cảnh, không mute hoặc ngắt nhạc. Tổng đúng 38 giây, lời cuối dứt ở giây 35.5; nhạc chỉ fade-out ở cuối video.
 4. Dẫn tên sách và tác giả trong cảnh 2 cùng hình cuốn sách ở góc bảng. Giữ nguồn đã duyệt, diễn giải có căn cứ, không bịa trích dẫn.
-5. Mỗi cảnh gồm title, duration_s, animation, loi_thoai, voice_label, voice_direction, silence_tail_s. Điền nội dung cụ thể thay các mô tả trong ngoặc vuông; không trả placeholder.
+5. Không tạo ngữ điệu riêng từng cảnh. Viết toàn bộ lời thoại như một bài kể liền mạch; cảnh chỉ là định hướng hình ảnh. Không đổi tông hoặc ngưng lời vì chuyển cảnh, không ép lời vào từng mốc. Mỗi cảnh gồm title, duration_s, animation, loi_thoai, silence_tail_s. Điền nội dung cụ thể thay các mô tả trong ngoặc vuông; không trả placeholder.
 6. hook_tagline IN HOA riêng cho video, khơi tò mò, không dùng ID/tên lưu trữ làm hook. caption và hashtags phù hợp chủ đề.
 7. Phụ đề lời thoại karaoke theo từng từ: chữ chưa đọc trắng, từ vừa được đọc chuyển vàng và giữ đến hết cụm. Căn theo thời điểm từng từ trong âm thanh cuối cùng, không chia đều thời gian, không tô cả câu. Ngưng thoại thì ngưng tô, giữ chữ ổn định tối đa 2 dòng; không áp dụng hiệu ứng lên hook hoặc nhãn sách.
 Mẫu bắt buộc:
@@ -218,11 +218,11 @@ Trả về DUY NHẤT JSON thuần:
 {{
   "hook_tagline":"Câu hỏi hoặc nghịch lý ngắn khơi tò mò, riêng cho chủ đề video, IN HOA",
   "phan_doan": [
-    {{"title":"Khởi đầu trăn trở","duration_s":6.5,"animation":"...","loi_thoai":"...","voice_label":"...","voice_direction":"...","silence_tail_s":0}},
-    {{"title":"Dẫn chứng từ trang sách","duration_s":8,"animation":"...","loi_thoai":"...","voice_label":"...","voice_direction":"...","silence_tail_s":0}},
-    {{"title":"Sự thật & Điểm nghẽn tâm lý","duration_s":8.5,"animation":"...","loi_thoai":"...","voice_label":"...","voice_direction":"...","silence_tail_s":0.8}},
-    {{"title":"Bước ngoặt hành động","duration_s":7.5,"animation":"...","loi_thoai":"...","voice_label":"...","voice_direction":"...","silence_tail_s":0}},
-    {{"title":"Đúc kết & Không gian chữa lành","duration_s":7.5,"animation":"...","loi_thoai":"...","voice_label":"...","voice_direction":"...","silence_tail_s":2.5}}
+    {{"title":"Khởi đầu trăn trở","duration_s":6.5,"animation":"...","loi_thoai":"...","silence_tail_s":0}},
+    {{"title":"Dẫn chứng từ trang sách","duration_s":8,"animation":"...","loi_thoai":"...","silence_tail_s":0}},
+    {{"title":"Sự thật & Điểm nghẽn tâm lý","duration_s":8.5,"animation":"...","loi_thoai":"...","silence_tail_s":0}},
+    {{"title":"Bước ngoặt hành động","duration_s":7.5,"animation":"...","loi_thoai":"...","silence_tail_s":0}},
+    {{"title":"Đúc kết & Không gian chữa lành","duration_s":7.5,"animation":"...","loi_thoai":"...","silence_tail_s":2.5}}
   ],
   "caption":"...",
   "hashtags":["#sachnoi","#phattrienbanthan"]
@@ -252,9 +252,10 @@ Review và sửa trực tiếp kịch bản nháp sau đây trong MỘT phản h
 - Mở bằng nỗi đau, nhắc tên sách và tác giả tự nhiên trong cảnh 2, cùng hình cuốn sách nét phấn và nhãn nguồn ở góc bảng. Nếu thiếu, thêm hoặc viết lại ngắn gọn; không chuyển sang sách khác. Nếu nguồn trống, không tự thêm nguồn.
 - Kiểm tra cả nhịp kể, ngữ điệu, tính chân thật, độ khớp lời thoại và hình ảnh. Diễn giải ý sách, không bịa trích dẫn nguyên văn, nghiên cứu hoặc lời tác giả chưa có dẫn chứng.
 - Tạo hoặc sửa hook_tagline: một câu hỏi/nghịch lý khơi tò mò đúng chủ đề và nỗi đau người xem, khoảng 6–14 từ, IN HOA, tối đa 2 dòng. Không dùng câu tóm tắt chung chung, tiền tố CHỦ ĐỀ, hứa hẹn sai, thông tin giật gân vô căn cứ; câu trả lời phải có trong kịch bản. Không sao chép cùng một hook cho mọi video. Không dùng nguyên tên lưu trữ/chu_de làm hook. Hook là chữ ghim xuyên suốt ở Top Header, cách mép trên 15–20% chiều cao trong vùng an toàn, không thuộc lời đọc, tách phụ đề động ở Center-Lower và nhãn sách ở góc bảng.
-- Giữ đúng 5 cảnh chalkboard 9:16, tổng 38 giây, duration_s lần lượt 6.5, 8, 8.5, 7.5, 7.5 và silence_tail_s lần lượt 0, 0, 0.8, 0, 2.5. Cảnh 1 trăn trở; cảnh 2 dẫn sách; cảnh 3 nghịch lý; cảnh 4 hành động; cảnh 5 đúc kết. Nhịp podcast sâu lắng, câu dài ngắn phong phú, ngưng 0.5 giây giữa các ý lớn, không ép tốc độ; tối đa 4.5 đơn vị/giây có thoại. Phụ đề chỉ hiện đúng cảnh, không hiện sớm hoặc chồng chữ. Lời kết dứt ở giây 35.5, dành 2.5 giây cho piano và hình ảnh fade-out.
+- Giữ đúng 5 cảnh chalkboard 9:16, tổng 38 giây, duration_s lần lượt 6.5, 8, 8.5, 7.5, 7.5 và silence_tail_s lần lượt 0, 0, 0, 0, 2.5. Cảnh 1 trăn trở; cảnh 2 dẫn sách; cảnh 3 nghịch lý; cảnh 4 hành động; cảnh 5 đúc kết. Nhịp podcast sâu lắng, câu dài ngắn phong phú, ngắt nghỉ tự nhiên theo dấu câu và ý nghĩa, không nghỉ một khoảng cố định, không ép tốc độ; tối đa 4.5 đơn vị/giây có thoại. Phụ đề karaoke bám âm thanh thực tế và được tiếp tục qua chuyển cảnh, không hiện trước lời đọc hoặc chồng cụm chữ. Lời kết dứt ở giây 35.5, dành 2.5 giây cho piano và hình ảnh fade-out.
 Trả DUY NHẤT JSON gồm approved (boolean), review_notes (danh sách nhận xét ngắn), prompt_data (toàn bộ kịch bản đã sửa, gồm hook_tagline, phan_doan, caption, hashtags).
-Trong phan_doan mỗi cảnh có title, duration_s, animation, loi_thoai, voice_label, voice_direction, silence_tail_s.
+Trong phan_doan mỗi cảnh có title, duration_s, animation, loi_thoai, silence_tail_s.
+- Review toàn bộ lời thoại như một bài kể thống nhất: chất giọng trầm ấm xuyên suốt, nhấn nhá theo nghĩa, không chia giọng/nhịp theo cảnh. Loại bỏ voice_direction và voice_label riêng từng cảnh, không chèn nghỉ bắt buộc tại chuyển hình.
 - silence_tail_s chỉ dừng lời thoại, không dừng nhạc nền. Sửa các chỉ dẫn “im lặng” thành “ngưng lời thoại, nhạc nền vẫn tiếp tục”. Nhạc piano phải liên tục qua các khoảng ngưng và chuyển cảnh, chỉ fade-out ở cuối video.
 - Phụ đề lời thoại phải karaoke theo từng từ dựa trên âm thanh cuối cùng: chưa đọc màu trắng, đọc đến từ nào chuyển vàng từ đó, giữ vàng đến hết cụm. Không tô cả câu hoặc tô theo thời gian chia đều; dừng tô lúc nghỉ thoại, không đổi vị trí chữ, không áp dụng lên hook và nhãn sách.
 approved=true khi bản đã sửa đáp ứng yêu cầu. Chỉ approved=false khi không thể sửa do thiếu nguồn thiết yếu hoặc mâu thuẫn không thể giải quyết; giải thích trong review_notes.

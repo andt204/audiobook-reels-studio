@@ -64,7 +64,7 @@ async def test_cached_prompt_skips_gemini(repo,monkeypatch):
     profile=await repo.create_profile({'name':'cache','prompt_mau':'{topic} {message} {outline} {closing_line} {used_topics} {keywords}'})
     idea=await repo.create_idea({'profile_id':profile['id'],'chu_de':'topic','thong_diep':'message'})
     _,video=await repo.atomic_approve_idea(idea['id'])
-    prompt='[Global Style & Audio-Visual Flow]\nTổng thời lượng dự kiến: 38.0 giây.\nMọi khoảng ngưng chỉ dừng lời thoại\n[PHỤ ĐỀ KARAOKE THEO TỪ]\n'+BOOK_SOURCE_RULE+'\n'+BOOK_REVIEW_RULE+'\n'+HOOK_LAYOUT_RULE
+    prompt='[Global Style & Audio-Visual Flow]\nTổng thời lượng dự kiến: 38.0 giây.\nMọi khoảng ngưng chỉ dừng lời thoại\n[PHỤ ĐỀ KARAOKE THEO TỪ]\n- Quy tắc giọng đọc & Nhịp kể xuyên suốt:\n'+BOOK_SOURCE_RULE+'\n'+BOOK_REVIEW_RULE+'\n'+HOOK_LAYOUT_RULE
     await repo.update_video(video['id'],{'full_prompt_text':prompt})
     generation=AsyncMock();worker=AsyncMock(return_value=[])
     monkeypatch.setattr(pipeline_runner.gemini_client,'generate_full_prompt',generation)

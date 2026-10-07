@@ -35,22 +35,37 @@
      không đổi màu hook cố định hoặc nhãn sách và tác giả.
      Hai vùng không chồng lên nhau hoặc che mặt nhân vật;
      nhãn sách–tác giả ở góc bảng riêng, không chồng lên Top Header.
-     [QUY TẮC PHỤ ĐỀ NGHIÊM NGẶT]: Phụ đề của phân đoạn nào chỉ được
-     hiển thị trong đúng thời lượng phân đoạn đó; tuyệt đối KHÔNG để
-     phụ đề cảnh sau xuất hiện sớm hay đè lên chữ của cảnh trước.
+     [QUY TẮC PHỤ ĐỀ NGHIÊM NGẶT]: Phụ đề karaoke bám theo thời điểm
+     phát âm thực tế; câu đang đọc được phép tiếp tục qua chuyển cảnh.
+     Không hiện chữ trước lời đọc hoặc chồng lên cụm trước.
 
 - Câu hook là lớp chữ biên tập riêng, không phải tên lưu trữ video
   hay Video ID. Dựng chữ bằng lớp text chính xác tiếng Việt;
   không nhờ nét vẽ AI tạo chữ. Không thêm tiền tố "CHỦ ĐỀ:".
 
-- Quy tắc dựng & Lồng tiếng:
-  Luồng thoại thư thả, sâu lắng, chiêm nghiệm theo phong cách podcast/tâm sự.
-  Các câu thoại có độ dài phong phú (xen kẽ câu ngắn và câu dài uốn lượn),
-  nhịp thở tự nhiên, có khoảng ngưng 0.5s giữa các ý lớn để thấm thía.
-  Không đọc vội vã, không ép tốc độ.
+- Quy tắc giọng đọc & Nhịp kể xuyên suốt:
+  Dùng một giọng đọc trầm ấm, chân thành và truyền cảm,
+  như đang tâm sự với một người nghe cụ thể.
+  Đọc toàn bộ lời thoại như một bài kể liền mạch trước khi ghép
+  với hình ảnh. Giữ thống nhất chất giọng, âm lượng và cảm xúc;
+  không thu hoặc dựng thành các đoạn giọng độc lập theo từng cảnh.
+  Ngữ điệu phát triển tự nhiên theo ý nghĩa câu chuyện: nhấn nhẹ
+  từ mang thông điệp, thay đổi tốc độ vừa phải, có hơi thở và khoảng
+  nghỉ để người nghe cảm nhận. Không đọc đều đều, không diễn quá mức
+  hoặc lên xuống giọng theo một công thức lặp lại.
+  Ngắt nghỉ theo dấu câu, cấu trúc câu và ý nghĩa lời nói;
+  không bắt buộc nghỉ một khoảng cố định giữa mọi ý.
+  Không ngưng lời, đổi tông hoặc bắt đầu lại giọng chỉ vì hình ảnh
+  chuyển cảnh. Một câu có thể tiếp tục xuyên qua điểm chuyển cảnh.
+  Mốc phân cảnh là định hướng dựng hình, không phải ranh giới câu thoại.
+  Nếu cần, điều chỉnh điểm chuyển hình để khớp giọng đọc tự nhiên;
+  không tăng tốc, cắt câu hoặc chèn khoảng nghỉ để ép lời vào từng cảnh.
   Mọi khoảng ngưng chỉ dừng lời thoại; nhạc nền piano vẫn phát liên tục
-  ở âm lượng nhẹ, không tắt hoặc ngắt khi chuyển cảnh hay khi người đọc nghỉ.
+  ở âm lượng nhẹ, không tắt hoặc ngắt khi chuyển cảnh hay người đọc nghỉ.
   Nhạc nền chỉ fade-out ở phần kết thúc video.
+  Hoàn thành lời kể khoảng giây 35.5; dành khoảng 2.5 giây cuối
+  cho hình ảnh và nhạc nền lắng xuống.
+
 
 - Quy tắc dẫn chứng sách:
   Nguồn đã duyệt: [Tên sách – Tác giả].
@@ -68,7 +83,6 @@ Phân đoạn 1 (00.0 - 06.5 giây): Khởi đầu trăn trở
 - Hình ảnh: [Mô tả bối cảnh và mâu thuẫn nội tâm của nhân vật bằng nét phấn trắng]
 - Kịch bản lồng tiếng & Phụ đề:
   "[Câu thoại gợi mở sự đồng cảm, mô tả nỗi đau thực tế...]"
-- Ngữ điệu: Trầm ấm, mở đầu chậm rãi, khơi gợi suy ngẫm.
 
 ---
 
@@ -78,7 +92,6 @@ Phân đoạn 2 (06.5 - 14.5 giây): Dẫn chứng từ trang sách
 - Hình ảnh: [Phác họa hình cuốn sách và tác giả ở góc bảng, hình ảnh minh họa cho nguyên nhân sâu xa]
 - Kịch bản lồng tiếng & Phụ đề:
   "[Dẫn tên sách + Tác giả, giải thích vì sao chúng ta lại rơi vào bế tắc đó...]"
-- Ngữ điệu: Điềm tĩnh, phân tích sâu sắc, như một người bạn đang cùng trò chuyện.
 
 ---
 
@@ -88,7 +101,6 @@ Phân đoạn 3 (14.5 - 23.0 giây): Sự thật & Điểm nghẽn tâm lý
 - Hình ảnh: [Nét phấn đặc tả cảm giác ngột ngạt hoặc sự giằng xé nội tâm khi nhận ra sự thật]
 - Kịch bản lồng tiếng & Phụ đề:
   "[Một câu phức uốn lượn chỉ ra nghịch lý và cái giá phải trả nếu tiếp tục duy trì thói quen cũ...]"
-- Ngữ điệu: Hạ giọng, có chút day dứt; ngưng lời thoại 0.8s cuối cảnh để ý niệm ngấm sâu, nhạc nền piano vẫn tiếp tục ở âm lượng nhẹ.
 
 ---
 
@@ -98,7 +110,6 @@ Phân đoạn 4 (23.0 - 30.5 giây): Bước ngoặt hành động
 - Hình ảnh: [Chuyển động dứt khoát: xóa bỏ nét cũ, quay đầu, mở rộng vòng tay, nét vẽ bắt đầu sáng lên]
 - Kịch bản lồng tiếng & Phụ đề:
   "[Lời khuyên hành động cụ thể từ sách, câu từ dứt khoát nhưng ấm áp...]"
-- Ngữ điệu: Tươi sáng hơn, tiếp thêm can đảm và năng lượng tích cực.
 
 ---
 
@@ -109,4 +120,3 @@ Phân đoạn 5 (30.5 - 38.0 giây): Đúc kết & Không gian chữa lành
 - Kịch bản lồng tiếng & Phụ đề:
   "[Câu đúc kết triết lý sâu lắng, vỗ về tâm hồn...]"
   (Thoại dứt điểm ở giây 35.5; dành 2.5 giây cuối hoàn toàn cho hình ảnh và tiếng piano ngân nga fade-out).
-- Ngữ điệu: Chậm rãi, ngân vang, mang lại sự bình an tuyệt đối.

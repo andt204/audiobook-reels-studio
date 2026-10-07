@@ -27,8 +27,12 @@ class PromptBuilder:
         for i,scene in enumerate(scenes):
             scene=dict(scene)
             duration=float(scene.get('duration_s',defaults[i]))
-            silence=float(scene.get('silence_tail_s',([0,0,.8,0,2.5][i] if long_form else 0.6 if i==1 else 1.5 if i==3 else 0)))
-            if long_form and (abs(duration-defaults[i])>.001 or abs(silence-[0,0,.8,0,2.5][i])>.001):
+            silence=float(scene.get('silence_tail_s',([0,0,0,0,2.5][i] if long_form else 0.6 if i==1 else 1.5 if i==3 else 0)))
+            if long_form:
+                silence=2.5 if i==4 else 0
+                scene.pop('voice_direction',None)
+                scene.pop('voice_label',None)
+            if long_form and abs(duration-defaults[i])>.001:
                 raise ValueError('5 phân đoạn phải giữ đúng mốc thời gian và khoảng lặng của mẫu 38 giây.')
             if not math.isfinite(duration) or duration<=0 or not math.isfinite(silence) or not 0<=silence<duration:
                 raise ValueError('Thời lượng hoặc khoảng lặng phân đoạn không hợp lệ.')

@@ -60,7 +60,7 @@ async def _run_pipeline_step(repo,retry_only=False):
         if not await repo.claim_muse_job(video['id']): continue
         try:
             prompt=video.get('full_prompt_text')
-            if not prompt or 'Tổng thời lượng dự kiến: 38.0 giây.' not in prompt or 'Mọi khoảng ngưng chỉ dừng lời thoại' not in prompt or '[PHỤ ĐỀ KARAOKE THEO TỪ]' not in prompt:
+            if not prompt or 'Tổng thời lượng dự kiến: 38.0 giây.' not in prompt or 'Mọi khoảng ngưng chỉ dừng lời thoại' not in prompt or '[PHỤ ĐỀ KARAOKE THEO TỪ]' not in prompt or '- Quy tắc giọng đọc & Nhịp kể xuyên suốt:' not in prompt:
                 idea=await repo.get_idea(video['idea_id'])
                 profile=await repo.get_profile(video['profile_id'])
                 async def progress(message):
