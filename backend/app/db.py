@@ -1067,16 +1067,18 @@ class Repository:
         video_id: int,
         review_note: str = "",
         note: Optional[str] = None,
-        max_video_regen: int = 2,
+        max_video_regen: Optional[int] = None,
     ) -> Tuple[Dict[str, Any], str]:
         """
         Từ chối video:
         1. Kiểm tra status = 'cho_duyet_video'.
-        2. Tăng regen_count++.
-        3. Nếu regen_count < max_video_regen: status -> 'cho_tao', lưu review_note để Gemini Phase 2 render lại.
-        4. Nếu regen_count >= max_video_regen: status -> 'tu_choi_video' (kết thúc luồng).
+        2. Nếu còn lượt: tăng regen_count, lưu review_note và xóa prompt/file cũ khỏi job.
+        3. Đưa về 'cho_tao' để Gemini viết mới theo góp ý rồi Muse render lại.
+        4. Khi đã dùng đủ lượt: 'tu_choi_video', không tăng bộ đếm thêm.
         """
         final_note = note if note is not None else review_note
+        if max_video_regen is None:
+            max_video_regen = int(await self.get_setting('review.max_video_regen', '2'))
         video = await self.get_video_with_details(video_id)
         if not video:
             raise EntityNotFoundError(f"Không tìm thấy video #{video_id}")
@@ -1086,8 +1088,9 @@ class Repository:
             )
 
         now = now_utc_iso()
-        new_regen_count = video["regen_count"] + 1
-        new_status = "cho_tao" if new_regen_count < max_video_regen else "tu_choi_video"
+        can_regenerate = video['regen_count'] < max_video_regen
+        new_regen_count = video['regen_count'] + int(can_regenerate)
+        new_status = 'cho_tao' if can_regenerate else 'tu_choi_video'
 
         async with self.transaction():
             cursor = await self.conn.execute(
@@ -1110,18 +1113,30 @@ class Repository:
             if cursor.rowcount == 0:
                 raise InvalidStateTransitionError("Video đã được xử lý bởi tác vụ khác")
 
+            if can_regenerate:
+                await self.conn.execute("""
+                    UPDATE videos SET full_prompt_text=NULL,gemini_draft_json=NULL,
+                        phan_doan='[]',path_video=NULL,video_sha256=NULL,
+                        chat_url=NULL,muse_chat_url=NULL,muse_message_id=NULL,
+                        muse_identity_ack=0,muse_reply_text=NULL,source_video_url=NULL,
+                        warnings_json='[]',started_at=NULL,finished_at=NULL,
+                        error_type=NULL,error_message=NULL,
+                        gemini_retry_at=NULL,gemini_retry_count=0
+                    WHERE id=?
+                """, (video_id,))
+
             await self.log_event(
                 event_type="reject",
                 level="warning",
                 message=f"Từ chối video #{video_id} (Lần {new_regen_count}/{max_video_regen}). Trạng thái mới: {new_status}",
                 ref_type="video",
                 ref_id=video_id,
-                details=note,
+                details=final_note,
             )
 
         updated_video = await self.get_video_with_details(video_id)
         assert updated_video is not None
-        action = "regenerating" if new_regen_count < max_video_regen else "rejected"
+        action = "regenerating" if can_regenerate else "rejected"
         return updated_video, action
 
     async def suggest_caption(self, video_id: int) -> Dict[str, Any]:
