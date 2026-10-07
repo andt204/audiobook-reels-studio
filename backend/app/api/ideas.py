@@ -124,6 +124,7 @@ async def generate_idea(payload: Optional[IdeaGenerateRequest] = None, repo: Rep
 
     # Lấy danh sách các chủ đề đã thực hiện để chống trùng lặp
     used_topics = await repo.list_recent_topics(profile["id"], limit=50)
+    rejection_feedback = await repo.list_recent_rejection_feedback(profile["id"])
     keywords = payload.keywords if payload else None
 
     try:
@@ -131,6 +132,7 @@ async def generate_idea(payload: Optional[IdeaGenerateRequest] = None, repo: Rep
             profile=profile,
             used_topics=used_topics,
             keywords=keywords,
+            rejection_feedback=rejection_feedback,
         )
 
         new_idea = await repo.create_idea({
@@ -149,7 +151,7 @@ async def generate_idea(payload: Optional[IdeaGenerateRequest] = None, repo: Rep
             ref_id=new_idea["id"],
             event_type="idea_generated",
             level="info",
-            message=f"Gemini AI đã sinh thành công kịch bản #{new_idea['id']}: \"{new_idea['chu_de']}\" cho kênh \"{profile['name']}\"",
+            message=f"Gemini AI đã sinh thành công kịch bản #{new_idea['id']}: \"{new_idea['chu_de']}\" cho kênh \"{profile['name']}\"; đã đưa {len(rejection_feedback)} góp ý từ chối gần đây vào prompt.",
         )
 
         return {

@@ -494,6 +494,24 @@ class Repository:
         row = await cursor.fetchone()
         return self._format_idea(row) if row else None
 
+    async def list_recent_rejection_feedback(self, profile_id: int, limit: int = 5) -> List[Dict[str, Any]]:
+        cursor=await self.conn.execute("""
+            SELECT id,chu_de,thong_diep,dien_bien,cau_chot,sach_tham_khao,ly_do_tu_choi,updated_at
+            FROM ideas WHERE profile_id=? AND status='tu_choi'
+              AND LENGTH(TRIM(COALESCE(ly_do_tu_choi,'')))>0
+            ORDER BY updated_at DESC,id DESC LIMIT ?
+        """,(profile_id,min(max(limit,0),5)))
+        result=[]
+        for row in await cursor.fetchall():
+            item=dict(row)
+            try: scenes=json.loads(item['dien_bien'] or '[]')
+            except (ValueError,TypeError): scenes=[]
+            item['dien_bien']=[str(s)[:150] for s in scenes[:4]] if isinstance(scenes,list) else []
+            for field,size in {'chu_de':200,'thong_diep':300,'cau_chot':150,'sach_tham_khao':150,'ly_do_tu_choi':1000}.items():
+                item[field]=str(item[field] or '').strip()[:size]
+            if item['ly_do_tu_choi']: result.append(item)
+        return result
+
     async def create_idea(self, data: Dict[str, Any]) -> Dict[str, Any]:
         now = now_utc_iso()
         dien_bien = data.get("dien_bien", [])

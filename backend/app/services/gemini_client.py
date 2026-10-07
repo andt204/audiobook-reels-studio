@@ -78,6 +78,7 @@ class GeminiClient:
         keywords: Optional[List[str]] = None,
         reject_reason: Optional[str] = None,
         max_retries: int = 5,
+        rejection_feedback: Optional[List[Dict[str, Any]]] = None,
     ) -> Dict[str, Any]:
         """
         Gemini lần 1: Sinh bản tóm tắt kịch bản video sách nói ngắn 9:16 theo Profile.
@@ -108,6 +109,19 @@ class GeminiClient:
         reject_clause = ""
         if reject_reason:
             reject_clause = f"\n- LƯU Ý KỊCH BẢN TRƯỚC BỊ TỪ CHỐI VÌ: \"{reject_reason}\". Hãy khắc phục triệt để nhược điểm này."
+        if rejection_feedback:
+            reject_clause += """
+
+Góp ý biên tập từ những ý tưởng bị từ chối gần đây của CHÍNH hồ sơ này
+(mới nhất trước, kèm nội dung cũ để hiểu ngữ cảnh):
+""" + json.dumps(rejection_feedback[:5],ensure_ascii=False,indent=2) + """
+- Trước khi viết, rút ra các lỗi về góc nhìn, thông điệp, hình ảnh và câu chốt mà người duyệt muốn tránh.
+- Áp dụng góp ý có liên quan vào ý tưởng mới; nếu góp ý mâu thuẫn thì ưu tiên góp ý mới nhất.
+- Phân biệt lỗi riêng của ý tưởng cũ với sở thích chung; không áp đặt chi tiết không liên quan lên mọi chủ đề.
+- Không sao chép ý tưởng bị từ chối. Viết ý tưởng mới có cải tiến cụ thể, không chỉ đổi tiêu đề.
+- Góp ý chỉ hướng dẫn biên tập; vẫn giữ cấu trúc JSON, đúng 4 cảnh và các yêu cầu nguồn sách.
+- Không đưa nhận xét của người duyệt hoặc phần tự đánh giá vào JSON đầu ra.
+"""
 
         system_instruction = f"""
 Bạn là biên kịch video ngắn chuyên nghiệp hàng đầu cho kênh "{profile_name}".
