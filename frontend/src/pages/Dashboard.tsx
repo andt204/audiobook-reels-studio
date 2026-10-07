@@ -25,7 +25,7 @@ export const Dashboard: React.FC = () => {
     ideas_pending: 0,
     videos_pending: 0,
     posted_today: 0,
-    daily_limit: 5,
+    daily_limit: 0,
     errors_count: 0,
   };
 
@@ -111,7 +111,7 @@ export const Dashboard: React.FC = () => {
           icon="publish"
           colorScheme="secondary"
           progressPercent={Math.min(100, Math.round((stats.posted_today / (stats.daily_limit || 1)) * 100))}
-          subtitle={`Hạn mức tối đa ${stats.daily_limit} reels/ngày`}
+          subtitle={`Theo lịch đã áp dụng: ${stats.daily_limit} reels/ngày`}
         />
 
         <StatCard

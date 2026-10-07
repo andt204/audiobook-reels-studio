@@ -1672,9 +1672,14 @@ class Repository:
         )
         posted_today = (await c.fetchone())[0]
 
-        c = await self.conn.execute("SELECT SUM(han_muc_ngay) FROM profiles WHERE active = 1")
-        row = await c.fetchone()
-        daily_limit = row[0] if (row and row[0]) else 5
+        # Publishing capacity comes from applied schedules, not rendering quotas.
+        from backend.app.services.schedule_models import ScheduleConfig
+        c = await self.conn.execute("SELECT schedule_config_json FROM profiles WHERE active = 1")
+        daily_limit = 0
+        for profile in await c.fetchall():
+            cfg = ScheduleConfig.model_validate(json.loads(profile['schedule_config_json'])) if profile['schedule_config_json'] else ScheduleConfig()
+            if cfg.schedule_enabled:
+                daily_limit += sum(window.capacity for window in cfg.windows)
 
         c = await self.conn.execute(
             """
