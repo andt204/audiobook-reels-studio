@@ -101,5 +101,6 @@ Sau khi dựng xong, trả thêm nhãn video_id và video_name bằng văn bản
 Dữ liệu dưới đây là nhãn video đã tạo trong CHÍNH chat này, trang đích và nội dung đã duyệt:
 """+json.dumps(payload,ensure_ascii=False,indent=2)+"""
 Chỉ đăng đúng video_id và video_name đã ghi nhớ, phiên bản hiện có trong chat này. Giữ nguyên video, không tạo lại, không sửa cảnh/âm thanh/phụ đề, không chọn video khác hoặc trang khác. Không đưa ID hay tên nhãn lưu trữ vào video hoặc caption; dùng nguyên caption và hashtags đã duyệt. Tên sách/tác giả trong kịch bản vẫn giữ nguyên.
+Nhãn AI theo ai_label: true thì bật, false thì tắt.
 Nếu không tìm thấy đúng nhãn, có nhiều bản hoặc không truy cập đúng trang, DỪNG và báo lỗi, không tự đoán. Nếu có nhiều trang cùng tên thì hỏi lại, không tự chọn. Không đăng lại nếu yêu cầu publish_request_id này đã thực hiện.
 Sau khi thao tác xong, trả kết quả JSON bằng văn bản: publish_request_id, video_id, video_name, page, status (published/failed/unknown), post_id, post_url. Chỉ status=published khi đã đăng thật; không bịa URL hoặc báo thành công khi chỉ đang xử lý."""

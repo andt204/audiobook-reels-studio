@@ -8,6 +8,7 @@ import {
 } from '../api/hooks/useSettings';
 import { SettingsResponse } from '../api/types';
 import { showToast } from '../hooks/useToast';
+import { ScheduleWorkspace } from '../components/ScheduleWorkspace';
 import { DailyVideoLimits } from '../components/DailyVideoLimits';
 
 const DEFAULT_SETTINGS_STATE: SettingsResponse = {
@@ -38,7 +39,7 @@ const DEFAULT_SETTINGS_STATE: SettingsResponse = {
 };
 
 export const Settings: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'pipeline' | 'review' | 'connection' | 'storage'>('pipeline');
+  const [activeTab, setActiveTab] = useState<'pipeline' | 'review' | 'connection' | 'storage' | 'schedule'>('pipeline');
   const { data: serverSettings, isLoading } = useSettings();
   const [settings, setSettings] = useState<SettingsResponse>(DEFAULT_SETTINGS_STATE);
 
@@ -55,6 +56,7 @@ export const Settings: React.FC = () => {
 
   const subNav = [
     { key: 'pipeline', label: 'Pipeline tự động', icon: 'account_tree' },
+    { key: 'schedule', label: 'Lịch đăng', icon: 'calendar_month' },
     { key: 'review', label: 'Duyệt & Kiểm duyệt', icon: 'fact_check' },
     { key: 'connection', label: 'Kết nối dịch vụ', icon: 'hub' },
     { key: 'storage', label: 'Lưu trữ & Dọn dẹp', icon: 'inventory_2' },
@@ -135,6 +137,7 @@ export const Settings: React.FC = () => {
           )}
 
           {/* TAB 1: PIPELINE */}
+          {activeTab === 'schedule' && <ScheduleWorkspace settings />}
           {activeTab === 'pipeline' && (
             <div className="bg-white rounded-xl p-6 border border-outline-variant/30 shadow-xs flex flex-col gap-5">
               <div className="flex items-center gap-2 pb-3 border-b border-outline-variant/20">
@@ -146,12 +149,12 @@ export const Settings: React.FC = () => {
 
               {/* Auto mode toggle */}
               <label className="flex flex-col gap-2 text-sm">
-                <span className="font-bold">Chế độ đăng Reels</span>
+                <span className="font-bold">Chế độ đăng mặc định cho hồ sơ chưa cấu hình lịch</span>
                 <select value={settings.pipeline.publish_mode || 'app'} onChange={e => setSettings({...settings,pipeline:{...settings.pipeline,publish_mode:e.target.value as 'app'|'manual'}})} className="border rounded-lg p-2">
                   <option value="app">App tự đăng theo lịch (máy cần bật)</option>
                   <option value="manual">Chỉ xếp lịch, chưa tự đăng</option>
                 </select>
-                <span className="text-xs text-on-surface-variant">Giờ Việt Nam: sáng 06:45–07:30, tối 20:00–21:15; tối đa một bài mỗi khung. Duyệt chỉ xếp lịch. Khung lỡ được chuyển sang tương lai, không đăng bù dồn.</span>
+                <span className="text-xs text-on-surface-variant">Để giao lịch theo đợt cho Muse hoặc đổi khung giờ từng kênh, mở tab Lịch đăng. Mặc định giờ Việt Nam: sáng 06:45–07:30, tối 20:00–21:15; tối đa một bài mỗi khung. Duyệt chỉ xếp lịch. Khung lỡ được chuyển sang tương lai, không đăng bù dồn.</span>
               </label>
               <div className="flex items-center justify-between p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/30">
                 <div className="flex flex-col">
@@ -562,7 +565,7 @@ export const Settings: React.FC = () => {
       </div>
 
       {/* Sticky Bottom Bar */}
-      <div className="fixed bottom-0 left-64 right-0 bg-white/95 backdrop-blur-md border-t border-outline-variant/30 py-3.5 px-8 flex items-center justify-end gap-3 z-30 shadow-lg">
+      {activeTab !== 'schedule' && <div className="fixed bottom-0 left-64 right-0 bg-white/95 backdrop-blur-md border-t border-outline-variant/30 py-3.5 px-8 flex items-center justify-end gap-3 z-30 shadow-lg">
         <button
           onClick={() => {
             if (serverSettings) setSettings(serverSettings);
@@ -580,7 +583,7 @@ export const Settings: React.FC = () => {
           <span className="material-symbols-outlined text-[18px]">save</span>
           <span>{updateMutation.isPending ? 'Đang lưu...' : 'Lưu cài đặt'}</span>
         </button>
-      </div>
+      </div>}
     </div>
   );
 };

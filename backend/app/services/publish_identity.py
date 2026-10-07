@@ -33,15 +33,16 @@ def freeze_payload(video,profile,caption,hashtags,request_id,verify_file=True):
     if isinstance(hashtags,str):
         try: hashtags=json.loads(hashtags)
         except ValueError: hashtags=[]
+    schedule_config=json.loads((profile or {}).get('schedule_config_json') or '{}')
     return {'publish_request_id':request_id,'video_id':video['muse_video_id'],
             'video_name':video['muse_video_name'],'page':page,'caption':caption or '',
             'hashtags':hashtags or [],'chat_url':video['chat_url'],
             'message_id':video['muse_message_id'],'video_index':video.get('muse_video_index') or 0,
-            'file_path':str(path),'sha256':digest},None
+            'file_path':str(path),'sha256':digest,'ai_label':schedule_config.get('ai_label',True)},None
 
 
 def public_payload(payload):
-    return {key:payload[key] for key in ('publish_request_id','video_id','video_name','page','caption','hashtags')}
+    return {**{key:payload[key] for key in ('publish_request_id','video_id','video_name','page','caption','hashtags')},'ai_label':payload.get('ai_label',True)}
 
 
 def extract_result(text,payload):

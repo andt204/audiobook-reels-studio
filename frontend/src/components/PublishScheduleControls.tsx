@@ -13,6 +13,7 @@ export const PublishScheduleControls:React.FC<{job:JobItem}>=({job})=>{
     onSuccess:data=>{showToast(data.message,'success');client.invalidateQueries();},
     onError:(error:Error)=>showToast(error.message,'error')
   });
+  if(job.schedule_owner==='scheduled_muse')return <a className="text-primary underline" href="/schedule">Quản lý lịch Muse theo đợt</a>;
   if(!job.post_id || !job.scheduled_at)return null;
   const editable=job.status==='cho_dang' && !job.publish_sent_at && job.schedule_state!=='canceled' && new Date(job.scheduled_at).getTime()-Date.now()>=15*60000;
   return <div className="rounded-xl border p-3 flex flex-col gap-2 text-sm">

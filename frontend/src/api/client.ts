@@ -61,7 +61,9 @@ async function request<T>(
     }
 
     const message =
-      typeof errorData.detail === 'string'
+      Array.isArray(errorData.detail)
+        ? errorData.detail.map((item) => item?.msg || '').filter(Boolean).join('; ')
+        : typeof errorData.detail === 'string'
         ? errorData.detail
         : typeof errorData.detail === 'object' && errorData.detail?.message
         ? errorData.detail.message

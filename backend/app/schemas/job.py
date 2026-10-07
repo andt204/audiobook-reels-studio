@@ -13,6 +13,9 @@ class JobResponse(BaseModel):
     post_id: Optional[int] = None
     scheduled_at: Optional[str] = None
     schedule_state: Optional[str] = None
+    schedule_owner: Optional[str] = None
+    generation: Optional[int] = None
+    batch_id: Optional[int] = None
     publish_sent_at: Optional[str] = None
     status: VideoStatus
     created_at: str

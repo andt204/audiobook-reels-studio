@@ -35,6 +35,14 @@ export const IDEA_STATUS_MAP: Record<IdeaStatus, StatusMeta> = {
 };
 
 export const VIDEO_STATUS_MAP: Record<VideoStatus, StatusMeta> = {
+  cho_xep_lich: {label:'Chờ xếp lịch',badgeClass:'bg-cyan-50 text-cyan-700 border-cyan-200'},
+  da_xep_gio: {label:'Đã xếp giờ',badgeClass:'bg-cyan-50 text-cyan-700 border-cyan-200'},
+  dang_len_lich: {label:'Đang giao lịch',badgeClass:'bg-cyan-50 text-cyan-700 border-cyan-200'},
+  da_len_lich: {label:'Muse đã nhận lịch',badgeClass:'bg-cyan-50 text-cyan-700 border-cyan-200'},
+  dang_huy: {label:'Đang hủy lịch',badgeClass:'bg-cyan-50 text-cyan-700 border-cyan-200'},
+  huy_chua_ro: {label:'Hủy chưa rõ',badgeClass:'bg-cyan-50 text-cyan-700 border-cyan-200'},
+  da_huy: {label:'Đã hủy',badgeClass:'bg-cyan-50 text-cyan-700 border-cyan-200'},
+
   cho_tao: {
     label: 'Chờ tạo',
     badgeClass: 'bg-slate-50 text-slate-700 border-slate-200',

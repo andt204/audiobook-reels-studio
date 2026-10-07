@@ -19,7 +19,7 @@ async def recover_publish_once(db_path=None):
     async with _lock:
         args=[db_path] if db_path is not None else []
         async with get_db_repo(*args) as repo:
-            cursor=await repo.conn.execute("SELECT * FROM posts WHERE status='dang_chua_ro' AND publish_sent_at IS NOT NULL AND publish_payload IS NOT NULL ORDER BY id")
+            cursor=await repo.conn.execute("SELECT * FROM posts WHERE schedule_owner='app' AND status='dang_chua_ro' AND publish_sent_at IS NOT NULL AND publish_payload IS NOT NULL ORDER BY id")
             rows=await cursor.fetchall()
         now=asyncio.get_running_loop().time()
         for row in rows:
@@ -53,11 +53,15 @@ async def dispatch_publish_once(db_path=None):
         async with get_db_repo(*args) as repo:
             await maintain_calendar(repo)
             if await repo.get_setting('pipeline_paused','false')=='true': return
-            if await repo.get_setting('pipeline.publish_mode','app')!='app': return
-            cursor=await repo.conn.execute("SELECT p.* FROM posts p JOIN videos v ON v.id=p.video_id JOIN profiles f ON f.id=v.profile_id WHERE p.status='cho_dang' AND p.publish_requested=1 AND p.publish_sent_at IS NULL AND p.schedule_state='waiting' AND p.scheduled_at<=? AND p.window_end>=? AND f.active=1 AND f.is_paused=0 ORDER BY p.scheduled_at LIMIT 1",(iso(utcnow()),iso(utcnow())))
+            cursor=await repo.conn.execute("SELECT p.* FROM posts p JOIN videos v ON v.id=p.video_id JOIN profiles f ON f.id=v.profile_id WHERE p.schedule_owner='app' AND (f.schedule_config_json IS NULL OR (json_extract(f.schedule_config_json,'$.publish_mode')='app' AND json_extract(f.schedule_config_json,'$.schedule_enabled')=1)) AND (f.schedule_config_json IS NOT NULL OR COALESCE((SELECT value FROM settings WHERE key='pipeline.publish_mode'),'app')='app') AND NOT EXISTS (SELECT 1 FROM replan_runs r WHERE r.profile_id=f.id AND r.status='running') AND p.status='cho_dang' AND p.publish_requested=1 AND p.publish_sent_at IS NULL AND p.schedule_state='waiting' AND p.scheduled_at<=? AND p.window_end>=? AND f.active=1 AND f.is_paused=0 ORDER BY p.scheduled_at LIMIT 1",(iso(utcnow()),iso(utcnow())))
             row=await cursor.fetchone()
             if not row: return
             post=dict(row)
+            from backend.app.services.batch_schedule import config
+            cursor=await repo.conn.execute('SELECT profile_id FROM videos WHERE id=?',(post['video_id'],))
+            profile_id=(await cursor.fetchone())[0]
+            _,cfg=await config(repo,profile_id)
+            if cfg.publish_mode!='app' or not cfg.schedule_enabled: return
             claim=await repo.conn.execute("UPDATE posts SET status='dang_dang',schedule_state='sending',updated_at=? WHERE id=? AND status='cho_dang' AND publish_requested=1 AND publish_sent_at IS NULL AND schedule_state='waiting'",(now_utc_iso(),post['id']))
             if claim.rowcount!=1: return
         async def event(kind,message):
@@ -66,7 +70,10 @@ async def dispatch_publish_once(db_path=None):
         async def before_send():
             async with get_db_repo(*args) as current:
                 if await current.get_setting('pipeline_paused','false')=='true': return False
-                if await current.get_setting('pipeline.publish_mode','app')!='app': return False
+                _,cfg=await config(current,profile_id)
+                if cfg.publish_mode!='app' or not cfg.schedule_enabled: return False
+                cursor=await current.conn.execute("SELECT id FROM replan_runs WHERE profile_id=? AND status='running'",(profile_id,))
+                if await cursor.fetchone(): return False
                 if utcnow()>parse(post['scheduled_at'])+LATE_GRACE or utcnow()>parse(post['window_end']):
                     raise MuseError('publish_paused','Lỡ giờ đăng trong lúc mở Muse; chuyển sang khung tương lai, chưa gửi prompt.')
                 cursor=await current.conn.execute("UPDATE posts SET publish_sent_at=?,updated_at=? WHERE id=? AND status='dang_dang' AND publish_sent_at IS NULL AND EXISTS (SELECT 1 FROM videos v JOIN profiles f ON f.id=v.profile_id WHERE v.id=posts.video_id AND f.active=1 AND f.is_paused=0)",(now_utc_iso(),now_utc_iso(),post['id']))

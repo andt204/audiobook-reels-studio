@@ -15,6 +15,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { to: '/ideas', label: 'Duyệt ý tưởng', icon: 'lightbulb', badge: pendingIdeasCount },
     { to: '/video-review', label: 'Duyệt video', icon: 'slideshow', badge: pendingVideosCount },
     { to: '/queue', label: 'Hàng đợi', icon: 'queue_music' },
+    { to: '/schedule', label: 'Lịch đăng', icon: 'calendar_month' },
     { to: '/profiles', label: 'Hồ sơ kênh', icon: 'switch_account' },
     { to: '/settings', label: 'Cài đặt', icon: 'settings' },
   ];

@@ -13,6 +13,13 @@ class VideoStatus(str, Enum):
     dang_dang = "dang_dang"
     da_dang = "da_dang"
     dang_chua_ro = "dang_chua_ro"
+    cho_xep_lich = "cho_xep_lich"
+    da_xep_gio = "da_xep_gio"
+    dang_len_lich = "dang_len_lich"
+    da_len_lich = "da_len_lich"
+    dang_huy = "dang_huy"
+    huy_chua_ro = "huy_chua_ro"
+    da_huy = "da_huy"
     loi = "loi"
 
 class PhanDoanItem(BaseModel):

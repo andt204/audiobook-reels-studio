@@ -52,7 +52,7 @@ async def test_migration_preserves_v1_data(tmp_path):
     conn=await get_connection(path)
     try:
         assert await Repository(conn).get_setting('migration-marker')=='preserve'
-        cursor=await conn.execute('PRAGMA user_version');assert (await cursor.fetchone())[0]==2
+        cursor=await conn.execute('PRAGMA user_version');assert (await cursor.fetchone())[0]==3
         cursor=await conn.execute('PRAGMA table_info(videos)');columns={row[1] for row in await cursor.fetchall()}
         assert {'muse_reply_text','chat_url','warnings_json'}<=columns
     finally:await conn.close()

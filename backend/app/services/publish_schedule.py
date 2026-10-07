@@ -26,13 +26,36 @@ def windows_after(now,days=370):
 async def assign_slot(repo,post_id,now=None,requested=None):
     """Caller holds BEGIN IMMEDIATE; uniqueness also enforced by SQLite."""
     now=now or utcnow();cutoff=now+MIN_LEAD
+    cursor=await repo.conn.execute('SELECT v.profile_id,f.schedule_config_json FROM posts p JOIN videos v ON v.id=p.video_id JOIN profiles f ON f.id=v.profile_id WHERE p.id=?',(post_id,))
+    profile=await cursor.fetchone();configured=bool(profile and profile['schedule_config_json'])
+    candidates=windows_after(now)
+    commitments=[]
+    if configured:
+        import json
+        from backend.app.services.schedule_models import ScheduleConfig,clock
+        cfg=ScheduleConfig.model_validate(json.loads(profile['schedule_config_json']))
+        cutoff=now+timedelta(minutes=cfg.min_lead_minutes)
+        def configured_windows():
+            for offset in range(370):
+                day=now.astimezone(VN).date()+timedelta(days=offset)
+                for index,w in enumerate(sorted(cfg.windows,key=lambda item:item.start)):
+                    sh,sm=divmod(clock(w.start),60);eh,em=divmod(clock(w.end),60)
+                    start=datetime(day.year,day.month,day.day,sh,sm,tzinfo=VN);end=start.replace(hour=eh,minute=em)
+                    yield f'p{profile["profile_id"]}-{day.isoformat()}-w{index}',start,end
+        candidates=configured_windows()
+        cursor=await repo.conn.execute("SELECT p.scheduled_at,p.posted_at,p.status FROM posts p JOIN videos v ON v.id=p.video_id WHERE v.profile_id=? AND p.id!=? AND (p.status IN ('da_len_lich','dang_len_lich','dang_chua_ro','dang_huy','huy_chua_ro','da_dang','dang_dang') OR (p.status='cho_dang' AND p.schedule_state!='canceled'))",(profile['profile_id'],post_id))
+        commitments=[dict(r) for r in await cursor.fetchall()]
     cursor=await repo.conn.execute("SELECT slot_key FROM publish_slots WHERE state!='canceled'")
     occupied={r[0] for r in await cursor.fetchall()}
     target=parse(requested) if requested else None
     if target and (target.tzinfo is None or target<cutoff):
         raise ValueError('Giờ mới phải có múi giờ và cách hiện tại ít nhất 15 phút.')
-    for key,start,end in windows_after(now):
+    for key,start,end in candidates:
         if end<cutoff or key in occupied: continue
+        if configured:
+            times=[parse((p['posted_at'] if p['status']=='da_dang' and p['posted_at'] else p['scheduled_at']) or p['posted_at']) for p in commitments if p['scheduled_at'] or p['posted_at']]
+            day=start.astimezone(VN).date()
+            if sum(t.astimezone(VN).date()==day for t in times)>=len(cfg.windows) or any(start<=t<=end for t in times): continue
         if target and not start<=target<=end: continue
         lower=max(start,cutoff)
         selected=target or lower+timedelta(seconds=random.randint(0,int((end-lower).total_seconds())))
@@ -41,13 +64,13 @@ async def assign_slot(repo,post_id,now=None,requested=None):
         await repo.conn.execute("UPDATE posts SET scheduled_at=?,slot_key=?,window_end=?,schedule_state='waiting',updated_at=? WHERE id=?",
                                 (iso(selected),key,iso(end),iso(now),post_id))
         return iso(selected)
-    raise ValueError('Khung giờ đã có bài hoặc thời điểm không nằm trong 06:45–07:30 / 20:00–21:15 giờ Việt Nam.')
+    raise ValueError('Khung giờ đã có bài hoặc thời điểm không nằm trong khung đăng được cấu hình.')
 
 
 async def maintain_calendar(repo,now=None):
     now=now or utcnow()
     async with repo.transaction():
-        cursor=await repo.conn.execute("SELECT id,slot_key,scheduled_at,window_end FROM posts WHERE status='cho_dang' AND publish_requested=1 AND publish_sent_at IS NULL AND schedule_state!='canceled' ORDER BY id")
+        cursor=await repo.conn.execute("SELECT id,slot_key,scheduled_at,window_end FROM posts WHERE NOT EXISTS(SELECT 1 FROM videos v JOIN replan_runs r ON r.profile_id=v.profile_id WHERE v.id=posts.video_id AND r.status='running') AND status='cho_dang' AND schedule_owner='app' AND publish_requested=1 AND publish_sent_at IS NULL AND schedule_state!='canceled' ORDER BY id")
         for row in await cursor.fetchall():
             if row['scheduled_at'] and (now>parse(row['scheduled_at'])+LATE_GRACE or now>parse(row['window_end'])):
                 await repo.conn.execute("UPDATE publish_slots SET state='missed' WHERE slot_key=?",(row['slot_key'],))
@@ -65,6 +88,8 @@ async def edit_schedule(repo,post_id,action,requested=None,now=None):
         row=await cursor.fetchone()
         if not row: raise EntityNotFoundError('Không tìm thấy bài đăng.')
         post=dict(row)
+        if post.get('schedule_owner')=='scheduled_muse':
+            raise InvalidStateTransitionError('Lịch Muse được quản lý theo đợt; hãy đổi khung giờ trong Cài đặt lịch.')
         if post['status']!='cho_dang' or post['publish_sent_at'] or post['schedule_state']=='canceled':
             raise InvalidStateTransitionError('Bài đã gửi/đang gửi hoặc đã hủy; không thay lịch để tránh đăng trùng.')
         if post['scheduled_at'] and parse(post['scheduled_at'])-now<MIN_LEAD:

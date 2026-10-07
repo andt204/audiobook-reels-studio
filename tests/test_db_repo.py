@@ -12,7 +12,7 @@ async def test_init_db_and_version(repo):
     """Kiểm tra schema 7 bảng và PRAGMA user_version = 2."""
     cursor = await repo.conn.execute("PRAGMA user_version")
     version = (await cursor.fetchone())[0]
-    assert version == 2
+    assert version == 3
 
     cursor = await repo.conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
     tables = [r[0] for r in await cursor.fetchall()]

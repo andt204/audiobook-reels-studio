@@ -18,6 +18,7 @@ from backend.app.api.jobs import router as jobs_router
 from backend.app.api.settings import router as settings_router
 from backend.app.api.media import router as media_router
 from backend.app.api.events import router as events_router
+from backend.app.api.schedule import router as schedule_router
 
 if APP_ENV == "dev":
     from backend.app.api.dev import router as dev_router
@@ -32,9 +33,14 @@ async def lifespan(app: FastAPI):
     retry_task=asyncio.create_task(retry_gemini_loop())
     from backend.app.services.publisher import publisher_loop
     publish_task=asyncio.create_task(publisher_loop())
+    from backend.app.services.batch_schedule import schedule_loop
+    schedule_task=asyncio.create_task(schedule_loop())
     try:
         yield
     finally:
+        schedule_task.cancel()
+        try: await schedule_task
+        except asyncio.CancelledError: pass
         publish_task.cancel()
         try: await publish_task
         except asyncio.CancelledError: pass
@@ -69,6 +75,7 @@ app.include_router(posts_router, prefix="/api/posts")
 app.include_router(settings_router, prefix="/api/settings")
 app.include_router(media_router, prefix="/api/media")
 app.include_router(events_router, prefix="/api/events")
+app.include_router(schedule_router,prefix="/api")
 
 if APP_ENV == "dev":
     app.include_router(dev_router, prefix="/api/dev")

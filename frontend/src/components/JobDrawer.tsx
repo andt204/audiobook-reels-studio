@@ -31,8 +31,8 @@ export const JobDrawer: React.FC<JobDrawerProps> = ({
   const isCookieError = ['COOKIE_HET_HAN','cookie_het_han'].includes(activeJob.error_code || '');
   const isGeminiWaiting=activeJob.status==='cho_tao' && activeJob.error_code==='gemini_tam_thoi';
   const canRetryRender=!activeJob.post_id && (activeJob.status==='loi' || isGeminiWaiting);
-  const isUnclear = activeJob.status === 'dang_chua_ro';
-  const isPublishError = activeJob.post_id && activeJob.status === 'loi';
+  const isUnclear = activeJob.status === 'dang_chua_ro' && activeJob.schedule_owner !== 'scheduled_muse';
+  const isPublishError = activeJob.post_id && activeJob.status === 'loi' && activeJob.schedule_owner !== 'scheduled_muse';
 
   return (
     <div className="fixed inset-y-0 right-0 w-full max-w-[480px] bg-white shadow-2xl z-50 flex flex-col border-l border-outline-variant/30 animate-in slide-in-from-right duration-200">

@@ -23,7 +23,7 @@ from backend.app.utils.time_utils import (
     format_utc_to_vn_time,
 )
 
-TARGET_SCHEMA_VERSION = 2
+TARGET_SCHEMA_VERSION = 3
 
 SCHEMA_SQL = """
 -- 1. profiles: Hồ sơ kênh & Prompt template
@@ -226,7 +226,7 @@ async def init_db(db_path: Path | str = DB_PATH) -> None:
                         )
 
             await conn.executescript(SCHEMA_SQL)
-            await conn.execute(f"PRAGMA user_version = {TARGET_SCHEMA_VERSION}")
+            await conn.execute("PRAGMA user_version = 2")
 
             # Nạp cài đặt mặc định
             for k, v in DEFAULT_SETTINGS.items():
@@ -260,7 +260,9 @@ async def init_db(db_path: Path | str = DB_PATH) -> None:
                 if name not in existing: await conn.execute(f'ALTER TABLE {table} ADD COLUMN {name} {declaration}')
         await conn.execute("CREATE TABLE IF NOT EXISTS publish_slots(slot_key TEXT PRIMARY KEY,post_id INTEGER NOT NULL,scheduled_at TEXT NOT NULL,window_end TEXT NOT NULL,state TEXT NOT NULL)")
         await conn.execute("UPDATE videos SET chat_url=muse_chat_url WHERE chat_url IS NULL AND muse_chat_url IS NOT NULL")
-        await conn.execute(f'PRAGMA user_version = {TARGET_SCHEMA_VERSION}')
+        if current_version<3:
+            from backend.app.services.schedule_migration import migrate_v3
+            await migrate_v3(conn)
     finally:
         await conn.close()
 
@@ -1024,7 +1026,16 @@ class Repository:
             post_row=await self.get_post_by_video_id(video_id)
             from backend.app.services.publish_schedule import assign_slot
             await self.conn.execute("DELETE FROM publish_slots WHERE post_id=? AND state='reserved'",(post_row['id'],))
-            await assign_slot(self,post_row['id'])
+            from backend.app.services.batch_schedule import config, row
+            _, schedule_config = await config(self, video['profile_id'])
+            applying = await row(self, "SELECT id FROM replan_runs WHERE profile_id=? AND status='running'", (video['profile_id'],))
+            owner = schedule_config.publish_mode
+            if not profile.get('schedule_config_json') and owner=='manual': owner='app'
+            if owner == 'scheduled_muse' or applying:
+                await self.conn.execute("UPDATE posts SET status='cho_xep_lich',schedule_owner='scheduled_muse',approved_at=?,scheduled_at=NULL,schedule_state='waiting' WHERE id=?", (now,post_row['id']))
+            else:
+                await self.conn.execute("UPDATE posts SET schedule_owner=?,approved_at=? WHERE id=?", (owner,now,post_row['id']))
+                await assign_slot(self,post_row['id'])
 
             await self.log_event(
                 event_type="approve",
@@ -1227,6 +1238,8 @@ class Repository:
         if not post:
             raise EntityNotFoundError(f"Không tìm thấy bản ghi bài đăng cho #{post_or_video_id}")
         video_id = post["video_id"]
+        if post.get("schedule_owner")=="scheduled_muse":
+            raise InvalidStateTransitionError("Dùng màn Lịch đăng để đối chiếu bài do Muse lên lịch.")
 
         if post["status"] not in ("dang_chua_ro", "loi"):
             raise InvalidStateTransitionError(
@@ -1341,7 +1354,7 @@ class Repository:
                 v.id AS id,
                 v.id AS video_id,
                 p.id AS post_id,
-                p.scheduled_at,p.schedule_state,p.publish_sent_at,
+                p.scheduled_at,p.schedule_state,p.publish_sent_at,p.schedule_owner,p.generation,p.batch_id,
                 '#REEL-' || printf('%03d', v.id) AS task_code,
                 i.chu_de AS topic,
                 i.sach_tham_khao AS book_title,
@@ -1374,7 +1387,7 @@ class Repository:
                 v.id AS id,
                 v.id AS video_id,
                 p.id AS post_id,
-                p.scheduled_at,p.schedule_state,p.publish_sent_at,
+                p.scheduled_at,p.schedule_state,p.publish_sent_at,p.schedule_owner,p.generation,p.batch_id,
                 '#REEL-' || printf('%03d', v.id) AS task_code,
                 i.chu_de AS topic,
                 i.sach_tham_khao AS book_title,

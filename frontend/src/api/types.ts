@@ -10,6 +10,13 @@ export type VideoStatus =
   | 'dang_dang'
   | 'da_dang'
   | 'dang_chua_ro'
+  | 'cho_xep_lich'
+  | 'da_xep_gio'
+  | 'dang_len_lich'
+  | 'da_len_lich'
+  | 'dang_huy'
+  | 'huy_chua_ro'
+  | 'da_huy'
   | 'loi';
 
 export type PostStatus =
@@ -17,6 +24,13 @@ export type PostStatus =
   | 'dang_dang'
   | 'da_dang'
   | 'dang_chua_ro'
+  | 'cho_xep_lich'
+  | 'da_xep_gio'
+  | 'dang_len_lich'
+  | 'da_len_lich'
+  | 'dang_huy'
+  | 'huy_chua_ro'
+  | 'da_huy'
   | 'loi';
 
 export interface PaginatedResponse<T> {
@@ -108,6 +122,9 @@ export interface JobItem {
   id: number; // Video ID (canonical job ID)
   post_id?: number; // Optional Post ID when post is created
   scheduled_at?: string;
+  schedule_owner?: string;
+  generation?: number;
+  batch_id?: number;
   schedule_state?: string;
   publish_sent_at?: string;
   task_code: string;
