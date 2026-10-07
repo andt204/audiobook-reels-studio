@@ -243,7 +243,8 @@ async def init_db(db_path: Path | str = DB_PATH) -> None:
                        'gemini_retry_at':'TEXT', 'gemini_retry_count':'INTEGER DEFAULT 0',
                        'gemini_draft_json':'TEXT', 'muse_video_id':'TEXT', 'muse_video_name':'TEXT',
                        'muse_revision':'INTEGER DEFAULT 0', 'muse_identity_ack':'INTEGER DEFAULT 0',
-                       'muse_message_id':'TEXT', 'muse_video_index':'INTEGER DEFAULT 0', 'video_sha256':'TEXT'}
+                       'muse_message_id':'TEXT', 'muse_video_index':'INTEGER DEFAULT 0', 'video_sha256':'TEXT',
+                       'muse_prompt_attempted_at':'TEXT'}
         for name, declaration in new_columns.items():
             if name not in names:
                 await conn.execute(f'ALTER TABLE videos ADD COLUMN {name} {declaration}')
@@ -873,7 +874,7 @@ class Repository:
             cursor = await self.conn.execute('''
                 UPDATE videos SET status='dang_tao', started_at=?, updated_at=?,
                     error_type=NULL, error_message=NULL
-                WHERE id=? AND status='cho_tao' AND (gemini_retry_at IS NULL OR gemini_retry_at<=?) AND EXISTS (
+                WHERE id=? AND status='cho_tao' AND muse_prompt_attempted_at IS NULL AND (gemini_retry_at IS NULL OR gemini_retry_at<=?) AND EXISTS (
                     SELECT 1 FROM profiles p WHERE p.id=videos.profile_id
                     AND p.active=1 AND p.is_paused=0)
             ''', (now_utc_iso(), now_utc_iso(), video_id, now_utc_iso()))
@@ -1122,7 +1123,7 @@ class Repository:
                         muse_identity_ack=0,muse_reply_text=NULL,source_video_url=NULL,
                         warnings_json='[]',started_at=NULL,finished_at=NULL,
                         error_type=NULL,error_message=NULL,
-                        gemini_retry_at=NULL,gemini_retry_count=0
+                        gemini_retry_at=NULL,gemini_retry_count=0,muse_prompt_attempted_at=NULL
                     WHERE id=?
                 """, (video_id,))
 
@@ -1228,6 +1229,7 @@ class Repository:
                     error_message = :retry_message,
                     gemini_retry_at = :retry_at,
                     gemini_retry_count = 0,
+                    muse_prompt_attempted_at = NULL,
                     updated_at = :now
                 WHERE id = :id AND (status='loi' OR (status='cho_tao' AND error_type='gemini_tam_thoi'))
                 """,

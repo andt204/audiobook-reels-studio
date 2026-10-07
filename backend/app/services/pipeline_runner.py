@@ -12,13 +12,17 @@ from backend.app.services.notifier import TelegramNotifier
 
 _pipeline_lock=asyncio.Lock()
 
-async def run_pipeline_step(repo,retry_only=False):
+async def run_pipeline_step(repo,retry_only=False,automatic=False):
     if _pipeline_lock.locked():
         return {'processed':0,'message':'Worker đang xử lý hàng đợi.'}
     async with _pipeline_lock:
+        if automatic:
+            return await _run_pipeline_step(repo,automatic=True)
         return await _run_pipeline_step(repo,retry_only=True) if retry_only else await _run_pipeline_step(repo)
 
-async def _run_pipeline_step(repo,retry_only=False):
+async def _run_pipeline_step(repo,retry_only=False,automatic=False):
+    if automatic and await repo.get_setting('pipeline.auto_mode','false')!='true':
+        return {'processed':0,'message':'Auto đang tắt.'}
     if await repo.get_setting('pipeline_paused','false')=='true':
         return {'processed':0,'message':'Pipeline đang tạm dừng.'}
     cursor=await repo.conn.execute('PRAGMA database_list')
@@ -41,21 +45,38 @@ async def _run_pipeline_step(repo,retry_only=False):
                 if changed: await notifier.send(f'Có video #{vid} chờ duyệt.')
             elif isinstance(result,MuseError):
                 if result.error_type in ('pipeline_paused','worker_stopped'):
-                    await current.conn.execute("UPDATE videos SET status='cho_tao',started_at=NULL,updated_at=? WHERE id=? AND status='dang_tao'",(now_utc_iso(),vid))
+                    cursor=await current.conn.execute('SELECT muse_prompt_attempted_at FROM videos WHERE id=?',(vid,))
+                    sent=await cursor.fetchone()
+                    if sent and sent[0]:
+                        await current.fail_muse_job(vid,MuseError('muse_gui_chua_xac_nhan','Worker đã dừng sau bước gửi; cần kiểm tra Muse trước khi thử lại.'))
+                    else:
+                        await current.conn.execute("UPDATE videos SET status='cho_tao',started_at=NULL,updated_at=? WHERE id=? AND status='dang_tao'",(now_utc_iso(),vid))
                 elif await current.fail_muse_job(vid,result):
                     await notifier.notify_error(result.error_type,f'Video #{vid}: {result.detail}')
     async def before_start(vid):
         async with get_db_repo(db_path) as current:
             video=await current.get_video_with_details(vid)
             profile=await current.get_profile(video['profile_id']) if video else None
-            return bool(video and video['status']=='dang_tao' and profile and profile['active'] and not profile['is_paused'] and await current.get_setting('pipeline_paused','false')!='true')
+            return bool(video and video['status']=='dang_tao' and profile and profile['active'] and not profile['is_paused'] and await current.get_setting('pipeline_paused','false')!='true' and (not automatic or await current.get_setting('pipeline.auto_mode','false')=='true'))
+    async def before_send(vid):
+        if not await before_start(vid): return False
+        async with get_db_repo(db_path) as current:
+            async with current.transaction():
+                cursor=await current.conn.execute("UPDATE videos SET muse_prompt_attempted_at=?,updated_at=? WHERE id=? AND status='dang_tao' AND muse_prompt_attempted_at IS NULL",(now_utc_iso(),now_utc_iso(),vid))
+                return cursor.rowcount==1
     if retry_only:
         cursor=await repo.conn.execute("SELECT * FROM videos WHERE status='cho_tao' AND error_type='gemini_tam_thoi' AND gemini_retry_at<=? ORDER BY gemini_retry_at LIMIT 20",(now_utc_iso(),))
         items=[dict(row) for row in await cursor.fetchall()]
     else:
-        items,_=await repo.list_videos(status='cho_tao',page=1,page_size=20)
+        cursor=await repo.conn.execute("""SELECT v.* FROM videos v JOIN profiles p ON p.id=v.profile_id
+            WHERE v.status='cho_tao' AND p.active=1 AND p.is_paused=0
+            AND v.muse_prompt_attempted_at IS NULL
+            AND (v.gemini_retry_at IS NULL OR v.gemini_retry_at<=?)
+            ORDER BY v.created_at,v.id LIMIT ?""",(now_utc_iso(),cfg.max_concurrent))
+        items=[dict(row) for row in await cursor.fetchall()]
     jobs=[]
     for video in items:
+        if automatic and await repo.get_setting('pipeline.auto_mode','false')!='true': break
         if retry_only and video.get('error_type')!='gemini_tam_thoi': continue
         if not await repo.claim_muse_job(video['id']): continue
         try:
@@ -101,7 +122,7 @@ async def _run_pipeline_step(repo,retry_only=False):
         return {'processed':0,'message':'Không có job đủ điều kiện xử lý.'}
     from backend.app.services.muse_worker import muse_worker
     try:
-        outcomes=await muse_worker.run_jobs(jobs,cfg,event,before_start,complete)
+        outcomes=await muse_worker.run_jobs(jobs,cfg,event,before_start,complete,before_send=before_send)
         for job,result in zip(jobs,outcomes):
             if isinstance(result,asyncio.CancelledError):
                 await complete(job.video_id,MuseError('worker_stopped','Worker đã dừng.'))
@@ -128,3 +149,26 @@ async def retry_gemini_loop():
         except Exception:
             logging.getLogger(__name__).exception('Gemini retry loop failed')
         await asyncio.sleep(15)
+
+async def auto_pipeline_tick(repo):
+    """Read the current switch on every tick; manual runs share the same lock."""
+    if await repo.get_setting('pipeline.auto_mode','false')!='true': return
+    if await repo.get_setting('pipeline_paused','false')=='true': return
+    cursor=await repo.conn.execute("""SELECT 1 FROM videos v JOIN profiles p ON p.id=v.profile_id
+        WHERE v.status='cho_tao' AND p.active=1 AND p.is_paused=0
+        AND v.muse_prompt_attempted_at IS NULL
+        AND (v.gemini_retry_at IS NULL OR v.gemini_retry_at<=?) LIMIT 1""",(now_utc_iso(),))
+    if await cursor.fetchone():
+        import logging
+        logging.getLogger('uvicorn.error.auto').info('[AUTO VIDEO] Có job đủ điều kiện; bắt đầu xử lý hàng đợi.')
+        await run_pipeline_step(repo,automatic=True)
+
+async def auto_pipeline_loop():
+    while True:
+        try:
+            async with get_db_repo() as repo: await auto_pipeline_tick(repo)
+        except asyncio.CancelledError: raise
+        except Exception:
+            import logging
+            logging.getLogger('uvicorn.error.auto').exception('[AUTO VIDEO] Lỗi vòng quét.')
+        await asyncio.sleep(5)

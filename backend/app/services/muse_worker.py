@@ -84,6 +84,8 @@ async def run_job(page,job:MuseJob,cfg:MuseConfig)->MuseResult:
             await page.goto(MUSE_AI_URL,wait_until='domcontentloaded',timeout=45000)
             if not SEL.assistant_msg:
                 raise MuseError('giao_dien_doi','Chưa xác minh selector tin nhắn Muse. Mở phiên kiểm tra để hoàn thiện; chưa gửi prompt.')
+            if await page.locator(SEL.login_marker).first.is_visible():
+                raise MuseError('cookie_het_han','Muse yêu cầu đăng nhập lại; cập nhật phiên đăng nhập rồi bỏ tạm dừng pipeline.')
             await page.locator(SEL.input).wait_for(timeout=30000)
             await page.bring_to_front()
             try:
@@ -116,6 +118,8 @@ async def run_job(page,job:MuseJob,cfg:MuseConfig)->MuseResult:
             outgoing=job.prompt_text+'\n\ntạo video này cho tôi'
             await page.locator(SEL.input).fill(outgoing)
             await delay(cfg)
+            if getattr(cfg,'_before_send',None) and not await cfg._before_send(job.video_id):
+                raise MuseError('pipeline_paused','Job chưa gửi prompt; Auto hoặc pipeline đã dừng, hoặc lượt gửi đã được ghi nhận.')
             if SEL.send:
                 await page.locator(SEL.send).click()
             else:
@@ -210,7 +214,7 @@ class MuseWorker:
             logger.warning("Không sử dụng được cookie Muse AI: %s", e)
             return []
 
-    async def run_jobs(self,jobs,cfg=None,on_event=None,before_start=None,on_complete=None):
+    async def run_jobs(self,jobs,cfg=None,on_event=None,before_start=None,on_complete=None,before_send=None):
         cfg=cfg or MuseConfig()
         caller=asyncio.get_running_loop()
         async def forward(callback,*args):
@@ -223,6 +227,7 @@ class MuseWorker:
             cfg._halt=asyncio.Event()
             cfg._on_event=(lambda *args:forward(on_event,*args)) if on_event else None
             cfg._before_start=(lambda *args:forward(before_start,*args)) if before_start else None
+            cfg._before_send=(lambda *args:forward(before_send,*args)) if before_send else None
             semaphore=asyncio.Semaphore(cfg.max_concurrent)
             async with async_playwright() as driver:
                 browser=await driver.chromium.launch(**self.launch_options())

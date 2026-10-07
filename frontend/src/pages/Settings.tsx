@@ -157,9 +157,9 @@ export const Settings: React.FC = () => {
               </label>
               <div className="flex items-center justify-between p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/30">
                 <div className="flex flex-col">
-                  <span className="text-xs font-bold text-on-surface">Chế độ tự động hoàn toàn</span>
+                  <span className="text-xs font-bold text-on-surface">Tự động tạo video sau khi duyệt ý tưởng</span>
                   <span className="text-[11px] text-on-surface-variant">
-                    Tự động tạo video ngay sau khi ý tưởng được duyệt
+                    Quét hàng đợi mỗi 5 giây. Tắt để chạy bằng Run now; video đã gửi Muse vẫn tiếp tục hoàn tất. Không tự duyệt hoặc đăng video.
                   </span>
                 </div>
                 <input
