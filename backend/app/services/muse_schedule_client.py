@@ -73,10 +73,10 @@ class MuseScheduleClient:
         async def run():
             worker=MuseWorker()
             async with async_playwright() as p:
-                browser=await p.chromium.launch(headless=worker.headless,slow_mo=worker.slow_mo,args=['--start-maximized','--disable-background-timer-throttling'])
+                browser=await p.chromium.launch(**worker.launch_options())
                 try:
                     state=COOKIES_DIR/'muse_state.json'
-                    ctx=await browser.new_context(no_viewport=True,storage_state=str(state) if state.exists() else None)
+                    ctx=await browser.new_context(**worker.viewport_options(),storage_state=str(state) if state.exists() else None)
                     cookies=worker._load_cookies()
                     if cookies: await ctx.add_cookies(cookies)
                     page=await ctx.new_page()

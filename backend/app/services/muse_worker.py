@@ -79,7 +79,8 @@ async def run_job(page,job:MuseJob,cfg:MuseConfig)->MuseResult:
                 raise MuseError('worker_stopped','Worker đã dừng do cookie hoặc giao diện thay đổi.')
             if getattr(cfg,'_before_start',None) and not await cfg._before_start(job.video_id):
                 raise MuseError('pipeline_paused','Job tạm dừng trước khi gửi prompt.')
-            await emit(cfg,job,"muse.opening","Đã mở Chromium; đang kết nối Muse.")
+            mode='headless' if getattr(cfg,'_headless',False) else 'có cửa sổ'
+            await emit(cfg,job,"muse.opening",f"Đã khởi động Chromium ({mode}); đang kết nối Muse.")
             await page.goto(MUSE_AI_URL,wait_until='domcontentloaded',timeout=45000)
             if not SEL.assistant_msg:
                 raise MuseError('giao_dien_doi','Chưa xác minh selector tin nhắn Muse. Mở phiên kiểm tra để hoàn thiện; chưa gửi prompt.')
@@ -171,6 +172,19 @@ class MuseWorker:
     def __init__(self,headless=None,slow_mo=None):
         self.headless=PLAYWRIGHT_HEADLESS if headless is None else headless
         self.slow_mo=PLAYWRIGHT_SLOW_MO if slow_mo is None else slow_mo
+    def launch_options(self):
+        # Full Chromium uses the same browser engine in headed and headless modes.
+        # The default headless shell leaves Muse stuck on its loading skeleton.
+        options=dict(headless=self.headless,slow_mo=self.slow_mo,
+            args=['--start-maximized','--disable-blink-features=AutomationControlled',
+                  '--disable-background-timer-throttling'])
+        if self.headless:
+            options['channel']='chromium'
+        return options
+
+    def viewport_options(self):
+        return {'viewport':{'width':1440,'height':1000}} if self.headless else {'no_viewport':True}
+
     def _load_cookies(self) -> List[Dict[str, Any]]:
         """Đọc và chuẩn hóa danh sách cookie cho Playwright."""
         cookie_candidates = [
@@ -204,14 +218,14 @@ class MuseWorker:
                 return await asyncio.wrap_future(asyncio.run_coroutine_threadsafe(callback(*args),caller))
             return await callback(*args)
         async def batch():
+            cfg._headless=self.headless
             cfg._setup_lock=asyncio.Lock()
             cfg._halt=asyncio.Event()
             cfg._on_event=(lambda *args:forward(on_event,*args)) if on_event else None
             cfg._before_start=(lambda *args:forward(before_start,*args)) if before_start else None
             semaphore=asyncio.Semaphore(cfg.max_concurrent)
             async with async_playwright() as driver:
-                browser=await driver.chromium.launch(headless=self.headless,slow_mo=self.slow_mo,
-                    args=['--start-maximized','--disable-blink-features=AutomationControlled'])
+                browser=await driver.chromium.launch(**self.launch_options())
                 try:
                     state=COOKIES_DIR/'muse_state.json'
                     storage_state=json.loads(state.read_text(encoding='utf-8')) if state.exists() else None
@@ -224,7 +238,7 @@ class MuseWorker:
                             for attempt in range(2):
                                 # Separate localStorage, BroadcastChannel and service workers per job.
                                 # Copy credentials only; never share the live Muse client session.
-                                context=await browser.new_context(no_viewport=True,accept_downloads=True,
+                                context=await browser.new_context(**self.viewport_options(),accept_downloads=True,
                                     storage_state=storage_state)
                                 try:
                                     if cookies: await context.add_cookies(cookies)

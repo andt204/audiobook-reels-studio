@@ -7,6 +7,15 @@ from backend.app.services.muse_worker import MuseWorker
 from backend.app.services.muse_types import MuseJob,MuseResult,MuseConfig,MuseError
 from backend.app.services import muse_worker as module,pipeline_runner
 
+def test_headless_uses_full_chromium_with_desktop_viewport():
+    worker=MuseWorker(headless=True,slow_mo=0)
+    assert worker.launch_options()['channel']=='chromium'
+    assert worker.launch_options()['headless'] is True
+    assert worker.viewport_options()=={'viewport':{'width':1440,'height':1000}}
+    headed=MuseWorker(headless=False)
+    assert 'channel' not in headed.launch_options()
+    assert headed.viewport_options()=={'no_viewport':True}
+
 @pytest.mark.skipif(sys.platform!='win32',reason='Windows loop regression')
 def test_isolated_context_parallel_pages_and_callbacks_from_selector_loop(monkeypatch):
     contexts=set();browsers=set();active=0;maximum=0
