@@ -14,6 +14,9 @@ def test_exact_template_and_five_scene_timing():
     assert [s['silence_tail_s'] for s in scenes]==[0,0,.8,0,2.5]
     prompt=PromptBuilder.build_muse_prompt(data,{'chu_de_co_dinh':'Đời sống','boi_canh':'Bảng đen'})
     assert 'Tổng thời lượng dự kiến: 38.0 giây.' in prompt
+    assert 'Mọi khoảng ngưng chỉ dừng lời thoại' in prompt
+    assert 'ngưng lời thoại 0.8s' in prompt
+    assert '0.8s im lặng' not in prompt
     assert 'Phân đoạn 5 (30.5 - 38.0 giây)' in prompt
     assert 'Thoại dứt điểm ở giây 35.5' in prompt
     assert 'Nguồn đã duyệt: Book - Author' in prompt

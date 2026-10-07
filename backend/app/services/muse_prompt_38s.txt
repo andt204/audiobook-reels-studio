@@ -38,6 +38,9 @@
   Các câu thoại có độ dài phong phú (xen kẽ câu ngắn và câu dài uốn lượn),
   nhịp thở tự nhiên, có khoảng ngưng 0.5s giữa các ý lớn để thấm thía.
   Không đọc vội vã, không ép tốc độ.
+  Mọi khoảng ngưng chỉ dừng lời thoại; nhạc nền piano vẫn phát liên tục
+  ở âm lượng nhẹ, không tắt hoặc ngắt khi chuyển cảnh hay khi người đọc nghỉ.
+  Nhạc nền chỉ fade-out ở phần kết thúc video.
 
 - Quy tắc dẫn chứng sách:
   Nguồn đã duyệt: [Tên sách – Tác giả].
@@ -75,7 +78,7 @@ Phân đoạn 3 (14.5 - 23.0 giây): Sự thật & Điểm nghẽn tâm lý
 - Hình ảnh: [Nét phấn đặc tả cảm giác ngột ngạt hoặc sự giằng xé nội tâm khi nhận ra sự thật]
 - Kịch bản lồng tiếng & Phụ đề:
   "[Một câu phức uốn lượn chỉ ra nghịch lý và cái giá phải trả nếu tiếp tục duy trì thói quen cũ...]"
-- Ngữ điệu: Hạ giọng, có chút day dứt; chừa 0.8s im lặng cuối cảnh để ý niệm ngấm sâu.
+- Ngữ điệu: Hạ giọng, có chút day dứt; ngưng lời thoại 0.8s cuối cảnh để ý niệm ngấm sâu, nhạc nền piano vẫn tiếp tục ở âm lượng nhẹ.
 
 ---
 

@@ -207,7 +207,7 @@ Dựa trên bản tóm tắt ý tưởng đã duyệt:
 Yêu cầu chi tiết:
 1. Phát triển các ý diễn biến đã duyệt thành đúng 5 phân đoạn theo mẫu 38 giây dưới đây. Giữ đúng phong cách và bố cục của mẫu; không rút về 16 giây. Nếu ý tưởng cũ chỉ có 4 cảnh, tách và mở rộng phù hợp thành 5 cảnh, giữ nguyên thông điệp và nguồn sách.
 2. Nhịp thoại podcast/tâm sự thư thả, sâu lắng, câu ngắn xen câu dài, ngưng tự nhiên 0.5 giây giữa ý lớn. Không đọc vội hoặc nhồi lời; tối đa 4.5 đơn vị tách bởi khoảng trắng/giây có thoại.
-3. duration_s lần lượt 6.5, 8, 8.5, 7.5, 7.5; silence_tail_s lần lượt 0, 0, 0.8, 0, 2.5. Tổng đúng 38 giây, lời cuối dứt ở giây 35.5.
+3. duration_s lần lượt 6.5, 8, 8.5, 7.5, 7.5; silence_tail_s lần lượt 0, 0, 0.8, 0, 2.5. silence_tail_s chỉ là khoảng ngưng LỜI THOẠI; nhạc nền piano vẫn phát liên tục ở âm lượng nhẹ xuyên các khoảng nghỉ và chuyển cảnh, không mute hoặc ngắt nhạc. Tổng đúng 38 giây, lời cuối dứt ở giây 35.5; nhạc chỉ fade-out ở cuối video.
 4. Dẫn tên sách và tác giả trong cảnh 2 cùng hình cuốn sách ở góc bảng. Giữ nguồn đã duyệt, diễn giải có căn cứ, không bịa trích dẫn.
 5. Mỗi cảnh gồm title, duration_s, animation, loi_thoai, voice_label, voice_direction, silence_tail_s. Điền nội dung cụ thể thay các mô tả trong ngoặc vuông; không trả placeholder.
 6. hook_tagline IN HOA riêng cho video, khơi tò mò, không dùng ID/tên lưu trữ làm hook. caption và hashtags phù hợp chủ đề.
@@ -254,6 +254,7 @@ Review và sửa trực tiếp kịch bản nháp sau đây trong MỘT phản h
 - Giữ đúng 5 cảnh chalkboard 9:16, tổng 38 giây, duration_s lần lượt 6.5, 8, 8.5, 7.5, 7.5 và silence_tail_s lần lượt 0, 0, 0.8, 0, 2.5. Cảnh 1 trăn trở; cảnh 2 dẫn sách; cảnh 3 nghịch lý; cảnh 4 hành động; cảnh 5 đúc kết. Nhịp podcast sâu lắng, câu dài ngắn phong phú, ngưng 0.5 giây giữa các ý lớn, không ép tốc độ; tối đa 4.5 đơn vị/giây có thoại. Phụ đề chỉ hiện đúng cảnh, không hiện sớm hoặc chồng chữ. Lời kết dứt ở giây 35.5, dành 2.5 giây cho piano và hình ảnh fade-out.
 Trả DUY NHẤT JSON gồm approved (boolean), review_notes (danh sách nhận xét ngắn), prompt_data (toàn bộ kịch bản đã sửa, gồm hook_tagline, phan_doan, caption, hashtags).
 Trong phan_doan mỗi cảnh có title, duration_s, animation, loi_thoai, voice_label, voice_direction, silence_tail_s.
+- silence_tail_s chỉ dừng lời thoại, không dừng nhạc nền. Sửa các chỉ dẫn “im lặng” thành “ngưng lời thoại, nhạc nền vẫn tiếp tục”. Nhạc piano phải liên tục qua các khoảng ngưng và chuyển cảnh, chỉ fade-out ở cuối video.
 approved=true khi bản đã sửa đáp ứng yêu cầu. Chỉ approved=false khi không thể sửa do thiếu nguồn thiết yếu hoặc mâu thuẫn không thể giải quyết; giải thích trong review_notes.
 Dữ liệu để review:
 """+review_input
